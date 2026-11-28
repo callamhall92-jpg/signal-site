@@ -37,7 +37,7 @@
       body: JSON.stringify({
         email: f.email.value, company: f.company.value, region: f.region.value, work: f.work.value,
         partner_opt_in: f.partner_opt_in.checked, product_updates: f.product_updates.checked, website: f.website.value, page: location.pathname,
-        referrer: firstFrom().ref, utm: firstFrom().utm
+        referrer: firstFrom().ref, utm: firstFrom().utm, heard_from: f.heard_from ? f.heard_from.value : ""
       })
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (body) { return { status: res.status, body: body }; });
