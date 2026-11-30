@@ -3,7 +3,9 @@
   var main = document.getElementById("main");
   var LABELS = { new_build: "New build", refurbishment: "Refurbishment", repairs_maintenance: "Repairs and maintenance",
     roofing: "Roofing", mechanical_electrical: "Mechanical and electrical", groundworks_civils: "Groundworks and civils",
-    design_professional: "Design and professional" };
+    design_professional: "Design and professional",
+    cleaning_contract: "Contract cleaning", cleaning_communal: "Communal cleaning",
+    cleaning_window: "Window and exterior cleaning", cleaning_specialist: "Specialist cleaning" };
   var BANDS = { under_10k: "Under £10,000", "10k_50k": "£10,000 to £50,000", "50k_250k": "£50,000 to £250,000", "250k_1m": "£250,000 to £1 million", over_1m: "Over £1 million" };
   var FIELDS = { email: "your email address", company: "your company name", company_number: "the company number (8 characters, or leave it blank)",
     title: "what the work is (at least 8 characters)", description: "the description (at least 40 characters, with no web links)",

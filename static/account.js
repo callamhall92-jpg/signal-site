@@ -5,7 +5,9 @@
   var state = { data: null, tab: "tenders", base: null, work: null, assist: new URLSearchParams(location.search).get("assist") };
   var LABELS = { new_build: "New build", refurbishment: "Refurbishment", repairs_maintenance: "Repairs and maintenance",
     roofing: "Roofing", mechanical_electrical: "Mechanical and electrical", groundworks_civils: "Groundworks and civils",
-    design_professional: "Design and professional" };
+    design_professional: "Design and professional",
+    cleaning_contract: "Contract cleaning", cleaning_communal: "Communal cleaning",
+    cleaning_window: "Window and exterior cleaning", cleaning_specialist: "Specialist cleaning" };
   var PARTS = [["fit", "Fit with your work"], ["value", "Contract size"], ["time", "Time to bid"], ["sme", "Suits smaller firms"], ["detail", "Detail in the notice"]];
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }

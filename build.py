@@ -20,7 +20,9 @@ CATEGORY_LABELS = {
     "new_build": "New build", "refurbishment": "Refurbishment",
     "repairs_maintenance": "Repairs and maintenance", "mechanical_electrical": "Mechanical and electrical",
     "roofing": "Roofing", "groundworks_civils": "Groundworks and civils",
-    "design_professional": "Design and professional services", "other": "Other",
+    "design_professional": "Design and professional services",
+    "cleaning_contract": "Contract cleaning", "cleaning_communal": "Communal cleaning",
+    "cleaning_window": "Window and exterior cleaning", "cleaning_specialist": "Specialist cleaning", "other": "Other",
 }
 NOTICE_PREFIXES = ("https://www.find-tender.service.gov.uk/", "https://www.contractsfinder.service.gov.uk/",
                    "https://www.publiccontractsscotland.gov.uk/")
@@ -185,7 +187,16 @@ def chips(items: list[dict], labels: dict | None = None, links: dict | None = No
 REGIONS = ["East Midlands", "East of England", "London", "North East", "North West", "Northern Ireland",
            "Scotland", "South East", "South West", "Wales", "West Midlands", "Yorkshire and the Humber"]
 WORK_TYPES = ["repairs_maintenance", "refurbishment", "new_build", "mechanical_electrical", "roofing",
-              "groundworks_civils", "design_professional"]
+              "groundworks_civils", "design_professional",
+              "cleaning_contract", "cleaning_communal", "cleaning_window", "cleaning_specialist"]
+CLEANING = ("cleaning_contract", "cleaning_communal", "cleaning_window", "cleaning_specialist")
+
+
+def work_options() -> str:
+    """The type-of-work drop-down: building trades, then the four kinds of cleaning grouped under one heading."""
+    opt = lambda w: f'<option value="{w}">{html.escape(CATEGORY_LABELS[w])}</option>'
+    return ("".join(opt(w) for w in WORK_TYPES if w not in CLEANING)
+            + '<optgroup label="Cleaning">' + "".join(opt(w) for w in CLEANING) + "</optgroup>")
 
 
 def pay_links(cfg: dict) -> dict:
@@ -218,7 +229,7 @@ def start_block(cfg: dict, rates: list | None = None) -> str:
             '<span class="fine">We never sell or share your details.</span></div>')
     regions = "".join(f"<option>{html.escape(r)}</option>" for r in REGIONS)
     rates_attr = html.escape(json.dumps({r["region"] + "|" + r["category"]: float(r["per_week"]) for r in (rates or [])}), quote=True)
-    work = "".join(f'<option value="{w}">{html.escape(CATEGORY_LABELS[w])}</option>' for w in WORK_TYPES)
+    work = work_options()
     return (
         '<div><h2>Start with three tenders a week, free.</h2>'
         '<p>Pick your region and the work you do. Upgrade any time for the full scored list.</p></div>'
@@ -773,7 +784,7 @@ def build(stats: dict, cfg: dict, out: Path) -> None:
     # Subcontract work board: contractors post work free; published once the poster confirms their email address.
     work_api = html.escape(cfg["work_url"], quote=True)
     regions_opts = "".join(f'<option>{html.escape(r)}</option>' for r in REGIONS)
-    work_opts = "".join(f'<option value="{w}">{html.escape(CATEGORY_LABELS[w])}</option>' for w in WORK_TYPES)
+    work_opts = work_options()
     (out / "subcontract-work").mkdir()
     (out / "subcontract-work" / "index.html").write_text(page(
         base, cfg, "/subcontract-work/", "Subcontract work for construction firms | Noticehawk",

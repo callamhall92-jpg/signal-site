@@ -103,7 +103,7 @@ def test_listing_pages(tmp_path):
 def test_preferences_page(tmp_path):
     build.build(STATS, CFG, tmp_path / "dist")
     page = (tmp_path / "dist" / "preferences" / "index.html").read_text()
-    assert page.count('name="regions"') == 12 and page.count('name="trades"') == 7
+    assert page.count('name="regions"') == 12 and page.count('name="trades"') == 11
     assert "functions/v1/preferences" in page and "noindex" in page and (tmp_path / "dist" / "preferences.js").exists()
 
 
@@ -285,3 +285,10 @@ def test_market_reports_buyers_and_weekly_round_ups(tmp_path):
 def test_no_content_pages_without_data(tmp_path):
     build.build(STATS, CFG, tmp_path / "dist")
     assert not (tmp_path / "dist" / "buyers").exists() and not (tmp_path / "dist" / "insights").exists()
+
+
+def test_cleaning_is_offered_as_its_own_group(tmp_path):
+    build.build(STATS, CFG, tmp_path / "dist")
+    home = (tmp_path / "dist" / "index.html").read_text()
+    assert '<optgroup label="Cleaning">' in home and 'value="cleaning_window"' in home
+    assert build.category_slug("cleaning_window") == "window-and-exterior-cleaning"
