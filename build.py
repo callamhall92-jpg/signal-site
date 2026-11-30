@@ -676,7 +676,9 @@ def build(stats: dict, cfg: dict, out: Path) -> None:
             body, head))
     index_body = (HEADER + '<main id="main" class="doc wide"><h1>Browse open construction tenders</h1>'
                   f'<p class="lede dark">UK public-sector tenders for construction and building maintenance work, counted on {updated_text}.</p>'
-                  '<h2 class="sub">By type of work</h2><ul class="chips links">'
+                  '<h2 class="sub">By type of work</h2>'
+                  '<p class="fine">A tender that covers more than one type of work, such as a refurbishment that includes a new roof, '
+                  'is listed under each, so these add up to more than the number of tenders.</p><ul class="chips links">'
                   + "".join(f'<li><a href="{p["path"]}">{html.escape(CATEGORY_LABELS[p["category"]])}<span>{len(p["rows"])}</span></a></li>' for p in pages if p["category"] and not p["region"])
                   + '</ul><h2 class="sub">By region</h2><ul class="chips links">'
                   + "".join(f'<li><a href="{p["path"]}">{html.escape(p["region"])}<span>{len(p["rows"])}</span></a></li>' for p in pages if p["region"] and not p["category"])
