@@ -1,0 +1,52 @@
+{"answers": [
+ {"slug": "how-to-get-on-a-council-approved-contractor-list",
+  "q": "How do I get on a council's approved contractor list?",
+  "short": "Most councils no longer keep one open list that you can simply join. Their regular building and maintenance work goes through frameworks and dynamic markets (the replacement for dynamic purchasing systems), which open to applications at set times and are advertised as public notices. Get onto those, and bid directly for smaller jobs, which councils must now advertise without a separate pre-qualification stage.",
+  "body": [
+   "**Frameworks** are agreements with a fixed group of firms, usually for four years (up to eight for utilities and some defence work), chosen through one tender. Councils then call off work from that group, often by a mini competition. Miss the window and you usually wait until the framework is re-let or refreshed, so it pays to see them coming.",
+   "**Dynamic markets** replaced dynamic purchasing systems under the Procurement Act 2023. Firms can apply to join at any time while one is open, and the council then runs competitions among the members. Older dynamic purchasing systems keep running until they expire, so you will still see both.",
+   "**Smaller contracts** below the procurement thresholds are often the best start. In England, Wales and Northern Ireland, when a council runs a competition for one of these, it cannot filter out firms with a separate suitability stage first; it has to consider barriers that small firms face. Scotland has its own rules under the Procurement Reform (Scotland) Act 2014, with notices on Public Contracts Scotland.",
+   "**Paperwork** helps across all of these: a health and safety accreditation recognised under SSIP (such as CHAS, SafeContractor or SMAS), the insurance levels councils commonly ask for, and a clear record of similar jobs. Some councils also use Constructionline to check suppliers."],
+  "links": [["Open frameworks and dynamic markets, by type of work", "/frameworks/"], ["Frameworks and call-offs explained", "/guides/frameworks-and-call-offs/"], ["The paperwork buyers ask for", "/guides/tender-paperwork-checklist/"]]},
+ {"slug": "how-to-find-council-cleaning-contracts",
+  "q": "How do I find council cleaning contracts?",
+  "short": "Council and public-sector cleaning contracts are advertised on the same free official services as building work: Find a Tender, Contracts Finder, Public Contracts Scotland, Sell2Wales and eTendersNI. Search for cleaning services, or let a tender alert do it for you. Schools, academy trusts, housing associations and NHS trusts advertise cleaning too, not just councils.",
+  "body": [
+   "**What comes up**: regular contract cleaning of schools, offices and council buildings; communal cleaning of housing blocks and sheltered schemes, including void and end-of-tenancy cleans; window, gutter and facade cleaning; and one-off work such as builders' cleans, deep cleans and public toilets.",
+   "**Watch for TUPE.** On many contract cleaning tenders, the current cleaning staff transfer to the winning firm under TUPE, on their existing pay and terms. The tender documents should give the number of staff and their costs. Check them before you price, because they can decide whether the contract makes money.",
+   "**Start small.** Window cleaning, communal cleaning and one-off cleans are often smaller contracts that suit a small firm better than a large multi-site school contract.",
+   "Noticehawk sends cleaning tenders in four kinds: contract, communal, window and exterior, and specialist cleaning. The free plan sends three a week for your region."],
+  "links": [["Contract cleaning tenders", "/tenders/contract-cleaning/"], ["Communal cleaning tenders", "/tenders/communal-cleaning/"], ["Window and exterior cleaning tenders", "/tenders/window-and-exterior-cleaning/"], ["Specialist cleaning tenders", "/tenders/specialist-cleaning/"]]},
+ {"slug": "do-i-need-chas-or-constructionline-to-win-council-work",
+  "q": "Do I need CHAS or Constructionline to win council work?",
+  "short": "Not by law, but many buyers ask for evidence of health and safety competence, and an accreditation recognised under SSIP (Safety Schemes in Procurement), such as CHAS, SafeContractor or SMAS, is the quickest way to show it. SSIP schemes recognise each other, so one is usually enough. Constructionline is used by some buyers to check suppliers; check what each tender actually asks for before paying for more than one.",
+  "body": [
+   "**What buyers check**: health and safety competence, insurance (employer's liability, public liability, and sometimes professional indemnity), financial standing, and experience of similar work. Accreditations are a shortcut for the first of these.",
+   "**Read the tender documents.** They say what is required and what can be shown another way. For smaller contracts, a buyer may be content with your own health and safety policy, method statements and insurance certificates.",
+   "**Do not over-buy.** Several schemes overlap. Start with the one most of your target buyers name, and add others only when a contract you want needs them."],
+  "links": [["The paperwork buyers ask for: a checklist", "/guides/tender-paperwork-checklist/"], ["How small construction firms win public-sector work", "/guides/winning-public-sector-work-small-construction-firms/"]]},
+ {"slug": "where-are-small-council-contracts-advertised",
+  "q": "Where are small council building contracts advertised?",
+  "short": "On the same free official services as larger ones. In England, contracts over the lower notice thresholds appear on Find a Tender (Contracts Finder carries older and some lower-value notices); in Scotland on Public Contracts Scotland, in Wales on Sell2Wales and in Northern Ireland on eTendersNI. Many councils also run their own e-tendering portals, but the notice is usually published on the national service as well.",
+  "body": [
+   "**Very small jobs** are often bought with quotes from a few local firms rather than a public notice, so being known to the council's building or housing team still matters.",
+   "**Housing associations, schools, academy trusts and NHS trusts** buy a great deal of repairs and maintenance work and are easy to overlook if you only watch councils.",
+   "Noticehawk checks the official services every day and sorts each tender by region and type of work. The free plan sends three a week."],
+  "links": [["Browse open construction tenders by region and type of work", "/tenders/"], ["How to find UK public-sector construction tenders", "/guides/finding-public-sector-construction-tenders/"]]},
+ {"slug": "what-is-a-dynamic-market",
+  "q": "What is a dynamic market in public procurement?",
+  "short": "A dynamic market is a list of approved suppliers that a public buyer sets up under the Procurement Act 2023, replacing the older dynamic purchasing system. Unlike a framework, firms can apply to join at any time while it is open. The buyer then runs competitions among the members for individual contracts.",
+  "body": [
+   "**Why it matters to a small firm**: missing the start date does not shut you out, as it does with most frameworks. Once you are a member, you are invited to compete for the work run through it.",
+   "**Older dynamic purchasing systems** set up before the Act came into force on 24 February 2025 carry on until they expire, so you will see both names on notices for a while.",
+   "Noticehawk lists open frameworks and dynamic markets for construction and maintenance work, with closing dates where there are any."],
+  "links": [["Open frameworks and dynamic markets", "/frameworks/"], ["Frameworks and call-offs explained", "/guides/frameworks-and-call-offs/"], ["The Procurement Act 2023: what changed", "/guides/procurement-act-2023-construction/"]]},
+ {"slug": "what-is-tupe-in-a-tender",
+  "q": "What does TUPE mean in a tender?",
+  "short": "TUPE (the Transfer of Undertakings (Protection of Employment) Regulations) means that staff who currently do the work may transfer to whichever firm wins the contract, keeping their existing pay and terms. It is common on cleaning, catering and facilities contracts, and less common on one-off building works.",
+  "body": [
+   "**What to check**: the tender documents should list how many staff would transfer, their hours, pay, holiday and pension arrangements. Price the contract with those costs in, not your own usual rates.",
+   "**Ask questions** through the tender's clarification process if the staff information is missing or unclear; the answer is shared with every bidder.",
+   "**At the end of the contract** the same applies in reverse: your staff on that contract may transfer to the next provider."],
+  "links": [["Contract cleaning tenders", "/tenders/contract-cleaning/"], ["Writing a tender response that scores well", "/guides/writing-a-tender-response-that-scores-well/"]]}
+]}

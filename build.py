@@ -293,6 +293,15 @@ def listing_pages(stats: dict) -> list[dict]:
             both = [r for r in hits if r["category"] == cat or cat in (r.get("also") or [])]
             if both:
                 pages.append({"path": f"/tenders/{category_slug(cat)}/{slug(region)}/", "category": cat, "region": region, "rows": both})
+    # Closing in the next 14 days, UK-wide and per region: fresh every day, and what someone ready to bid looks for.
+    soon = [r for r in rows if int(r["days"]) <= CLOSING_DAYS]
+    if soon:
+        pages.append({"path": "/tenders/closing-soon/", "category": None, "region": None, "closing": True, "rows": soon})
+        for region in REGIONS:
+            hits = [r for r in soon if r["region"] == region]
+            if hits:
+                pages.append({"path": f"/tenders/closing-soon/{slug(region)}/", "category": None, "region": None,
+                              "closing": True, "home_region": region, "closing_region": region, "rows": hits})
     # County and council areas with enough open tenders to be worth a page ("Construction tenders in Kent").
     by_place: dict[str, list[dict]] = {}
     for r in rows:
@@ -307,6 +316,7 @@ def listing_pages(stats: dict) -> list[dict]:
 
 
 PLACE_MIN = 3
+CLOSING_DAYS = 14
 
 
 def place_name(raw: str) -> str:
@@ -321,6 +331,9 @@ def place_phrase(region: str) -> str:
 def listing_title(page: dict) -> str:
     if page.get("place"):
         return f"Construction tenders in {page['place']}"
+    if page.get("closing"):
+        where = place_phrase(page["closing_region"]) if page.get("closing_region") else "in the UK"
+        return f"Construction tenders closing soon {where}"
     work = CATEGORY_LABELS[page["category"]] if page["category"] else "Construction"
     return f"{work} tenders" + (f" {place_phrase(page['region'])}" if page["region"] else " in the UK")
 
@@ -349,7 +362,10 @@ def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, 
     def related(label, items):
         links = "".join(f'<li><a href="{p["path"]}">{html.escape(text)}<span>{len(p["rows"])}</span></a></li>' for text, p in items)
         return f'<h2 class="sub">{label}</h2><ul class="chips links">{links}</ul>' if links else ""
-    if page.get("place"):
+    if page.get("closing"):
+        rel = related("Closing soon by region", [(p["closing_region"], p) for p in pages
+                                                 if p.get("closing_region") and p is not page])
+    elif page.get("place"):
         home = page["home_region"]
         rel = related(f"Other areas {place_phrase(home)}",
                       [(p["place"], p) for p in pages if p.get("home_region") == home and p is not page])
@@ -379,9 +395,12 @@ def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, 
     trail = " › ".join(f'<a href="{path}">{html.escape(name)}</a>' for name, path in crumbs[:-1])
     body = (HEADER + '<main id="main" class="doc wide">'
             f'<p class="trail">{trail}</p><h1>{html.escape(title)}</h1>'
-            f'<p class="lede dark">{n} open public-sector tender{"" if n == 1 else "s"} on {updated_text}, '
-            f'checked daily against the official notice services. The next closes in {int(rows[0]["days"])} days.</p>'
-            '<div class="tablebox light"><table class="rows"><thead><tr><th scope="col">Tender</th><th scope="col">Buyer</th>'
+            + (f'<p class="lede dark">{n} public-sector tender{"" if n == 1 else "s"} close{"s" if n == 1 else ""} in the next '
+               f'{CLOSING_DAYS} days, as of {updated_text}. If you are ready to bid, these are the ones to look at now; '
+               'each links to the official notice and its documents.</p>' if page.get("closing") else
+               f'<p class="lede dark">{n} open public-sector tender{"" if n == 1 else "s"} on {updated_text}, '
+               f'checked daily against the official notice services. The next closes in {int(rows[0]["days"])} days.</p>')
+            + '<div class="tablebox light"><table class="rows"><thead><tr><th scope="col">Tender</th><th scope="col">Buyer</th>'
             f'<th scope="col">Value</th><th scope="col">Closes</th></tr></thead><tbody>{body_rows}</tbody></table></div>'
             f'<p class="fine">Last updated <time datetime="{iso}">{updated_text}</time>. Closing dates and values come from the official notice; open it to check before you bid.</p>'
             f'{more}<section class="start listing-start" id="start"><div class="wrap">'
@@ -516,6 +535,45 @@ def write_guides(base: str, cfg: dict, out: Path, insight: bool) -> list[str]:
                                                     "Plain-English guides to finding and winning UK public-sector construction and maintenance tenders.", body))
     (out / "guides.json").write_text(json.dumps({"guides": _GUIDE_DATA}, ensure_ascii=False))
     return ["/guides/"] + paths
+
+
+ANSWERS = json.loads((Path(__file__).parent / "answers.json").read_text())["answers"]
+
+
+def _md(text: str) -> str:
+    """**bold** in an answer paragraph, everything else escaped."""
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html.escape(text))
+
+
+def write_answers(base: str, cfg: dict, out: Path, rates: list | None) -> list[str]:
+    """Short pages that answer one question each, the answer first: what search engines and AI assistants quote."""
+    paths = []
+    (out / "answers").mkdir()
+    for a in ANSWERS:
+        path = f"/answers/{a['slug']}/"
+        ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{
+            "@type": "Question", "name": a["q"],
+            "acceptedAnswer": {"@type": "Answer", "text": a["short"] + " " + " ".join(re.sub(r"\*\*", "", b) for b in a["body"])}}]}
+        head = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+        links = "".join(f'<li><a href="{html.escape(u, quote=True)}">{html.escape(t)}</a></li>' for t, u in a["links"])
+        others = "".join(f'<li><a href="/answers/{o["slug"]}/">{html.escape(o["q"])}</a></li>' for o in ANSWERS if o is not a)
+        body = (HEADER + '<main id="main" class="doc">'
+                '<p class="trail"><a href="/">Home</a> › <a href="/answers/">Questions</a></p>'
+                f'<h1>{html.escape(a["q"])}</h1><p class="lede dark">{html.escape(a["short"])}</p>'
+                + "".join(f"<p>{_md(b)}</p>" for b in a["body"])
+                + f'<h2 class="sub">Read next</h2><ul>{links}</ul>'
+                + '<section class="start listing-start" id="start"><div class="wrap">' + start_block(cfg, rates) + '</div></section>'
+                + f'<h2 class="sub">Other questions</h2><ul>{others}</ul></main>')
+        (out / "answers" / a["slug"]).mkdir()
+        (out / "answers" / a["slug"] / "index.html").write_text(page(base, cfg, path, f"{a['q']} | Noticehawk", a["short"][:155], body, head))
+        paths.append(path)
+    index = (HEADER + '<main id="main" class="doc"><h1>Questions about public-sector tenders</h1>'
+             '<p class="lede dark">Short, plain answers for small construction, maintenance and cleaning firms.</p><ul>'
+             + "".join(f'<li><a href="/answers/{a["slug"]}/">{html.escape(a["q"])}</a></li>' for a in ANSWERS)
+             + '</ul><p>For longer reads, see the <a href="/guides/">guides</a>.</p></main>')
+    (out / "answers" / "index.html").write_text(page(base, cfg, "/answers/", "Questions about public-sector tenders | Noticehawk",
+                                                     "Short, plain answers about finding and winning public-sector contracts.", index))
+    return ["/answers/"] + paths
 
 
 def json_ld(cfg: dict) -> str:
@@ -659,7 +717,7 @@ def build(stats: dict, cfg: dict, out: Path) -> None:
         base, cfg, "/this-week/", "Construction tenders worth a look this week | Noticehawk",
         f"The highest-scoring UK public-sector construction and building maintenance tenders published in the last week, updated {updated_text}.",
         digest_body, digest_head))
-    guide_paths = write_guides(base, cfg, out, bool(insight))
+    guide_paths = write_guides(base, cfg, out, bool(insight)) + write_answers(base, cfg, out, stats.get("rates"))
     simple = ('<div class="night"><header><div class="wrap"><a class="brand" href="/"><i aria-hidden="true"></i>Noticehawk</a>'
               '</div></header></div><main id="main" class="doc"><h1>{h}</h1><p>{p}</p><p><a class="btn dark" href="/">Back to the homepage</a></p></main>')
     (out / "welcome").mkdir()
@@ -709,6 +767,9 @@ def build(stats: dict, cfg: dict, out: Path) -> None:
                   + "".join(f'<li><a href="{p["path"]}">{html.escape(CATEGORY_LABELS[p["category"]])}<span>{len(p["rows"])}</span></a></li>' for p in pages if p["category"] and not p["region"])
                   + '</ul><h2 class="sub">By region</h2><ul class="chips links">'
                   + "".join(f'<li><a href="{p["path"]}">{html.escape(p["region"])}<span>{len(p["rows"])}</span></a></li>' for p in pages if p["region"] and not p["category"])
+                  + '</ul><h2 class="sub">Closing in the next 14 days</h2><ul class="chips links">'
+                  + "".join(f'<li><a href="{p["path"]}">{html.escape(p.get("closing_region") or "Whole UK")}<span>{len(p["rows"])}</span></a></li>'
+                            for p in pages if p.get("closing"))
                   + '</ul><h2 class="sub">By county and council area</h2><ul class="chips links">'
                   + "".join(f'<li><a href="{p["path"]}">{html.escape(p["place"])}<span>{len(p["rows"])}</span></a></li>'
                             for p in sorted((p for p in pages if p.get("place")), key=lambda p: p["place"]))
@@ -992,6 +1053,9 @@ def build(stats: dict, cfg: dict, out: Path) -> None:
         f"- [Subcontract work board]({cfg['site_url']}/subcontract-work/): work packages posted by contractors who want prices\n"
         f"- [Post work free]({cfg['site_url']}/post-work/): form for contractors to post a work package\n"
         + "".join(f"- [{t}]({cfg['site_url']}/guides/{s_}/): {d}\n" for s_, t, d in GUIDES)
+        + "".join(f"- [{x['q']}]({cfg['site_url']}/answers/{x['slug']}/): {x['short'][:200]}\n" for x in ANSWERS)
+        + f"- [Construction tenders closing in the next {CLOSING_DAYS} days]({cfg['site_url']}/tenders/closing-soon/)\n"
+        + "".join(f"- [Construction tenders in {p['place']}]({cfg['site_url']}{p['path']})\n" for p in pages if p.get("place"))
         + (f"- [Monthly market reports]({cfg['site_url']}/insights/): construction contracts awarded by UK public bodies each month, nationally and by region: counts, typical values, types of work, busiest buyers and most frequent winners\n" if insight else "")
         + (f"- [Public buyers]({cfg['site_url']}/buyers/): {made['buyers']} pages, one per public body, with what it awards, who wins and open tenders\n" if made["buyers"] else "")
         + "".join(f"- [New tenders in {t} this week]({cfg['site_url']}{p})\n" for t, p in made["weekly"])

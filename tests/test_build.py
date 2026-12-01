@@ -93,7 +93,7 @@ def test_listing_pages(tmp_path):
     assert "<h1>Roofing tenders in the South East</h1>" in both and "/tenders/roofing/scotland/" in both
     assert "Roofing tenders in Scotland" in (out / "tenders" / "roofing" / "scotland" / "index.html").read_text()
     site = (out / "sitemap.xml").read_text()
-    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7)  # fixed pages, plus one for each guide added since the first seven
+    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1  # fixed pages, plus one for each guide added since the first seven
     assert 'id="work-form"' in (out / "post-work" / "index.html").read_text() and "/subcontract-work/" in site
     assert 'noindex' in (out / "post-work" / "manage" / "index.html").read_text()
     home = (out / "index.html").read_text()
@@ -313,3 +313,21 @@ def test_county_and_council_pages(tmp_path):
     index = (tmp_path / "dist" / "tenders" / "index.html").read_text()
     assert "By county and council area" in index and "/tenders/in/kent/" in (tmp_path / "dist" / "sitemap.xml").read_text()
     assert build.place_name("Bristol, City of") == "Bristol"
+
+
+def test_closing_soon_pages(tmp_path):
+    import copy
+    stats = copy.deepcopy(STATS)
+    stats["listings"][0]["days"] = 6
+    build.build(stats, CFG, tmp_path / "dist")
+    page = (tmp_path / "dist" / "tenders" / "closing-soon" / "index.html").read_text()
+    assert "Construction tenders closing soon in the UK" in page and "close in the next 14 days" in page or "closes in the next 14 days" in page
+    region = slug_dir = build.slug(stats["listings"][0]["region"])
+    assert (tmp_path / "dist" / "tenders" / "closing-soon" / region / "index.html").exists()
+
+
+def test_answer_pages(tmp_path):
+    build.build(STATS, CFG, tmp_path / "dist")
+    p = (tmp_path / "dist" / "answers" / "what-is-tupe-in-a-tender" / "index.html").read_text()
+    assert '"@type": "FAQPage"' in p and "<strong>What to check</strong>" in p and 'id="signup"' in p
+    assert "/answers/how-to-find-council-cleaning-contracts/" in (tmp_path / "dist" / "sitemap.xml").read_text()
