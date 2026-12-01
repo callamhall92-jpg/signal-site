@@ -298,3 +298,18 @@ def test_tender_list_pages_carry_the_signup_form_preset(tmp_path):
     build.build(STATS, CFG, tmp_path / "dist")
     page = (tmp_path / "dist" / "tenders" / "roofing" / "south-east" / "index.html").read_text()
     assert 'id="signup"' in page and 'data-region="South East" data-work="roofing"' in page
+
+
+def test_county_and_council_pages(tmp_path):
+    import copy
+    stats = copy.deepcopy(STATS)
+    base = stats["listings"][0]
+    stats["listings"] = stats["listings"] + [dict(base, title=f"Job {i}", place=p) for i, p in enumerate(
+        ["Kent", "Kent", "Kent", "Kingston upon Hull, City of"] * 3)]
+    build.build(stats, CFG, tmp_path / "dist")
+    kent = (tmp_path / "dist" / "tenders" / "in" / "kent" / "index.html")
+    assert kent.exists() and "Construction tenders in Kent" in kent.read_text()
+    assert (tmp_path / "dist" / "tenders" / "in" / "kingston-upon-hull" / "index.html").exists()
+    index = (tmp_path / "dist" / "tenders" / "index.html").read_text()
+    assert "By county and council area" in index and "/tenders/in/kent/" in (tmp_path / "dist" / "sitemap.xml").read_text()
+    assert build.place_name("Bristol, City of") == "Bristol"

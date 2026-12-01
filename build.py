@@ -293,7 +293,25 @@ def listing_pages(stats: dict) -> list[dict]:
             both = [r for r in hits if r["category"] == cat or cat in (r.get("also") or [])]
             if both:
                 pages.append({"path": f"/tenders/{category_slug(cat)}/{slug(region)}/", "category": cat, "region": region, "rows": both})
+    # County and council areas with enough open tenders to be worth a page ("Construction tenders in Kent").
+    by_place: dict[str, list[dict]] = {}
+    for r in rows:
+        if r.get("place"):
+            by_place.setdefault(place_name(r["place"]), []).append(r)
+    for name, hits in sorted(by_place.items()):
+        if len(hits) >= PLACE_MIN:
+            home = max(REGIONS, key=lambda g: sum(1 for r in hits if r["region"] == g))
+            pages.append({"path": f"/tenders/in/{slug(name)}/", "category": None, "region": None, "place": name,
+                          "home_region": home, "rows": hits})
     return pages
+
+
+PLACE_MIN = 3
+
+
+def place_name(raw: str) -> str:
+    """'Kingston upon Hull, City of' -> 'Kingston upon Hull'; 'Bristol, City of' -> 'Bristol'."""
+    return raw.split(",")[0].strip()
 
 
 def place_phrase(region: str) -> str:
@@ -301,6 +319,8 @@ def place_phrase(region: str) -> str:
 
 
 def listing_title(page: dict) -> str:
+    if page.get("place"):
+        return f"Construction tenders in {page['place']}"
     work = CATEGORY_LABELS[page["category"]] if page["category"] else "Construction"
     return f"{work} tenders" + (f" {place_phrase(page['region'])}" if page["region"] else " in the UK")
 
@@ -329,7 +349,13 @@ def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, 
     def related(label, items):
         links = "".join(f'<li><a href="{p["path"]}">{html.escape(text)}<span>{len(p["rows"])}</span></a></li>' for text, p in items)
         return f'<h2 class="sub">{label}</h2><ul class="chips links">{links}</ul>' if links else ""
-    if page["category"] and page["region"]:
+    if page.get("place"):
+        home = page["home_region"]
+        rel = related(f"Other areas {place_phrase(home)}",
+                      [(p["place"], p) for p in pages if p.get("home_region") == home and p is not page])
+        rel += related("Whole region", [(p["region"], p) for p in pages
+                                        if p["region"] == home and not p["category"] and not p.get("place")])
+    elif page["category"] and page["region"]:
         rel = related(f"{CATEGORY_LABELS[page['category']]} tenders in other regions",
                       [(p["region"], p) for p in pages if p["category"] == page["category"] and p["region"] and p is not page])
         rel += related(f"Other work {place_phrase(page['region'])}",
@@ -359,7 +385,7 @@ def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, 
             f'<th scope="col">Value</th><th scope="col">Closes</th></tr></thead><tbody>{body_rows}</tbody></table></div>'
             f'<p class="fine">Last updated <time datetime="{iso}">{updated_text}</time>. Closing dates and values come from the official notice; open it to check before you bid.</p>'
             f'{more}<section class="start listing-start" id="start"><div class="wrap">'
-            + start_block(cfg, rates, page["region"], page["category"]).replace(
+            + start_block(cfg, rates, page["region"] or page.get("home_region"), page["category"]).replace(
                 "<h2>Start with three tenders a week, free.</h2>",
                 f"<h2>Get {html.escape(title[0].lower() + title[1:])} by email, free.</h2>")
             + f'</div></section>{rel}</main>')
@@ -683,6 +709,9 @@ def build(stats: dict, cfg: dict, out: Path) -> None:
                   + "".join(f'<li><a href="{p["path"]}">{html.escape(CATEGORY_LABELS[p["category"]])}<span>{len(p["rows"])}</span></a></li>' for p in pages if p["category"] and not p["region"])
                   + '</ul><h2 class="sub">By region</h2><ul class="chips links">'
                   + "".join(f'<li><a href="{p["path"]}">{html.escape(p["region"])}<span>{len(p["rows"])}</span></a></li>' for p in pages if p["region"] and not p["category"])
+                  + '</ul><h2 class="sub">By county and council area</h2><ul class="chips links">'
+                  + "".join(f'<li><a href="{p["path"]}">{html.escape(p["place"])}<span>{len(p["rows"])}</span></a></li>'
+                            for p in sorted((p for p in pages if p.get("place")), key=lambda p: p["place"]))
                   + '</ul><div class="cta-box"><div><strong>Get your tenders by email every Monday.</strong>'
                   '<span>Three a week free, or every matching tender with a score out of 100 from £29 a month.</span></div>'
                   '<a class="btn" href="/#start">Start free</a></div></main>')
