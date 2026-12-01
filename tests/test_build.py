@@ -345,4 +345,4 @@ def test_good_first_bid_on_listings():
     assert build.good_first_bid({"value": 80000, "days": 14, "title": "Fence repairs"})
     assert not build.good_first_bid({"value": 80000, "days": 14, "title": "Repairs framework"})
     assert not build.good_first_bid({"value": 800000, "days": 14, "title": "Fence repairs"})
-    assert any(v == ["1", "3", "6", "10"] for _, v in build.PLAN_MATRIX)
+    assert any(v == ["1", "3", "6", "All"] for _, v in build.PLAN_MATRIX)

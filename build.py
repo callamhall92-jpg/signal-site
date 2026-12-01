@@ -91,7 +91,7 @@ PLAN_MATRIX = [
     ("What the tender documents say", [N, N, Y, Y]),
     ("Who each buyer usually awards to, and who wins locally", [N, N, Y, Y]),
     ("Planned tenders before they are advertised", [N, N, Y, Y]),
-    ("Newly awarded contracts near you each week, for subcontract work", ["1", "3", "6", "10"]),
+    ("Newly awarded contracts near you each week, for subcontract work", ["1", "3", "6", "All"]),
     ("Who won the tenders we sent you, and for how much", [Y, Y, Y, Y]),
     ("\"Good first bid\" markers and add-to-calendar links", [Y, Y, Y, Y]),
     ("Spreadsheet download", [N, N, Y, Y]),
