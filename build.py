@@ -216,7 +216,7 @@ def pay_links(cfg: dict) -> dict:
     return out
 
 
-def start_block(cfg: dict, rates: list | None = None) -> str:
+def start_block(cfg: dict, rates: list | None = None, region: str | None = None, chosen_work: str | None = None) -> str:
     email = html.escape(cfg["contact_email"])
     if not cfg.get("signup_open"):
         return (
@@ -234,7 +234,7 @@ def start_block(cfg: dict, rates: list | None = None) -> str:
         '<div><h2>Start with three tenders a week, free.</h2>'
         '<p>Pick your region and the work you do. Upgrade any time for the full scored list.</p></div>'
         f'<form class="card" id="signup" action="{html.escape(cfg["signup_url"], quote=True)}" method="post" novalidate '
-        f'data-rates="{rates_attr}">'
+        f'data-rates="{rates_attr}" data-region="{html.escape(region or "", quote=True)}" data-work="{html.escape(chosen_work or "", quote=True)}">'
         '<label for="s-email">Work email</label>'
         '<input id="s-email" name="email" type="email" autocomplete="email" required>'
         '<label for="s-company">Company name or number <span class="fine">(optional)</span></label>'
@@ -314,7 +314,7 @@ def work_note(r: dict, page_category: str | None) -> str | None:
     return None
 
 
-def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str) -> tuple[str, str]:
+def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, rates: list | None = None) -> tuple[str, str]:
     rows, title = page["rows"], listing_title(page)
     shown = rows[:12]
     body_rows = "\n".join(
@@ -358,10 +358,11 @@ def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str) 
             '<div class="tablebox light"><table class="rows"><thead><tr><th scope="col">Tender</th><th scope="col">Buyer</th>'
             f'<th scope="col">Value</th><th scope="col">Closes</th></tr></thead><tbody>{body_rows}</tbody></table></div>'
             f'<p class="fine">Last updated <time datetime="{iso}">{updated_text}</time>. Closing dates and values come from the official notice; open it to check before you bid.</p>'
-            f'{more}<div class="cta-box"><div><strong>Get these by email every Monday.</strong>'
-            '<span>Three a week free, or every matching tender with a score out of 100 from £29 a month.</span></div>'
-            '<a class="btn" href="/#start">Start free</a></div>'
-            f'{rel}</main>')
+            f'{more}<section class="start listing-start" id="start"><div class="wrap">'
+            + start_block(cfg, rates, page["region"], page["category"]).replace(
+                "<h2>Start with three tenders a week, free.</h2>",
+                f"<h2>Get {html.escape(title[0].lower() + title[1:])} by email, free.</h2>")
+            + f'</div></section>{rel}</main>')
     return body, head
 
 
@@ -666,7 +667,7 @@ def build(stats: dict, cfg: dict, out: Path) -> None:
         '<script>if(new URLSearchParams(location.search).get("status")){document.getElementById("ok").hidden=true;'
         'document.getElementById("bad").hidden=false}</script>', '<meta name="robots" content="noindex">'))
     for p in pages:
-        body, head = render_listing(p, pages, cfg, updated_text)
+        body, head = render_listing(p, pages, cfg, updated_text, stats.get("rates"))
         target = out / p["path"].strip("/")
         target.mkdir(parents=True, exist_ok=True)
         title = listing_title(p)

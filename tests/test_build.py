@@ -292,3 +292,9 @@ def test_cleaning_is_offered_as_its_own_group(tmp_path):
     home = (tmp_path / "dist" / "index.html").read_text()
     assert '<optgroup label="Cleaning">' in home and 'value="cleaning_window"' in home
     assert build.category_slug("cleaning_window") == "window-and-exterior-cleaning"
+
+
+def test_tender_list_pages_carry_the_signup_form_preset(tmp_path):
+    build.build(STATS, CFG, tmp_path / "dist")
+    page = (tmp_path / "dist" / "tenders" / "roofing" / "south-east" / "index.html").read_text()
+    assert 'id="signup"' in page and 'data-region="South East" data-work="roofing"' in page

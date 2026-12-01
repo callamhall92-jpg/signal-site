@@ -20,6 +20,10 @@
     else hint.textContent = (n > 0 ? "This type of work comes up rarely in " + f.region.value + " (about " + Math.max(1, Math.round(n * 4)) + " in the last four weeks)."
                                      : "None of this type of work came up in " + f.region.value + " in the last four weeks.") + " We add the best from neighbouring regions to make up three where we can, or you could choose a broader type of work, such as repairs and maintenance.";
   }
+  // On a tender list page the form starts with that page's region and type of work chosen.
+  if (form.dataset.region) form.elements.region.value = form.dataset.region;
+  if (form.dataset.work) form.elements.work.value = form.dataset.work;
+  showRate();
   form.elements.region.addEventListener("change", showRate);
   form.elements.work.addEventListener("change", showRate);
   form.addEventListener("submit", function (e) {
