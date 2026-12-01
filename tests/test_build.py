@@ -331,3 +331,11 @@ def test_answer_pages(tmp_path):
     p = (tmp_path / "dist" / "answers" / "what-is-tupe-in-a-tender" / "index.html").read_text()
     assert '"@type": "FAQPage"' in p and "<strong>What to check</strong>" in p and 'id="signup"' in p
     assert "/answers/how-to-find-council-cleaning-contracts/" in (tmp_path / "dist" / "sitemap.xml").read_text()
+
+
+def test_place_and_closing_pages_together(tmp_path):
+    import copy
+    stats = copy.deepcopy(STATS)
+    stats["listings"] += [dict(stats["listings"][0], title=f"Job {i}", place="Kent", days=5) for i in range(4)]
+    build.build(stats, CFG, tmp_path / "dist")
+    assert (tmp_path / "dist" / "tenders" / "in" / "kent" / "index.html").exists()

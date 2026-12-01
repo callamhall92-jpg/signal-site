@@ -368,7 +368,7 @@ def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, 
     elif page.get("place"):
         home = page["home_region"]
         rel = related(f"Other areas {place_phrase(home)}",
-                      [(p["place"], p) for p in pages if p.get("home_region") == home and p is not page])
+                      [(p["place"], p) for p in pages if p.get("place") and p.get("home_region") == home and p is not page])
         rel += related("Whole region", [(p["region"], p) for p in pages
                                         if p["region"] == home and not p["category"] and not p.get("place")])
     elif page["category"] and page["region"]:
