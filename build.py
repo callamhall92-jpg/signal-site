@@ -960,6 +960,7 @@ def build(stats: dict, cfg: dict, out: Path) -> None:
         '<div class="tabs" role="tablist"><button type="button" role="tab" id="tab-tenders">Open tenders</button>'
         '<button type="button" role="tab" id="tab-coming">Coming soon</button>'
         '<button type="button" role="tab" id="tab-renewals">Renewals</button>'
+        '<button type="button" role="tab" id="tab-awarded">Just awarded</button>'
         '<button type="button" role="tab" id="tab-work">Subcontract work</button></div>'
         '<div id="filters" class="filters">'
         '<label>Region<select id="f-region"><option value="">All yours</option></select></label>'

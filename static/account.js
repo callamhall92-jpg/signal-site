@@ -446,7 +446,7 @@
   function render() {
     var d = state.data, list = $("list"), rows;
     list.textContent = "";
-    ["tenders", "coming", "renewals", "work"].forEach(function (k) { var b = $("tab-" + k); if (b) b.setAttribute("aria-selected", String(state.tab === k)); });
+    ["tenders", "coming", "renewals", "awarded", "work"].forEach(function (k) { var b = $("tab-" + k); if (b) b.setAttribute("aria-selected", String(state.tab === k)); });
     $("filters").hidden = state.tab !== "tenders";
     if (state.tab === "tenders") {
       rows = filtered();
@@ -477,6 +477,17 @@
       a1.href = "/subcontract-work/"; a2.href = "/post-work/";
       more.appendChild(a1); more.appendChild(document.createTextNode(" or ")); more.appendChild(a2); more.appendChild(document.createTextNode("."));
       list.appendChild(more);
+    } else if (state.tab === "awarded") {
+      $("count").textContent = d.awarded.length + " awarded in the last month";
+      list.appendChild(el("p", "empty", "Larger contracts awarded in your regions in the last month, largest first. The winners may need subcontractors."
+        + (d.plan === "Basic" ? " Basic shows the 3 largest; Professional shows 6 and Premium every one."
+          : d.plan === "Professional" ? " Professional shows the 6 largest; Premium shows every one." : "")));
+      d.awarded.forEach(function (a) {
+        var span = a.starts && a.ends ? monthYear(a.starts) + " to " + monthYear(a.ends) : a.ends ? "until " + monthYear(a.ends) : null;
+        list.appendChild(simpleCard(a.title, a.url, [(a.buyer || "Buyer not stated") + (a.region ? " · " + a.region : "") + (LABELS[a.category] ? " · " + LABELS[a.category] : ""),
+          ["Won by " + ((a.winners || []).slice(0, 2).join(" and ") || "winner not stated"), money(a.value), span].filter(Boolean).join(" · ")]));
+      });
+      if (!d.awarded.length) list.appendChild(el("p", "empty", "No larger contracts awarded in your regions in the last month."));
     } else {
       $("count").textContent = d.renewals.length + " ending in 3 to 15 months";
       d.renewals.forEach(function (r) { list.appendChild(simpleCard(r.title, r.url, [r.buyer || "Buyer not stated", ["Ends " + monthYear(r.ends), "held by " + ((r.winners || []).slice(0, 2).join(" and ") || "not stated"), money(r.value)].join(" | ")])); });
@@ -487,7 +498,7 @@
     values.forEach(function (v) { select.add(new Option(labels ? labels[v] || v : v, v)); });
   }
   function start(d) {
-    ["tenders", "coming", "renewals"].forEach(function (k) { (d[k] || []).forEach(function (t) { t.title = tidy(t.title); }); });
+    ["tenders", "coming", "renewals", "awarded"].forEach(function (k) { (d[k] || []).forEach(function (t) { t.title = tidy(t.title); }); });
     d.tenders = dedupe(d.tenders || []);
     var low = d.min_value === null ? null : Number(d.min_value), high = d.max_value === null ? null : Number(d.max_value);
     d.tenders = personalise(d.tenders || [], low, high);
@@ -507,10 +518,11 @@
     });
     $("f-base").addEventListener("change", function () { setBase($("f-base").value); });
     try { var saved = localStorage.getItem("nh_base"); if (saved) { $("f-base").value = saved; setBase(saved); } } catch (e) {}
-    ["coming", "renewals"].forEach(function (k) { if (d[k] === null || d[k] === undefined) { $("tab-" + k).hidden = true; d[k] = []; } });
+    ["coming", "renewals", "awarded"].forEach(function (k) { if (d[k] === null || d[k] === undefined) { $("tab-" + k).hidden = true; d[k] = []; } });
+    if (/[?&]tab=awarded\b/.test(location.search) && !$("tab-awarded").hidden) state.tab = "awarded";
     if (d.needs_setup) $("setup").hidden = false;
     ["f-region", "f-county", "f-council", "f-miles", "f-type", "f-days", "f-score", "f-size", "f-text", "f-short"].forEach(function (id) { $(id).addEventListener("input", render); });
-    ["tenders", "coming", "renewals", "work"].forEach(function (k) { $("tab-" + k).addEventListener("click", function () { state.tab = k; render(); }); });
+    ["tenders", "coming", "renewals", "awarded", "work"].forEach(function (k) { $("tab-" + k).addEventListener("click", function () { state.tab = k; render(); }); });
     $("loading").hidden = true; $("app").hidden = false;
     render();
     fetch(main.dataset.work).then(function (r) { return r.json(); }).then(function (w) { state.work = w.posts || []; })
