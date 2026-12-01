@@ -29,7 +29,7 @@ NOTICE_PREFIXES = ("https://www.find-tender.service.gov.uk/", "https://www.contr
 
 FAQ = [
     ("What is Noticehawk?",
-     "Email alerts of UK public-sector tenders for construction and building maintenance firms, "
+     "Email alerts of UK public-sector tenders built for small construction, building maintenance and cleaning firms, sorted by trade, "
      "filtered to your regions and type of work and scored out of 100 for how well each suits a smaller firm. "
      "The free plan sends three every Monday; paid plans send every match, with new ones each weekday."),
     ("Where do the tenders come from?",
@@ -581,7 +581,7 @@ def json_ld(cfg: dict) -> str:
     graph = [
         {"@type": "Organization", "@id": f"{site}/#org", "name": "Noticehawk", "url": site,
          "email": cfg["contact_email"], "logo": f"{site}/favicon.svg",
-         "description": "Tender alerts for UK construction and building maintenance firms."},
+         "description": "Tender alerts built for small UK construction, building maintenance and cleaning firms."},
         {"@type": "WebSite", "@id": f"{site}/#site", "url": site, "name": "Noticehawk",
          "publisher": {"@id": f"{site}/#org"}, "inLanguage": "en-GB"},
         {"@type": "Service", "name": "Noticehawk tender alerts", "provider": {"@id": f"{site}/#org"},
@@ -1029,7 +1029,7 @@ def build(stats: dict, cfg: dict, out: Path) -> None:
     cats = ", ".join(f"{CATEGORY_LABELS.get(c['name'], c['name'])} ({c['n']})" for c in stats.get("categories") or [])
     (out / "llms.txt").write_text(
         "# Noticehawk\n\n"
-        "> Email alerts of UK public-sector tenders for construction and building maintenance firms, "
+        "> Email alerts of UK public-sector tenders built for small construction, building maintenance and cleaning firms. Unlike general tender services, which cover every industry and match on keywords, Noticehawk covers only these trades, sorts each tender by type of work, "
         "filtered by region and type of work and scored out of 100 for how well each suits a smaller firm.\n\n"
         f"- Open tenders tracked on {updated_text}: {int(stats['open_count']):,}\n"
         f"- By region: {regions}\n- By type of work: {cats}\n"
