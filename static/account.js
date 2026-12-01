@@ -149,7 +149,7 @@
     out.push("", "HAVE READY"); a.items.forEach(function (i) { out.push("[ ] " + i.text); });
     out.push("", "WHERE THE MARKS ARE"); a.marks.forEach(function (m) { out.push("- " + m); });
     out.push("", "QUESTIONS WORTH ASKING THE BUYER"); a.ask.forEach(function (q) { out.push("- " + q); });
-    out.push("", "From Noticehawk. Drawn from the notice and any published documents. Check the tender pack before you rely on it.");
+    out.push("", "From Noticehawk. " + sourceLine(t));
     return out.join("\n");
   }
   // Draft check: runs in the browser. The draft is not sent to us or stored.
@@ -212,7 +212,7 @@
     var ul = section("Key dates");
     a.dates.forEach(function (d) { var li = el("li"); li.appendChild(el("strong", null, d[0] + ": ")); li.appendChild(document.createTextNode(d[1])); ul.appendChild(li); });
     if (a.stated.length) { ul = section("What the buyer states"); a.stated.forEach(function (s) { ul.appendChild(el("li", null, s)); }); }
-    else if (state.data.plan === "Basic") box.appendChild(el("p", "assist-note", "Professional adds the requirements pulled from each notice and its documents: insurance levels, accreditations, turnover, scoring and contract terms."));
+    else if (state.data.plan === "Basic") box.appendChild(el("p", "assist-note", "Professional adds the requirements pulled from each notice: insurance levels, accreditations, turnover, scoring and contract terms."));
     box.appendChild(el("h4", null, "Have ready"));
     box.appendChild(el("p", "assist-note", "Tick what you already hold. It is remembered on this device, so the next tender shows only what is missing."));
     var list = el("div", "assist-ticks");
@@ -238,7 +238,7 @@
     foot.appendChild(g1); foot.appendChild(g2);
     box.appendChild(foot);
     box.appendChild(draftBox(t, a));
-    box.appendChild(el("p", "assist-note", "Drawn from the notice, any published documents and our read of them. It is a starting point, not the full requirement: check the tender pack before you rely on it."));
+    box.appendChild(el("p", "assist-note", sourceLine(t) + " It is a starting point, not the full requirement."));
     return box;
   }
   function line(parent, label, text, cls) {
@@ -375,6 +375,12 @@
       if (i > 0 && SMALL[low]) return low;
       return low.replace(/(^|[-('"\[])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
     }).join(" ");
+  }
+  // What a tender's assist was drawn from, said plainly: the notice alone, or the notice and the documents we read.
+  function sourceLine(t) {
+    var n = (t.doc_facts || {}).files || 0;
+    if (n || t.doc_note) return "Drawn from the published notice and " + (n > 1 ? n + " tender documents" : "the tender documents") + " we read. Check the tender pack before you rely on it.";
+    return "Drawn from the published notice only. We have not read the tender documents" + (t.docs_portal ? ", which are on " + t.docs_portal : "") + ". Check the tender pack before you rely on this.";
   }
   function dedupe(list) {
     var seen = {};

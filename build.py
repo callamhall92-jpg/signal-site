@@ -88,7 +88,7 @@ PLAN_MATRIX = [
     ("Draft check: paste your answers and see what is missing", [N, Y, Y, Y]),
     ("AI review of your written bid, with a score", [N, N, "Soon", "Soon"]),
     ("AI assist: the buyer's stated requirements (insurance, accreditations, turnover, scoring)", [N, N, Y, Y]),
-    ("What the tender documents say", [N, N, Y, Y]),
+    ("Where each tender's documents are kept, and the portal account you need", [N, Y, Y, Y]),
     ("Who each buyer usually awards to, and who wins locally", [N, N, Y, Y]),
     ("Planned tenders before they are advertised", [N, N, Y, Y]),
     ("Newly awarded contracts near you each week, for subcontract work", ["1", "3", "6", "All"]),
