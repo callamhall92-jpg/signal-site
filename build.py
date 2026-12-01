@@ -672,7 +672,8 @@ def tidy_title(title: str | None) -> str:
 
 
 def build(stats: dict, cfg: dict, out: Path) -> None:
-    stats = {**stats, **{k: [{**r, "title": tidy_title(r.get("title"))} for r in (stats.get(k) or [])] for k in ("sample", "listings", "digest")}}
+    stats = {**stats, **{k: [{**r, "title": tidy_title(r.get("title")), **({"buyer": content.friendly(r["buyer"])} if r.get("buyer") else {})}
+                             for r in (stats.get(k) or [])] for k in ("sample", "listings", "digest")}}
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(ROOT / "static", out)

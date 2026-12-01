@@ -364,6 +364,18 @@
     out = out.replace(TRAIL, "").replace(/^[\s\-\u2013\u2014:]+|[\s\-\u2013\u2014:]+$/g, "");
     return out.length >= 8 ? out : title.trim();
   }
+  // Names and titles shouted in capitals become ordinary title case; anything already in mixed case is left alone.
+  var KEEP_UP = { nhs: 1, uk: 1, llp: 1, plc: 1, gb: 1, hm: 1, bbc: 1, ii: 1, iii: 1, mod: 1, hvac: 1, led: 1, cctv: 1, pv: 1 },
+      SMALL = { and: 1, of: 1, the: 1, for: 1, "in": 1, on: 1, at: 1, to: 1 };
+  function nice(name) {
+    if (!name || name !== name.toUpperCase() || !/[A-Z]/.test(name)) return name || "";
+    return name.trim().split(/\s+/).map(function (w, i) {
+      var low = w.toLowerCase(), core = low.replace(/[()\[\],.]/g, "");
+      if (KEEP_UP[core] || w.indexOf("&") !== -1) return w;
+      if (i > 0 && SMALL[low]) return low;
+      return low.replace(/(^|[-('"\[])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+    }).join(" ");
+  }
   function dedupe(list) {
     var seen = {};
     return list.filter(function (t) {
@@ -498,7 +510,9 @@
     values.forEach(function (v) { select.add(new Option(labels ? labels[v] || v : v, v)); });
   }
   function start(d) {
-    ["tenders", "coming", "renewals", "awarded"].forEach(function (k) { (d[k] || []).forEach(function (t) { t.title = tidy(t.title); }); });
+    ["tenders", "coming", "renewals", "awarded"].forEach(function (k) { (d[k] || []).forEach(function (t) {
+      t.title = nice(tidy(t.title)); if (t.buyer) t.buyer = nice(t.buyer); if (t.winners) t.winners = t.winners.map(nice);
+    }); });
     d.tenders = dedupe(d.tenders || []);
     var low = d.min_value === null ? null : Number(d.min_value), high = d.max_value === null ? null : Number(d.max_value);
     d.tenders = personalise(d.tenders || [], low, high);

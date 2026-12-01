@@ -346,3 +346,12 @@ def test_good_first_bid_on_listings():
     assert not build.good_first_bid({"value": 80000, "days": 14, "title": "Repairs framework"})
     assert not build.good_first_bid({"value": 800000, "days": 14, "title": "Fence repairs"})
     assert any(v == ["1", "3", "6", "All"] for _, v in build.PLAN_MATRIX)
+
+
+def test_buyer_names_in_capitals_are_tidied(tmp_path):
+    import copy
+    stats = copy.deepcopy(STATS)
+    stats["listings"][0]["buyer"] = "ALPHA HOUSING (NORTHERN IRELAND) LIMITED"
+    build.build(stats, CFG, tmp_path / "dist")
+    assert "ALPHA HOUSING" not in (tmp_path / "dist" / "tenders" / "index.html").read_text()
+    assert any("Alpha Housing (Northern Ireland) Limited" in p.read_text() for p in (tmp_path / "dist" / "tenders").rglob("index.html"))
