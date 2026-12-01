@@ -91,7 +91,9 @@ PLAN_MATRIX = [
     ("What the tender documents say", [N, N, Y, Y]),
     ("Who each buyer usually awards to, and who wins locally", [N, N, Y, Y]),
     ("Planned tenders before they are advertised", [N, N, Y, Y]),
-    ("New awards near you, for subcontract work", [N, N, Y, Y]),
+    ("Newly awarded contracts near you each week, for subcontract work", ["1", "3", "6", "10"]),
+    ("Who won the tenders we sent you, and for how much", [Y, Y, Y, Y]),
+    ("\"Good first bid\" markers and add-to-calendar links", [Y, Y, Y, Y]),
     ("Spreadsheet download", [N, N, Y, Y]),
     ("Follow buyers wherever they tender", [N, N, N, "10"]),
     ("Keyword watch list", [N, N, N, "10"]),
@@ -239,6 +241,7 @@ def start_block(cfg: dict, rates: list | None = None, region: str | None = None,
         '<input id="s-email" name="email" type="email" autocomplete="email" required>'
         '<label for="s-company">Company name or number <span class="fine">(optional)</span></label>'
         '<input id="s-company" name="company" type="text" autocomplete="organization" maxlength="160">'
+        '<p class="fine" id="s-company-note" aria-live="polite"></p>'
         '<div class="pair">'
         f'<div><label for="s-region">Region</label><select id="s-region" name="region" required><option value="">Choose</option>{regions}</select></div>'
         f'<div><label for="s-work">Main type of work</label><select id="s-work" name="work" required><option value="">Choose</option>{work}</select></div>'
@@ -347,12 +350,20 @@ def work_note(r: dict, page_category: str | None) -> str | None:
     return None
 
 
+def good_first_bid(r: dict) -> bool:
+    """A smaller single contract with time left to bid; the same test the email alerts use, less what only they know."""
+    v = r.get("value")
+    return bool(v and 5000 <= float(v) <= 150000 and int(r["days"]) >= 10
+                and not re.search(r"framework|dynamic (market|purchasing)|\bDPS\b", r["title"], re.I))
+
+
 def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, rates: list | None = None) -> tuple[str, str]:
     rows, title = page["rows"], listing_title(page)
     shown = rows[:12]
     body_rows = "\n".join(
         f'<tr><td><a href="{html.escape(r["url"], quote=True)}" rel="noopener">{html.escape(r["title"])}</a>'
-        f'<small>{html.escape(" · ".join(x for x in (None if page["region"] else r["region"], work_note(r, page["category"])) if x))}</small></td>'
+        f'<small>{html.escape(" · ".join(x for x in (None if page["region"] else r["region"], work_note(r, page["category"])) if x))}</small>'
+        + ('<small class="first-bid">Good first bid</small>' if good_first_bid(r) else "") + '</td>'
         f'<td class="muted">{html.escape(r.get("buyer") or "Not stated")}</td>'
         f'<td class="num" data-label="Value">{money(r.get("value"))}</td>'
         f'<td class="num" data-label="Closes in">{int(r["days"])} day{"" if int(r["days"]) == 1 else "s"}</td></tr>' for r in shown)
@@ -402,7 +413,9 @@ def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, 
                f'checked daily against the official notice services. The next closes in {int(rows[0]["days"])} days.</p>')
             + '<div class="tablebox light"><table class="rows"><thead><tr><th scope="col">Tender</th><th scope="col">Buyer</th>'
             f'<th scope="col">Value</th><th scope="col">Closes</th></tr></thead><tbody>{body_rows}</tbody></table></div>'
-            f'<p class="fine">Last updated <time datetime="{iso}">{updated_text}</time>. Closing dates and values come from the official notice; open it to check before you bid.</p>'
+            + ('<p class="fine"><span class="first-bid">Good first bid</span> marks a smaller contract with at least 10 days left to bid: '
+               'a sensible first public tender for a firm that has not bid before.</p>' if any(good_first_bid(r) for r in shown) else "")
+            + f'<p class="fine">Last updated <time datetime="{iso}">{updated_text}</time>. Closing dates and values come from the official notice; open it to check before you bid.</p>'
             f'{more}<section class="start listing-start" id="start"><div class="wrap">'
             + start_block(cfg, rates, page["region"] or page.get("home_region"), page["category"]).replace(
                 "<h2>Start with three tenders a week, free.</h2>",

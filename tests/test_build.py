@@ -339,3 +339,10 @@ def test_place_and_closing_pages_together(tmp_path):
     stats["listings"] += [dict(stats["listings"][0], title=f"Job {i}", place="Kent", days=5) for i in range(4)]
     build.build(stats, CFG, tmp_path / "dist")
     assert (tmp_path / "dist" / "tenders" / "in" / "kent" / "index.html").exists()
+
+
+def test_good_first_bid_on_listings():
+    assert build.good_first_bid({"value": 80000, "days": 14, "title": "Fence repairs"})
+    assert not build.good_first_bid({"value": 80000, "days": 14, "title": "Repairs framework"})
+    assert not build.good_first_bid({"value": 800000, "days": 14, "title": "Fence repairs"})
+    assert any(v == ["1", "3", "6", "10"] for _, v in build.PLAN_MATRIX)

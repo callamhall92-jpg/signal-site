@@ -26,6 +26,25 @@
   showRate();
   form.elements.region.addEventListener("change", showRate);
   form.elements.work.addEventListener("change", showRate);
+  // A firm that types its company name or number gets its region and type of work suggested from the public
+  // contracts it has won. Only empty choices are filled, and they can be changed.
+  var company = form.elements.company;
+  if (company) company.addEventListener("change", function () {
+    var f = form.elements, q = company.value.trim();
+    if (q.length < 4 || (f.region.value && f.work.value)) return;
+    fetch(form.action.replace("lead-form", "company-hint"), {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: q })
+    }).then(function (res) { return res.json(); }).then(function (h) {
+      if (!h || (!h.region && !h.work)) return;
+      var set = false;
+      if (h.region && !f.region.value) { f.region.value = h.region; set = set || f.region.value === h.region; }
+      if (h.work && !f.work.value) { f.work.value = h.work; set = set || f.work.value === h.work; }
+      if (!set) return;
+      showRate();
+      var note = document.getElementById("s-company-note");
+      if (note) note.textContent = "We've set your region and type of work from " + (h.name || "your company") + "'s public contracts. Change them if they're not right.";
+    }).catch(function () {});
+  });
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var f = form.elements;
