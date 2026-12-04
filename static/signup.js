@@ -67,6 +67,7 @@
     }).then(function (r) {
       if (r.status === 200) {
         form.reset();
+        if (window.nhStep) window.nhStep("form_sent");
         say("Check your inbox. We have sent a link to confirm your email address.", true);
       } else if (r.status === 422) {
         say("Please enter " + (labels[r.body.field] || "the missing details") + ".", false);
@@ -105,7 +106,7 @@
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (body) { return { status: res.status, body: body }; });
     }).then(function (r) {
-      if (r.status === 200) { form.reset(); say("Check your inbox. We have sent a link to confirm your email address.", true); }
+      if (r.status === 200) { form.reset(); if (window.nhStep) window.nhStep("form_sent"); say("Check your inbox. We have sent a link to confirm your email address.", true); }
       else if (r.status === 422) say("Please enter a valid email address.", false);
       else say("Sorry, that did not go through. Please try again in a few minutes.", false);
     }).catch(function () {
