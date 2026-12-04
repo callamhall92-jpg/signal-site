@@ -78,3 +78,38 @@
     }).then(function () { button.disabled = false; });
   });
 })();
+
+// The one-field form above a tender list. The page fixes the region and type of work, so only the email is asked for.
+// It sends no marketing consent: the visitor has not been shown the choice, so both stay off.
+(function () {
+  var form = document.getElementById("quick-signup");
+  if (!form) return;
+  var msg = document.getElementById("quick-msg");
+  var button = form.querySelector("button");
+  function firstFrom() { try { return JSON.parse(sessionStorage.getItem("nh_from") || "{}"); } catch (e) { return {}; } }
+  function say(text, ok) { msg.textContent = text; msg.className = "msg " + (ok ? "good" : "bad"); }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = form.elements;
+    if (!f.email.value.trim()) { say("Please enter your email address.", false); return; }
+    button.disabled = true;
+    say("Sending…", true);
+    fetch(form.action, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: f.email.value, company: "", region: form.dataset.region, work: form.dataset.work,
+        partner_opt_in: false, product_updates: false, website: f.website.value, page: location.pathname,
+        referrer: firstFrom().ref, utm: firstFrom().utm, heard_from: ""
+      })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) { return { status: res.status, body: body }; });
+    }).then(function (r) {
+      if (r.status === 200) { form.reset(); say("Check your inbox. We have sent a link to confirm your email address.", true); }
+      else if (r.status === 422) say("Please enter a valid email address.", false);
+      else say("Sorry, that did not go through. Please try again in a few minutes.", false);
+    }).catch(function () {
+      say("Sorry, that did not go through. Check your connection and try again.", false);
+    }).then(function () { button.disabled = false; });
+  });
+})();

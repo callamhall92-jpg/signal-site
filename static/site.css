@@ -248,3 +248,13 @@ fieldset p.fine{margin:4px 0 10px}
 .listing-start h2{font-size:clamp(22px,3vw,28px)}
 
 .first-bid{display:inline-block;background:#E7F6EC;color:#14532D;font-weight:700;font-size:12px;padding:2px 8px;border-radius:10px;margin-top:4px}
+
+.quick{background:#F3F5F8;border:1px solid #D5DAE1;border-radius:6px;padding:18px 20px;margin:0 0 24px;display:flex;flex-direction:column;gap:10px;position:relative}
+.quick label{font-weight:700;font-size:17px}
+.quick-row{display:flex;flex-wrap:wrap;gap:10px}
+.quick-row input{flex:1 1 240px;font:inherit;padding:12px 14px;border:1px solid #9AA3AF;border-radius:4px;background:#fff;color:var(--ink);min-height:48px}
+.quick-row button{min-height:48px}
+.quick .fine,.quick .msg{margin:0}
+.quick .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.quick button[disabled]{opacity:.6;cursor:default}
+.quick-link{margin:0 0 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}

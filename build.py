@@ -357,6 +357,30 @@ def good_first_bid(r: dict) -> bool:
                 and not re.search(r"framework|dynamic (market|purchasing)|\bDPS\b", r["title"], re.I))
 
 
+def quick_signup(cfg: dict, page: dict, title: str) -> str:
+    """One-field sign-up above the tender list. The page already says which region and type of work the visitor
+    wants, so the only thing left to ask for is an email address. Pages that fix only one of the two point to the
+    full form further down instead."""
+    if not cfg.get("signup_open"):
+        return ""
+    region, work = page["region"] or page.get("home_region"), page["category"]
+    what = html.escape(title[0].lower() + title[1:])
+    if not (region and work):
+        return (f'<p class="quick-link"><a class="btn dark" href="#start">Get these by email, free</a> '
+                '<span class="fine">The best three every Monday. No card needed.</span></p>')
+    return (
+        f'<form class="quick" id="quick-signup" action="{html.escape(cfg["signup_url"], quote=True)}" method="post" novalidate '
+        f'data-region="{html.escape(region, quote=True)}" data-work="{html.escape(work, quote=True)}">'
+        f'<label for="q-email">Get {what} by email, free</label>'
+        '<div class="quick-row"><input id="q-email" name="email" type="email" autocomplete="email" placeholder="Work email" required>'
+        '<button class="btn dark" type="submit">Send me these</button></div>'
+        '<div class="trap" aria-hidden="true"><label for="q-website">Leave this empty</label>'
+        '<input id="q-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>'
+        '<p class="fine">The best three every Monday. No card needed, and one click to stop. '
+        'We never sell or share your details. <a href="/privacy/">Privacy</a>.</p>'
+        '<p class="msg" id="quick-msg" role="status" aria-live="polite"></p></form>')
+
+
 def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, rates: list | None = None) -> tuple[str, str]:
     rows, title = page["rows"], listing_title(page)
     shown = rows[:12]
@@ -411,6 +435,7 @@ def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, 
                'each links to the official notice and its documents.</p>' if page.get("closing") else
                f'<p class="lede dark">{n} open public-sector tender{"" if n == 1 else "s"} on {updated_text}, '
                f'checked daily against the official notice services. The next closes in {int(rows[0]["days"])} days.</p>')
+            + quick_signup(cfg, page, title)
             + '<div class="tablebox light"><table class="rows"><thead><tr><th scope="col">Tender</th><th scope="col">Buyer</th>'
             f'<th scope="col">Value</th><th scope="col">Closes</th></tr></thead><tbody>{body_rows}</tbody></table></div>'
             + ('<p class="fine"><span class="first-bid">Good first bid</span> marks a smaller contract with at least 10 days left to bid: '

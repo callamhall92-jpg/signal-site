@@ -355,3 +355,14 @@ def test_buyer_names_in_capitals_are_tidied(tmp_path):
     build.build(stats, CFG, tmp_path / "dist")
     assert "ALPHA HOUSING" not in (tmp_path / "dist" / "tenders" / "index.html").read_text()
     assert any("Alpha Housing (Northern Ireland) Limited" in p.read_text() for p in (tmp_path / "dist" / "tenders").rglob("index.html"))
+
+
+def test_quick_signup_above_the_list(tmp_path):
+    """A page that fixes both region and type of work asks only for an email, above the tenders."""
+    build.build(STATS, CFG, tmp_path / "dist")
+    out = tmp_path / "dist"
+    both = (out / "tenders" / "roofing" / "south-east" / "index.html").read_text()
+    assert 'id="quick-signup"' in both and 'data-region="South East"' in both and 'data-work="roofing"' in both
+    assert both.index('id="quick-signup"') < both.index('<table class="rows">') < both.index('id="signup"')
+    one = (out / "tenders" / "roofing" / "index.html").read_text()
+    assert 'id="quick-signup"' not in one and 'class="quick-link"' in one
