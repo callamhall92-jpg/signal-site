@@ -83,7 +83,9 @@ def test_listing_pages(tmp_path):
                  "tenders/roofing/south-east/index.html", "tenders/roofing/scotland/index.html",
                  "tenders/refurbishment/east-of-england/index.html"):
         assert (out / path).exists(), path
-    assert not (out / "tenders" / "roofing" / "london").exists()                # no page without a tender
+    empty = (out / "tenders" / "roofing" / "london" / "index.html").read_text()   # no tender: a noindex placeholder, not a list
+    assert 'content="noindex, follow"' in empty and "No open tenders here right now" in empty
+    assert "/tenders/roofing/london/" not in (out / "sitemap.xml").read_text()
     page = (out / "tenders" / "roofing" / "index.html").read_text()
     assert "<h1>Roofing tenders in the UK</h1>" in page and "2 open public-sector tenders" in page
     assert "Roof repairs &amp; minor &lt;works&gt;" in page and "evil.example" not in page and "Bad link row" not in page
