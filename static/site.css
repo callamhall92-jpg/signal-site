@@ -258,3 +258,20 @@ fieldset p.fine{margin:4px 0 10px}
 .quick .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .quick button[disabled]{opacity:.6;cursor:default}
 .quick-link{margin:0 0 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.tool-list{list-style:none;padding:0;margin:24px 0;display:grid;gap:12px}
+.tool-list a{display:block;border:1px solid #D5DAE1;border-radius:6px;padding:18px 20px;text-decoration:none;color:var(--ink);background:#fff}
+.tool-list a:hover{border-color:var(--ink)}
+.tool-list strong{display:block;font-size:18px}
+.tool-list span{color:var(--grey)}
+.yn,.ticks-col{border:1px solid #D5DAE1;border-radius:6px;padding:14px 18px;margin:0 0 12px;background:#fff}
+.yn legend,.ticks-col legend{font-weight:700;padding:0 6px}
+.yn label{display:inline-flex;align-items:center;gap:8px;margin:6px 24px 0 0;min-height:44px}
+.ticks-col label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;min-height:44px}
+.yn input,.ticks-col input{width:20px;height:20px;flex:none;margin-top:2px}
+.result{background:#F3F5F8;border-left:4px solid var(--ink);padding:16px 20px;margin:20px 0;border-radius:0 6px 6px 0}
+.result strong{font-size:20px}
+.result p{margin:8px 0 0}
+.quick-row select{font:inherit;padding:12px 14px;border:1px solid #9AA3AF;border-radius:4px;background:#fff;color:var(--ink);min-height:48px;flex:1 1 180px}
+.finder{background:#fff;color:var(--ink);border-radius:6px;padding:18px 20px;margin:28px 0 0;max-width:640px;display:flex;flex-direction:column;gap:10px}
+.finder strong{font-size:17px}
+.finder p{margin:0}

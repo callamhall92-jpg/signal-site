@@ -14,6 +14,7 @@ from pathlib import Path
 from string import Template
 
 import content
+import extras
 
 ROOT = Path(__file__).parent
 CATEGORY_LABELS = {
@@ -274,7 +275,7 @@ def category_slug(category: str) -> str:
 
 
 HEADER = ('<div class="night"><header><div class="wrap"><a class="brand" href="/"><i aria-hidden="true"></i>Noticehawk</a>'
-          '<button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-menu"><span aria-hidden="true"></span>Menu</button><nav class="main" id="site-menu" aria-label="Main"><a href="/this-week/">This week</a><a href="/tenders/">Browse tenders</a><a href="/guides/">Guides</a><a href="/how-it-works/">How it works</a><a class="m-only" href="/frameworks/">Open frameworks</a><a class="m-only" href="/subcontract-work/">Subcontract work</a><a href="/#pricing">Pricing</a><a href="/login/">Sign in</a>'
+          '<button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-menu"><span aria-hidden="true"></span>Menu</button><nav class="main" id="site-menu" aria-label="Main"><a href="/this-week/">This week</a><a href="/tenders/">Browse tenders</a><a href="/renewals/">Renewals</a><a href="/tools/">Free tools</a><a href="/guides/">Guides</a><a class="m-only" href="/how-it-works/">How it works</a><a class="m-only" href="/frameworks/">Open frameworks</a><a class="m-only" href="/subcontract-work/">Subcontract work</a><a href="/#pricing">Pricing</a><a href="/login/">Sign in</a>'
           '<a class="btn small" href="/#start">Start free</a></nav></div></header><script>(function(){var h=document.querySelector("header");function fit(){if(h)document.documentElement.style.setProperty("--head-h",h.offsetHeight+"px")}fit();addEventListener("resize",fit);var b=document.querySelector(".menu-btn"),n=document.getElementById("site-menu");if(!b||!n)return;function set(o){n.classList.toggle("open",o);b.setAttribute("aria-expanded",String(o))}b.addEventListener("click",function(e){e.stopPropagation();set(!n.classList.contains("open"))});n.addEventListener("click",function(e){if(e.target.closest("a"))set(false)});document.addEventListener("click",function(e){if(!n.contains(e.target))set(false)});document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false)})})();</script><noscript><style>nav.main{display:flex!important;position:static!important}.menu-btn{display:none!important}</style></noscript></div>')
 
 
@@ -713,6 +714,10 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         region_chips=chips(stats.get("regions") or [], None, {p["region"]: p["path"] for p in pages if p["region"] and not p["category"]}),
         category_chips=chips(stats.get("categories") or [], CATEGORY_LABELS, {p["category"]: p["path"] for p in pages if p["category"] and not p["region"]}),
         start_block=start_block(cfg, stats.get("rates")),
+        finder=extras.finder(SimpleNamespace(CATEGORY_LABELS=CATEGORY_LABELS), pages),
+        fourth_stat=(lambda n: f'<div><b>{n:,}</b><span><a href="/renewals/">contracts end in the next 18 months</a></span></div>' if n
+                     else '<div><b>Daily</b><span>checked against the official UK notice services</span></div>')(
+            sum(int(c["n"]) for c in (stats.get("renewals") or {}).get("counts") or [] if c.get("category") in CATEGORY_LABELS)),
         **pay_links(cfg),
         guide_cards=guide_cards(), compare_table=compare_table(), coverage_table=coverage_table(stats),
         hero_note=("Three tenders a week for your region, free. No card needed." if cfg.get("signup_open")
@@ -741,7 +746,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         "See the weekly email a Noticehawk subscriber receives: scored construction tenders with the points behind each score and what to check first.",
         example_alert(stats, updated_text)))
     helpers = SimpleNamespace(HEADER=HEADER, CATEGORY_LABELS=CATEGORY_LABELS, NOTICE_PREFIXES=NOTICE_PREFIXES, money=money,
-                              slug=slug, tidy_title=tidy_title, page=page)
+                              slug=slug, tidy_title=tidy_title, page=page, category_slug=category_slug, place_phrase=place_phrase)
     made = content.write(helpers, base, cfg, out, stats, pages, updated_text)
     insight = made["insights"]
     digest_body, digest_head = weekly_digest(stats, updated_text, cfg)
@@ -757,6 +762,8 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         f"The highest-scoring UK public-sector construction and building maintenance tenders published in the last week, updated {updated_text}.",
         digest_body, digest_head))
     guide_paths = write_guides(base, cfg, out, bool(insight)) + write_answers(base, cfg, out, stats.get("rates"))
+    guide_paths += extras.write_renewals(helpers, base, cfg, out, stats, updated_text)
+    guide_paths += extras.write_tools(helpers, base, cfg, out, stats, pages, start_block(cfg, stats.get("rates")))
     simple = ('<div class="night"><header><div class="wrap"><a class="brand" href="/"><i aria-hidden="true"></i>Noticehawk</a>'
               '</div></header></div><main id="main" class="doc"><h1>{h}</h1><p>{p}</p><p><a class="btn dark" href="/">Back to the homepage</a></p></main>')
     (out / "welcome").mkdir()
@@ -800,6 +807,8 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
             body, head))
     index_body = (HEADER + '<main id="main" class="doc wide"><h1>Browse open construction tenders</h1>'
                   f'<p class="lede dark">UK public-sector tenders for construction and building maintenance work, counted on {updated_text}.</p>'
+                  '<form class="quick" action="/tools/tender-search/" method="get" role="search"><label for="tq">Search every open tender</label>'
+                  '<div class="quick-row"><input id="tq" name="q" type="search" placeholder="For example: roof, school, Kent"><button class="btn dark" type="submit">Search</button></div></form>'
                   '<h2 class="sub">By type of work</h2>'
                   '<p class="fine">A tender that covers more than one type of work, such as a refurbishment that includes a new roof, '
                   'is listed under each, so these add up to more than the number of tenders.</p><ul class="chips links">'

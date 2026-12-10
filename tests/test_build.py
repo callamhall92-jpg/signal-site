@@ -95,7 +95,7 @@ def test_listing_pages(tmp_path):
     assert "<h1>Roofing tenders in the South East</h1>" in both and "/tenders/roofing/scotland/" in both
     assert "Roofing tenders in Scotland" in (out / "tenders" / "roofing" / "scotland" / "index.html").read_text()
     site = (out / "sitemap.xml").read_text()
-    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1  # fixed pages, plus one for each guide added since the first seven
+    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1 + 8  # 8: four renewals pages and four tools pages; fixed pages, plus one for each guide added since the first seven
     assert 'id="work-form"' in (out / "post-work" / "index.html").read_text() and "/subcontract-work/" in site
     assert 'noindex' in (out / "post-work" / "manage" / "index.html").read_text()
     home = (out / "index.html").read_text()
@@ -396,3 +396,21 @@ def test_renamed_buyer_redirects_and_old_reports_are_archived(tmp_path):
     assert heading == "This regional report has been archived" and 'href="/insights/2026-05/"' in body
     assert "<!--email_off-->" in (out / "index.html").read_text()
     assert "Disallow: /cdn-cgi/" in (out / "robots.txt").read_text()
+
+
+def test_renewals_tools_and_finder(tmp_path):
+    out = tmp_path / "dist"
+    build.build(STATS, CFG, out, set())
+    idx = (out / "renewals" / "index.html").read_text()
+    assert "35 UK public-sector construction and building maintenance contracts" in idx and 'href="/renewals/roofing/"' in idx
+    reg = (out / "renewals" / "roofing" / "south-east" / "index.html").read_text()
+    assert "<h1>Roofing contracts ending soon in the South East</h1>" in reg and "Apex Roofing" in reg and "More than one firm" in reg
+    assert "31 public-sector roofing contracts" in reg and "(can be extended)" in reg
+    assert "/renewals/roofing/south-east/" in (out / "sitemap.xml").read_text()
+    rows = json.loads((out / "tools" / "tenders.json").read_text())
+    assert rows and {"t", "b", "u", "d"} <= set(rows[0]) and len({r["u"] for r in rows}) == len(rows)
+    assert 'id="bidcalc"' in (out / "tools" / "bid-or-no-bid" / "index.html").read_text()
+    assert 'id="ready"' in (out / "tools" / "tender-readiness-check" / "index.html").read_text()
+    home = (out / "index.html").read_text()
+    assert 'id="finder"' in home and "roofing|South East" in home and 'href="/renewals/"' in home
+    assert 'action="/tools/tender-search/"' in (out / "tenders" / "index.html").read_text()

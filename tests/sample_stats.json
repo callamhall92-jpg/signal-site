@@ -193,5 +193,153 @@
     "England": 20
    }
   }
- ]
+ ],
+ "renewals": {
+  "counts": [
+   {
+    "category": "roofing",
+    "region": "South East",
+    "n": 31
+   },
+   {
+    "category": "roofing",
+    "region": "London",
+    "n": 4
+   }
+  ],
+  "rows": [
+   {
+    "title": "Responsive roof repairs contract 0",
+    "buyer": "KENT COUNTY COUNCIL",
+    "region": "South East",
+    "category": "roofing",
+    "value": 60000,
+    "ends": "2027-02-28",
+    "extension": true,
+    "url": "https://www.find-tender.service.gov.uk/Notice/90-2025",
+    "holder": null
+   },
+   {
+    "title": "Responsive roof repairs contract 1",
+    "buyer": "KENT COUNTY COUNCIL",
+    "region": "South East",
+    "category": "roofing",
+    "value": 61000,
+    "ends": "2027-03-28",
+    "extension": false,
+    "url": "https://www.find-tender.service.gov.uk/Notice/91-2025",
+    "holder": "APEX ROOFING LIMITED"
+   },
+   {
+    "title": "Responsive roof repairs contract 2",
+    "buyer": "KENT COUNTY COUNCIL",
+    "region": "South East",
+    "category": "roofing",
+    "value": 62000,
+    "ends": "2027-04-28",
+    "extension": false,
+    "url": "https://www.find-tender.service.gov.uk/Notice/92-2025",
+    "holder": null
+   },
+   {
+    "title": "Responsive roof repairs contract 3",
+    "buyer": "KENT COUNTY COUNCIL",
+    "region": "South East",
+    "category": "roofing",
+    "value": 63000,
+    "ends": "2027-05-28",
+    "extension": true,
+    "url": "https://www.find-tender.service.gov.uk/Notice/93-2025",
+    "holder": "APEX ROOFING LIMITED"
+   },
+   {
+    "title": "Responsive roof repairs contract 4",
+    "buyer": "KENT COUNTY COUNCIL",
+    "region": "South East",
+    "category": "roofing",
+    "value": 64000,
+    "ends": "2027-06-28",
+    "extension": false,
+    "url": "https://www.find-tender.service.gov.uk/Notice/94-2025",
+    "holder": null
+   },
+   {
+    "title": "Responsive roof repairs contract 5",
+    "buyer": "KENT COUNTY COUNCIL",
+    "region": "South East",
+    "category": "roofing",
+    "value": 65000,
+    "ends": "2027-07-28",
+    "extension": false,
+    "url": "https://www.find-tender.service.gov.uk/Notice/95-2025",
+    "holder": "APEX ROOFING LIMITED"
+   },
+   {
+    "title": "Responsive roof repairs contract 6",
+    "buyer": "KENT COUNTY COUNCIL",
+    "region": "South East",
+    "category": "roofing",
+    "value": 66000,
+    "ends": "2027-08-28",
+    "extension": true,
+    "url": "https://www.find-tender.service.gov.uk/Notice/96-2025",
+    "holder": null
+   },
+   {
+    "title": "Responsive roof repairs contract 7",
+    "buyer": "KENT COUNTY COUNCIL",
+    "region": "South East",
+    "category": "roofing",
+    "value": 67000,
+    "ends": "2027-09-28",
+    "extension": false,
+    "url": "https://www.find-tender.service.gov.uk/Notice/97-2025",
+    "holder": "APEX ROOFING LIMITED"
+   },
+   {
+    "title": "Responsive roof repairs contract 8",
+    "buyer": "KENT COUNTY COUNCIL",
+    "region": "London",
+    "category": "roofing",
+    "value": 68000,
+    "ends": "2027-10-28",
+    "extension": false,
+    "url": "https://www.find-tender.service.gov.uk/Notice/98-2025",
+    "holder": null
+   },
+   {
+    "title": "Responsive roof repairs contract 9",
+    "buyer": "KENT COUNTY COUNCIL",
+    "region": "London",
+    "category": "roofing",
+    "value": 69000,
+    "ends": "2027-02-28",
+    "extension": true,
+    "url": "https://www.find-tender.service.gov.uk/Notice/99-2025",
+    "holder": "APEX ROOFING LIMITED"
+   },
+   {
+    "title": "Responsive roof repairs contract 10",
+    "buyer": "KENT COUNTY COUNCIL",
+    "region": "London",
+    "category": "roofing",
+    "value": 70000,
+    "ends": "2027-03-28",
+    "extension": false,
+    "url": "https://www.find-tender.service.gov.uk/Notice/910-2025",
+    "holder": null
+   },
+   {
+    "title": "Responsive roof repairs contract 11",
+    "buyer": "KENT COUNTY COUNCIL",
+    "region": "London",
+    "category": "roofing",
+    "value": 71000,
+    "ends": "2027-04-28",
+    "extension": false,
+    "url": "https://www.find-tender.service.gov.uk/Notice/911-2025",
+    "holder": "APEX ROOFING LIMITED"
+   }
+  ]
+ }
 }
