@@ -1123,7 +1123,7 @@ def retired_body(path: str, start: str) -> tuple[str, str]:
         heading, back, back_text = "This page has moved", "/", "Back to the homepage"
     body = ('<div class="night"><header><div class="wrap"><a class="brand" href="/"><i aria-hidden="true"></i>Noticehawk</a>'
             f'</div></header></div><main id="main" class="doc"><h1>{heading}</h1>'
-            '<p>The tenders that were listed here have closed. New ones are published every week, and this page fills '
+            '<p>The tenders that were listed here have closed. New ones are published regularly, and this page fills '
             'again when they are.</p>'
             f'<p><a class="btn dark" href="{back}">{back_text}</a></p></main>' + start)
     return heading, body
