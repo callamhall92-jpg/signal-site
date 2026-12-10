@@ -366,3 +366,17 @@ def test_quick_signup_above_the_list(tmp_path):
     assert both.index('id="quick-signup"') < both.index('<table class="rows">') < both.index('id="signup"')
     one = (out / "tenders" / "roofing" / "index.html").read_text()
     assert 'id="quick-signup"' not in one and 'class="quick-link"' in one
+
+
+def test_pages_that_empty_out_are_kept_not_404(tmp_path):
+    """A list page that was live yesterday and has no open tenders today becomes a noindex page, not a 404."""
+    gone = {"/tenders/roofing/north-east/", "/buyers/some-closed-council/", "/tenders/in/rutland/"}
+    build.build(STATS, CFG, tmp_path / "dist", gone | {"/tenders/roofing/south-east/", "/../etc/", "/a?b/"})
+    out = tmp_path / "dist"
+    page = (out / "tenders" / "roofing" / "north-east" / "index.html").read_text()
+    assert "No open tenders here right now" in page and 'content="noindex, follow"' in page and 'href="/tenders/"' in page
+    assert "No open tenders from this buyer right now" in (out / "buyers" / "some-closed-council" / "index.html").read_text()
+    kept = set((out / "retired.txt").read_text().split())
+    assert kept == gone                                  # live pages are left alone; odd paths are ignored
+    assert "north-east" not in (out / "sitemap.xml").read_text().split("roofing/")[-1] or "roofing/north-east" not in (out / "sitemap.xml").read_text()
+    assert 'content="noindex' not in (out / "tenders" / "roofing" / "south-east" / "index.html").read_text()

@@ -696,7 +696,7 @@ def tidy_title(title: str | None) -> str:
     return out if len(out) >= 8 else title.strip()
 
 
-def build(stats: dict, cfg: dict, out: Path) -> None:
+def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -> None:
     stats = {**stats, **{k: [{**r, "title": tidy_title(r.get("title")), **({"buyer": content.friendly(r["buyer"])} if r.get("buyer") else {})}
                              for r in (stats.get(k) or [])] for k in ("sample", "listings", "digest")}}
     if out.exists():
@@ -1059,6 +1059,7 @@ def build(stats: dict, cfg: dict, out: Path) -> None:
     urls = "".join(f"<url><loc>{cfg['site_url']}{p}</loc><lastmod>{today}</lastmod></url>"
                    for p in ["/", "/this-week/", "/tenders/"] + [p["path"] for p in pages]
                    + ["/how-it-works/", "/example-alert/", "/frameworks/", "/subcontract-work/", "/post-work/", "/privacy/", "/terms/"] + made["paths"] + guide_paths)
+    retired = write_retired(base, cfg, out, previous or set(), start_block(cfg, stats.get("rates")))
     (out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     (out / "robots.txt").write_text(
         "User-agent: *\nAllow: /\n\n"
@@ -1102,6 +1103,64 @@ def build(stats: dict, cfg: dict, out: Path) -> None:
         + f"- [Privacy notice]({cfg['site_url']}/privacy/)\n- [Terms of service]({cfg['site_url']}/terms/)\n")
 
 
+RETIRED_FILE = "retired.txt"     # pages that were published once and are empty now; read back by the next build
+
+
+def retired_body(path: str, start: str) -> tuple[str, str]:
+    """What an emptied page says: nothing open here today, the nearest live list, and the free alert."""
+    parts = [x for x in path.strip("/").split("/") if x]
+    if parts[:1] == ["buyers"]:
+        heading, back, back_text = "No open tenders from this buyer right now", "/buyers/", "See all public buyers"
+    elif parts[:1] == ["tenders"]:
+        heading, back, back_text = "No open tenders here right now", "/tenders/", "See all open tenders"
+    else:
+        heading, back, back_text = "This page has moved", "/", "Back to the homepage"
+    body = ('<div class="night"><header><div class="wrap"><a class="brand" href="/"><i aria-hidden="true"></i>Noticehawk</a>'
+            f'</div></header></div><main id="main" class="doc"><h1>{heading}</h1>'
+            '<p>The tenders that were listed here have closed. New ones are published every week, and this page fills '
+            'again when they are.</p>'
+            f'<p><a class="btn dark" href="{back}">{back_text}</a></p></main>' + start)
+    return heading, body
+
+
+def write_retired(base: str, cfg: dict, out: Path, previous: set[str], start: str) -> list[str]:
+    """Pages that were published before and are not built today (a list with no open tenders, a buyer with nothing
+    open) get a short page saying so, marked noindex, instead of a 404. Search engines drop them quietly, and they come
+    back as normal pages when tenders return. The list is kept on the site so the next build keeps them too."""
+    gone = []
+    for path in sorted(previous):
+        if not path.startswith("/") or not path.endswith("/") or ".." in path or "//" in path or len(path) > 200:
+            continue
+        if not re.fullmatch(r"/[a-z0-9/-]*", path) or (out / path.strip("/") / "index.html").exists():
+            continue
+        heading, body = retired_body(path, start)
+        (out / path.strip("/")).mkdir(parents=True, exist_ok=True)
+        (out / path.strip("/") / "index.html").write_text(page(
+            base, cfg, path, f"{heading} | Noticehawk", heading + ".", body, '<meta name="robots" content="noindex, follow">'))
+        gone.append(path)
+    (out / RETIRED_FILE).write_text("".join(f"{p}\n" for p in gone))
+    print(f"Kept {len(gone)} emptied pages as noindex instead of 404: {gone[:20]}")
+    return gone
+
+
+def previous_paths(cfg: dict) -> set[str]:
+    """Every page the live site lists now: its sitemap plus the pages already kept as retired."""
+    found: set[str] = set()
+    for name in ("sitemap.xml", RETIRED_FILE):
+        try:
+            req = urllib.request.Request(f"{cfg['site_url']}/{name}", headers={"User-Agent": "noticehawk-site-build"})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                text = resp.read().decode("utf-8", "replace")
+        except Exception as exc:          # a first build, or the site unreachable: build without it
+            print(f"Could not read the live {name}: {exc}")
+            continue
+        if name == "sitemap.xml":
+            found |= {u.removeprefix(cfg["site_url"]) for u in re.findall(r"<loc>([^<]+)</loc>", text)}
+        else:
+            found |= {line.strip() for line in text.splitlines() if line.strip()}
+    return found
+
+
 def main() -> int:
     cfg = json.loads((ROOT / "config.json").read_text())
     if len(sys.argv) > 1:
@@ -1113,7 +1172,7 @@ def main() -> int:
     if int(stats["open_count"]) < 20:
         print(f"Refusing to publish: only {stats['open_count']} open tenders, which suggests a data fault.")
         return 1
-    build(stats, cfg, ROOT / "dist")
+    build(stats, cfg, ROOT / "dist", previous_paths(cfg))
     print(f"Built with {stats['open_count']} open tenders, {len(stats.get('sample') or [])} sample rows.")
     return 0
 
