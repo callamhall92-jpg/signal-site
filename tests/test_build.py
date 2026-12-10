@@ -382,3 +382,17 @@ def test_pages_that_empty_out_are_kept_not_404(tmp_path):
     assert gone <= kept and "/tenders/roofing/south-east/" not in kept and "/../etc/" not in kept   # live pages and odd paths left alone
     assert "north-east" not in (out / "sitemap.xml").read_text().split("roofing/")[-1] or "roofing/north-east" not in (out / "sitemap.xml").read_text()
     assert 'content="noindex' not in (out / "tenders" / "roofing" / "south-east" / "index.html").read_text()
+
+
+def test_renamed_buyer_redirects_and_old_reports_are_archived(tmp_path):
+    out = tmp_path / "dist"
+    build.build(STATS, CFG, out, set())
+    (out / "buyers" / "communities-and-housing-investment-consortium-limited").mkdir(parents=True, exist_ok=True)
+    (out / "buyers" / "communities-and-housing-investment-consortium-limited" / "index.html").write_text("x")
+    assert build.renamed_buyer("/buyers/communities--housing-investment-consortium-ltd-chic/", out) == \
+        "/buyers/communities-and-housing-investment-consortium-limited/"
+    assert build.renamed_buyer("/buyers/crown-commercial-service/", out) is None
+    heading, body = build.retired_body("/insights/2026-05/west-midlands/", "")
+    assert heading == "This regional report has been archived" and 'href="/insights/2026-05/"' in body
+    assert "<!--email_off-->" in (out / "index.html").read_text()
+    assert "Disallow: /cdn-cgi/" in (out / "robots.txt").read_text()

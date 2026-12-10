@@ -1068,7 +1068,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
     retired = write_retired(base, cfg, out, (previous or set()) | possible, start_block(cfg, stats.get("rates")))
     (out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     (out / "robots.txt").write_text(
-        "User-agent: *\nAllow: /\n\n"
+        "User-agent: *\nAllow: /\nDisallow: /cdn-cgi/\n\n"
         + "".join(f"User-agent: {bot}\nAllow: /\n\n" for bot in
                   ("OAI-SearchBot", "ChatGPT-User", "GPTBot", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended"))
         + f"Sitemap: {cfg['site_url']}/sitemap.xml\n")
@@ -1115,6 +1115,13 @@ RETIRED_FILE = "retired.txt"     # pages that were published once and are empty 
 def retired_body(path: str, start: str) -> tuple[str, str]:
     """What an emptied page says: nothing open here today, the nearest live list, and the free alert."""
     parts = [x for x in path.strip("/").split("/") if x]
+    if parts[:1] == ["insights"] and len(parts) >= 3:
+        heading, back, back_text = "This regional report has been archived", f"/{parts[0]}/{parts[1]}/", "See that month's report"
+        body = ('<div class="night"><header><div class="wrap"><a class="brand" href="/"><i aria-hidden="true"></i>Noticehawk</a>'
+                f'</div></header></div><main id="main" class="doc"><h1>{heading}</h1>'
+                '<p>We keep regional reports for the last six months. The national report for that month is still here.</p>'
+                f'<p><a class="btn dark" href="{back}">{back_text}</a></p></main>' + start)
+        return heading, body
     if parts[:1] == ["buyers"]:
         heading, back, back_text = "No open tenders from this buyer right now", "/buyers/", "See all public buyers"
     elif parts[:1] == ["tenders"]:
@@ -1129,6 +1136,31 @@ def retired_body(path: str, start: str) -> tuple[str, str]:
     return heading, body
 
 
+_STOP = {"and", "ltd", "limited", "the", "of", "plc", "llp", "co", "uk"}
+
+
+def _words(slug_text: str) -> list[str]:
+    return [w for w in re.split(r"-+", slug_text) if w and w not in _STOP]
+
+
+def renamed_buyer(path: str, out: Path) -> str | None:
+    """A buyer page whose address changed when names were tidied ('communities--housing-investment-consortium-ltd-chic'
+    is now 'communities-and-housing-investment-consortium-limited'). Matched only when every remaining word is the
+    same, or is the other name's initials."""
+    old = _words(path.strip("/").split("/")[-1])
+    if not old or not (out / "buyers").exists():
+        return None
+    for d in (out / "buyers").iterdir():
+        if not (d / "index.html").exists():
+            continue
+        new = _words(d.name)
+        initials = "".join(w[0] for w in new)
+        extra = [w for w in old if w not in new]
+        if new and all(w in old for w in new) and all(w == initials for w in extra):
+            return f"/buyers/{d.name}/"
+    return None
+
+
 def write_retired(base: str, cfg: dict, out: Path, previous: set[str], start: str) -> list[str]:
     """Pages that were published before and are not built today (a list with no open tenders, a buyer with nothing
     open) get a short page saying so, marked noindex, instead of a 404. Search engines drop them quietly, and they come
@@ -1139,8 +1171,17 @@ def write_retired(base: str, cfg: dict, out: Path, previous: set[str], start: st
             continue
         if not re.fullmatch(r"/[a-z0-9/-]*", path) or (out / path.strip("/") / "index.html").exists():
             continue
-        heading, body = retired_body(path, start)
+        moved = renamed_buyer(path, out) if path.startswith("/buyers/") else None
         (out / path.strip("/")).mkdir(parents=True, exist_ok=True)
+        if moved:                     # the same buyer under a tidier name: send people and search engines there
+            (out / path.strip("/") / "index.html").write_text(
+                f'<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Moved | Noticehawk</title>'
+                f'<link rel="canonical" href="{cfg["site_url"]}{moved}"><meta name="robots" content="noindex, follow">'
+                f'<meta http-equiv="refresh" content="0; url={moved}"></head><body><p>This page has moved to '
+                f'<a href="{moved}">{cfg["site_url"]}{moved}</a>.</p></body></html>')
+            gone.append(path)
+            continue
+        heading, body = retired_body(path, start)
         (out / path.strip("/") / "index.html").write_text(page(
             base, cfg, path, f"{heading} | Noticehawk", heading + ".", body, '<meta name="robots" content="noindex, follow">'))
         gone.append(path)
@@ -1152,6 +1193,9 @@ def write_retired(base: str, cfg: dict, out: Path, previous: set[str], start: st
 def previous_paths(cfg: dict) -> set[str]:
     """Every page the live site lists now: its sitemap plus the pages already kept as retired."""
     found: set[str] = set()
+    # Addresses Google reported as not found, kept in the repository so they are always covered.
+    found |= {line.strip() for line in (ROOT / "gone.txt").read_text().splitlines()
+              if line.strip().startswith("/")} if (ROOT / "gone.txt").exists() else set()
     for name in ("sitemap.xml", RETIRED_FILE):
         try:
             req = urllib.request.Request(f"{cfg['site_url']}/{name}", headers={"User-Agent": "noticehawk-site-build"})
