@@ -724,7 +724,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
                    else "Free accounts open shortly: three tenders a week for your region, no card needed."),
         faq_html="\n".join(f"<div><h3>{html.escape(q)}</h3><p>{html.escape(a)}</p></div>" for q, a in FAQ))
     (out / "index.html").write_text(page(
-        base, cfg, "/", "Noticehawk | Construction and building maintenance tender alerts",
+        base, cfg, "/", "Noticehawk | Construction, maintenance and cleaning tender alerts, free to start",
         f"{int(stats['open_count']):,} open UK public-sector construction tenders, scored for smaller firms "
         "and sent by email each week. Free for three tenders a week.",
         home, json_ld(cfg)))
@@ -826,8 +826,8 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
                   '<a class="btn" href="/#start">Start free</a></div></main>')
     (out / "tenders").mkdir(exist_ok=True)
     (out / "tenders" / "index.html").write_text(page(
-        base, cfg, "/tenders/", "Browse open construction tenders | Noticehawk",
-        "Open UK public-sector construction and building maintenance tenders by region and type of work, updated daily.", index_body))
+        base, cfg, "/tenders/", "Construction tenders UK: browse open public contracts free | Noticehawk",
+        "Open UK construction, building maintenance and cleaning tenders by region, county and type of work. Free to search and browse, updated daily.", index_body))
     (out / "preferences").mkdir()
     (out / "preferences" / "index.html").write_text(page(
         base, cfg, "/preferences/", "Your regions and work types | Noticehawk", "Choose the tenders Noticehawk sends you.",
@@ -1097,6 +1097,8 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         "Plans can be paid monthly or yearly (ten months' price for a year). No VAT is added. An AI review of written bids with a score is coming soon. "
         "Professional adds buyer award history, planned tenders, new awards for subcontract work and a spreadsheet download. "
         "Premium adds buyer, keyword and competitor watch lists and a monthly market report.\n"
+        "- Free without signing up: tender search (/tools/tender-search/), contracts coming up for renewal with the current holder (/renewals/), "
+        "a bid or no bid calculator (/tools/bid-or-no-bid/), a tender readiness check (/tools/tender-readiness-check/), and guides to council contracts for builders and cleaning tenders (/guides/).\n"
         "- Subcontract work board: contractors post work they want priced, free of charge; firms reply directly. No fee or commission.\n"
         f"- Contact: {cfg['contact_email']}\n\n"
         "## Pages\n\n"
