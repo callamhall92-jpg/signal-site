@@ -75,6 +75,7 @@ PLAN_MATRIX = [
     ("Price a month, no VAT added", ["£0", "£29", "£79", "£149"]),
     ("Or for a year, two months free", ["", "£290", "£790", "£1,490"]),
     ("First 14 days free: cancel before the end and pay nothing", [N, Y, Y, Y]),
+    ("Cancel any time, no contract", [Y, Y, Y, Y]),
     ("Regions", ["1", "1", "3", "All"]),
     ("Types of work", ["1", "1", "3", "All"]),
     ("Matching tenders in the Monday alert", ["3", "All", "All", "All"]),
@@ -82,41 +83,114 @@ PLAN_MATRIX = [
     ("Score out of 100, the reasons, and our short read", [N, Y, Y, Y]),
     ("Your tenders online, filtered by county, council or distance", [N, Y, Y, Y]),
     ("Scores tuned to your business: contract size, travel distance, specialisms and work to leave out", [N, Y, Y, Y]),
-    ("Shortlist with deadline reminders", [N, Y, Y, Y]),
     ("A second email address, so a colleague gets the alerts too", [N, Y, Y, Y]),
-    ("Contracts coming up for renewal", [N, Y, Y, Y]),
+    ("Newly awarded contracts near you each week, for subcontract work", ["1", "3", "6", "All"]),
+    ("Shortlist with deadline reminders", [N, Y, Y, Y]),
     ("AI assist: key dates and a checklist for each bid", [N, Y, Y, Y]),
     ("Draft check: paste your answers and see what is missing", [N, Y, Y, Y]),
-    ("AI review of your written bid, with a score", [N, N, "Soon", "Soon"]),
     ("AI assist: the buyer's stated requirements (insurance, accreditations, turnover, scoring)", [N, N, Y, Y]),
+    ("AI review of your written bid, with a score", [N, N, "Soon", "Soon"]),
     ("Where each tender's documents are kept, and the portal account you need", [N, Y, Y, Y]),
-    ("Who each buyer usually awards to, and who wins locally", [N, N, Y, Y]),
-    ("Planned tenders before they are advertised", [N, N, Y, Y]),
-    ("Newly awarded contracts near you each week, for subcontract work", ["1", "3", "6", "All"]),
-    ("Who won the tenders we sent you, and for how much", [Y, Y, Y, Y]),
     ("\"Good first bid\" markers and add-to-calendar links", [Y, Y, Y, Y]),
+    ("Who each buyer usually awards to, and who wins locally", [N, N, Y, Y]),
+    ("Who won the tenders we sent you, and for how much", [Y, Y, Y, Y]),
+    ("Planned tenders before they are advertised", [N, N, Y, Y]),
+    ("Contracts coming up for renewal", [N, Y, Y, Y]),
     ("Spreadsheet download", [N, N, Y, Y]),
     ("Follow buyers wherever they tender", [N, N, N, "10"]),
     ("Keyword watch list", [N, N, N, "10"]),
     ("Competitor watch list", [N, N, N, "5"]),
     ("Monthly market report for your area", [N, N, N, Y]),
     ("Guides by email, and the subcontract work board", [Y, Y, Y, Y]),
-    ("Cancel any time, no contract", [Y, Y, Y, Y]),
 ]
 
 
-def compare_table() -> str:
-    def cell(v) -> str:
+# Headings that break the plan table into sections: the row label each section starts at.
+PLAN_GROUPS = {
+    "Price a month, no VAT added": "Price",
+    "Regions": "Your alerts",
+    "Shortlist with deadline reminders": "Deciding and bidding",
+    "Who each buyer usually awards to, and who wins locally": "Knowing your market",
+    "Guides by email, and the subcontract work board": "On every plan",
+}
+PLAN_PRICES = ["£0", "£29/mo", "£79/mo", "£149/mo"]
+
+
+def tick_grid(cols: list, rows: list, pick: int, corner: str, wide: bool = False, missing: str = "Not included") -> str:
+    """The standard comparison table: things to compare across the top, one feature per row, a tick or a dash in each cell.
+    cols: (name, line under the name, link or None). rows: (label, note or None, values), or a string for a section heading.
+    A value is True (tick), False or None (dash, read out as `missing`), or text. `pick` is the column to highlight."""
+    def cell(v, k: int) -> str:
+        cls = ' class="pick"' if k == pick else ""
         if v is True:
-            return '<td class="yes"><span aria-hidden="true">✓</span><span class="sr">Included</span></td>'
-        if v is False:
-            return '<td class="no"><span aria-hidden="true">–</span><span class="sr">Not included</span></td>'
-        return f"<td>{html.escape(v)}</td>"
+            return f'<td{cls}><span class="tick" aria-hidden="true">✓</span><span class="sr">Yes</span></td>'
+        if v is False or v is None:
+            shown = f'<small>{html.escape(missing)}</small>' if wide else f'<span class="sr">{html.escape(missing)}</span>'
+            return f'<td{cls}><span class="dash" aria-hidden="true">–</span>{shown}</td>'
+        return f'<td{cls}><span class="txt">{html.escape(v)}</span></td>'
+
+    def top(k: int, col) -> str:
+        name, sub, link = col[:3]
+        short = col[3] if len(col) > 3 else None
+        text = (f'<span class="long">{html.escape(name)}</span><span class="short" aria-hidden="true">{html.escape(short)}</span>'
+                if short else html.escape(name))
+        label = f'<a href="{html.escape(link, quote=True)}" rel="noopener">{text}</a>' if link else text
+        cls = ' class="pick"' if k == pick else ""
+        return f'<th scope="col"{cls}>{label}{f"<small>{html.escape(sub)}</small>" if sub else ""}</th>'
+
+    body = []
+    for row in rows:
+        if isinstance(row, str):
+            body.append(f'<tr class="group"><th scope="colgroup" colspan="{len(cols) + 1}">{html.escape(row)}</th></tr>')
+            continue
+        label, note, values = row
+        body.append(f'<tr><th scope="row">{html.escape(label)}{f"<small>{html.escape(note)}</small>" if note else ""}</th>'
+                    + "".join(cell(v, k) for k, v in enumerate(values)) + "</tr>")
+    head = "".join(top(k, c) for k, c in enumerate(cols))
+    hint = '<p class="swipe" aria-hidden="true">Swipe sideways to see every service</p>' if wide else ""
+    return (f'{hint}<div class="compare-box{" wide" if wide else ""}"><table class="compare{" wide" if wide else ""}">'
+            f'<thead><tr><th scope="col">{html.escape(corner)}</th>{head}</tr></thead><tbody>{"".join(body)}</tbody></table></div>')
+
+
+def compare_table() -> str:
     short = {"Professional": "Pro", "Premium": "Prem"}
-    head = "".join(f'<th scope="col"><span class="long">{p}</span><span class="short" aria-hidden="true">{short.get(p, p)}</span></th>' for p in PLAN_NAMES)
-    rows = "".join(f'<tr><th scope="row">{html.escape(label)}</th>{"".join(cell(v) for v in values)}</tr>' for label, values in PLAN_MATRIX)
-    return (f'<div class="compare-box"><table class="compare"><thead><tr><th scope="col">What you get</th>{head}</tr></thead>'
-            f'<tbody>{rows}</tbody></table></div>')
+    cols = [(name, price, None, short.get(name)) for name, price in zip(PLAN_NAMES, PLAN_PRICES)]
+    rows = []
+    for label, values in PLAN_MATRIX:
+        if label in PLAN_GROUPS:
+            rows.append(PLAN_GROUPS[label])
+        rows.append((label, None, [v if v != "" else False for v in values]))
+    return tick_grid(cols, rows, pick=PLAN_NAMES.index("Professional"), corner="What you get")
+
+
+# How Noticehawk compares with other services, feature by feature. A tick only where the service's own website said so
+# when we checked; None means we did not find it there, which is not the same as the service not having it.
+RIVALS = [
+    ("Noticehawk", "Free, or from £29 a month", "/#pricing"),
+    ("Official portals", "Free", "https://www.find-tender.service.gov.uk/Search"),
+    ("Tender Radar", "£30 a month", "https://tender-radar.co.uk/pricing"),
+    ("TenderWorthy", "Free weekly list, or £49 a month", "https://tenderworthy.co.uk/pricing/"),
+    ("Supply2Gov", "Free local area, or from £25 a month", "https://www.supply2govtenders.co.uk/pricing/"),
+    ("BidSkim", "From £79 a month", "https://bidskim.com/pricing"),
+    ("Stotles", "Free tier, or from £75 a month", "https://stotles.com/pricing"),
+    ("BidStats", "Free tier, or £350 a year", "https://alpha-app.bidstats.uk/pricing"),
+    ("Tenders Direct", "Price not published", "https://www.tendersdirect.co.uk/"),
+]
+RIVAL_ROWS = [
+    ("Free alerts sent to you", "not only a trial", [Y, Y, "30-day trial", Y, Y, "One free report", Y, "Free search", "7-day trial"]),
+    ("Construction, maintenance and cleaning only", "nothing from other industries", [Y, "All sectors", "All sectors", "All sectors", "All sectors", "All sectors", "All sectors", "All sectors", "All sectors"]),
+    ("Sorted by trade", "roofing, electrical, cleaning and so on", [Y, None, None, None, None, None, None, None, None]),
+    ("Scored for fit", "how well each tender suits your firm", [Y, None, Y, None, None, Y, Y, None, None]),
+    ("Requirements read for you", "insurance, accreditations, how it is scored", [Y, None, None, Y, None, Y, None, None, None]),
+    ("Contracts coming up for renewal", "end dates of current contracts", [Y, None, Y, None, None, Y, Y, Y, Y]),
+    ("Who won, and buyer award history", None, [Y, Y, Y, None, None, Y, Y, Y, Y]),
+    ("Subcontract work board", "packages posted by main contractors", [Y, None, None, None, None, None, None, None, None]),
+    ("Pay monthly", "no yearly contract needed", [Y, "Free", Y, Y, Y, Y, None, "Yearly only", None]),
+]
+
+
+def rival_grid() -> str:
+    return tick_grid(RIVALS, RIVAL_ROWS, pick=0, corner="Service", wide=True, missing="Not listed")
 
 
 NATIONS = [
@@ -554,7 +628,7 @@ def write_guides(base: str, cfg: dict, out: Path, insight: bool) -> list[str]:
     paths = []
     (out / "guides").mkdir()
     for slug_, title, desc in GUIDES:
-        body = Template((ROOT / "templates" / "guides" / f"{slug_}.html").read_text()).substitute(header=HEADER, cta=GUIDE_CTA)
+        body = Template((ROOT / "templates" / "guides" / f"{slug_}.html").read_text()).substitute(header=HEADER, cta=GUIDE_CTA, rival_grid=rival_grid())
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc,
               "dateModified": GUIDE_DATES.get(slug_, "2026-11-16"), "author": {"@type": "Organization", "name": "Noticehawk"},
               "publisher": {"@type": "Organization", "name": "Noticehawk"}}
