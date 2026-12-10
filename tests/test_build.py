@@ -377,6 +377,6 @@ def test_pages_that_empty_out_are_kept_not_404(tmp_path):
     assert "No open tenders here right now" in page and 'content="noindex, follow"' in page and 'href="/tenders/"' in page
     assert "No open tenders from this buyer right now" in (out / "buyers" / "some-closed-council" / "index.html").read_text()
     kept = set((out / "retired.txt").read_text().split())
-    assert kept == gone                                  # live pages are left alone; odd paths are ignored
+    assert gone <= kept and "/tenders/roofing/south-east/" not in kept and "/../etc/" not in kept   # live pages and odd paths left alone
     assert "north-east" not in (out / "sitemap.xml").read_text().split("roofing/")[-1] or "roofing/north-east" not in (out / "sitemap.xml").read_text()
     assert 'content="noindex' not in (out / "tenders" / "roofing" / "south-east" / "index.html").read_text()

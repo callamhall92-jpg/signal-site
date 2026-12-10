@@ -1059,7 +1059,13 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
     urls = "".join(f"<url><loc>{cfg['site_url']}{p}</loc><lastmod>{today}</lastmod></url>"
                    for p in ["/", "/this-week/", "/tenders/"] + [p["path"] for p in pages]
                    + ["/how-it-works/", "/example-alert/", "/frameworks/", "/subcontract-work/", "/post-work/", "/privacy/", "/terms/"] + made["paths"] + guide_paths)
-    retired = write_retired(base, cfg, out, previous or set(), start_block(cfg, stats.get("rates")))
+    # Every list page the site can make, as well as yesterday's pages: a list that emptied out before this check
+    # existed is no longer in the live sitemap, so it is covered here.
+    possible = {f"/tenders/{category_slug(c)}/" for c in WORK_TYPES} | {f"/tenders/{slug(r)}/" for r in REGIONS} \
+        | {f"/tenders/{category_slug(c)}/{slug(r)}/" for c in WORK_TYPES for r in REGIONS} \
+        | {"/tenders/closing-soon/"} | {f"/tenders/closing-soon/{slug(r)}/" for r in REGIONS} \
+        | {f"/this-week/{slug(r)}/" for r in REGIONS}
+    retired = write_retired(base, cfg, out, (previous or set()) | possible, start_block(cfg, stats.get("rates")))
     (out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     (out / "robots.txt").write_text(
         "User-agent: *\nAllow: /\n\n"
