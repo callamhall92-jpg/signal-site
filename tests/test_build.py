@@ -442,4 +442,4 @@ def test_bid_writing_page_and_private_order_page(tmp_path):
     opened = tmp_path / "open"
     build.build(STATS, dict(CFG, bid_payment_link="https://buy.stripe.com/test_x"), opened)
     assert "Continue to payment: £149" in (opened / "bid-writing" / "index.html").read_text()
-    assert "Tender answers written for you, each month" in (out / "index.html").read_text()
+    assert "Tender answers written for you each month" in (out / "index.html").read_text()

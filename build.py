@@ -37,17 +37,19 @@ FAQ = [
      "From the official notice services: Find a Tender, Contracts Finder and Public Contracts Scotland. "
      "We check them every day and link each alert to the official notice."),
     ("How is the score worked out?",
-     "A fixed points table: how closely the work matches construction and maintenance, the contract value, "
+     "A fixed points table: how closely the work matches construction, maintenance and cleaning, the contract value, "
      "the days left to bid, and whether the buyer has split it into lots or marked it suitable for smaller firms. "
      "Every tender is scored the same way."),
     ("What kinds of work are covered?",
      "New build, refurbishment, repairs and maintenance, mechanical and electrical, roofing, "
-     "groundworks and civils, and design and professional services."),
+     "groundworks and civils, design and professional services, and four kinds of cleaning: contract, communal, "
+     "window and exterior, and specialist."),
     ("Does Noticehawk help with the bid?",
-     "Yes, on paid plans. AI assist reads each notice and any documents the buyer has published, and gives you the key dates, "
+     "Yes. On paid plans, AI assist reads each notice and any documents the buyer has published, and gives you the key dates, "
      "what the buyer asks for (insurance, accreditations, turnover, how bids are scored) and a checklist of what to have ready. "
      "You can paste your draft answers to see what is missing, and a full AI review with a score is coming soon. "
-     "It does not write or submit the bid: you bid through the buyer's own portal."),
+     "We can also write the answers for you from your own evidence: 1, 5 or 20 tenders a month are included in the paid plans, "
+     "or it is £149 a tender with no subscription. You check the answers and submit the bid through the buyer's own portal."),
     ("What is in each plan?",
      "The table under the plans on this page lists every feature against every plan, from Free to Premium."),
     ("Can I post work for subcontractors?",
@@ -56,7 +58,8 @@ FAQ = [
     ("What does it cost?",
      "The Free plan sends up to 10 tenders every Monday for one region and one type of work. "
      "Paid plans start at £29 a month, or £290 for a year, and can be cancelled at any time. Every paid plan starts with 14 days "
-     "free: we take your card, charge nothing for 14 days and email you 3 days before the first payment. No VAT is added to our prices."),
+     "free: we take your card, charge nothing for 14 days and email you 3 days before the first payment. No VAT is added to our prices. "
+     "Bid writing is included in paid plans, or £149 a tender on its own."),
     ("Are the scores for my business or a typical one?",
      "Both. Every tender starts with a score for a typical smaller firm. On paid plans you can add the contract sizes you take on, "
      "your base postcode and how far you travel, what you specialise in and what you never take, and your scores, the order of "
@@ -88,7 +91,7 @@ PLAN_MATRIX = [
     ("Shortlist with deadline reminders", [N, Y, Y, Y]),
     ("AI assist: key dates and a checklist for each bid", [N, Y, Y, Y]),
     ("Draft check: paste your answers and see what is missing", [N, Y, Y, Y]),
-    ("Tender answers written for you, each month", [N, "1", "5", "20"]),
+    ("Tender answers written for you each month, after your first payment", [N, "1", "5", "20"]),
     ("AI assist: the buyer's stated requirements (insurance, accreditations, turnover, scoring)", [N, N, Y, Y]),
     ("AI review of your written bid, with a score", [N, N, "Soon", "Soon"]),
     ("Where each tender's documents are kept, and the portal account you need", [N, Y, Y, Y]),
@@ -96,7 +99,7 @@ PLAN_MATRIX = [
     ("Who each buyer usually awards to, and who wins locally", [N, N, Y, Y]),
     ("Who won the tenders we sent you, and for how much", [Y, Y, Y, Y]),
     ("Planned tenders before they are advertised", [N, N, Y, Y]),
-    ("Contracts coming up for renewal", [N, Y, Y, Y]),
+    ("Contracts coming up for renewal, picked for your area in your alerts", [N, Y, Y, Y]),
     ("Spreadsheet download", [N, N, Y, Y]),
     ("Follow buyers wherever they tender", [N, N, N, "10"]),
     ("Keyword watch list", [N, N, N, "10"]),
@@ -177,30 +180,31 @@ RIVAL_ROW_LABELS = [
     ("Who won, and buyer award history", None),
     ("Subcontract work board", "packages posted by main contractors"),
     ("Pay monthly", "no yearly contract needed"),
+    ("Tender answers written for you", "from your own evidence"),
 ]
-NOTICEHAWK_COL = ("Noticehawk", "Free, or from £29 a month", "/#pricing", [Y, Y, Y, Y, Y, Y, Y, Y, Y])
+NOTICEHAWK_COL = ("Noticehawk", "Free, or from £29 a month", "/#pricing", [Y, Y, Y, Y, Y, Y, Y, Y, Y, Y])
 # Services aimed at small trade firms.
 RIVALS_TRADE = [
     NOTICEHAWK_COL,
-    ("BidTrowel", "Free, or £4.99 a month", "https://bidtrowel.co.uk/", [Y, "Trades and facilities", Y, Y, Y, Y, Y, None, Y]),
-    ("ContractSpotter", "From £19.99 a month", "https://contractspotter.co.uk/", ["Free tools only", "Ten trades", Y, None, Y, Y, Y, None, Y]),
-    ("Tenderheron", "Free, or from £29 a month", "https://tenderheron.co.uk/", [Y, "Several sectors", Y, Y, Y, None, None, None, Y]),
-    ("TenderHawk", "Free, or from £19 a month", "https://tenderhawk.co.uk/find-government-contracts-uk", [Y, "All sectors", None, Y, None, Y, Y, None, Y]),
-    ("TenderWorthy", "Free weekly list, or £49 a month", "https://tenderworthy.co.uk/pricing/", [Y, "All sectors", None, None, Y, None, None, None, Y]),
-    ("Supply2Gov", "Free local area, or from £25 a month", "https://www.supply2govtenders.co.uk/pricing/", [Y, "All sectors", None, None, None, None, None, None, Y]),
+    ("BidTrowel", "Free, or £4.99 a month", "https://bidtrowel.co.uk/", [Y, "Trades and facilities", Y, Y, Y, Y, Y, None, Y, Y]),
+    ("ContractSpotter", "From £19.99 a month", "https://contractspotter.co.uk/", ["Free tools only", "Ten trades", Y, None, Y, Y, Y, None, Y, None]),
+    ("Tenderheron", "Free, or from £29 a month", "https://tenderheron.co.uk/", [Y, "Several sectors", Y, Y, Y, None, None, None, Y, "Starter pack"]),
+    ("TenderHawk", "Free, or from £19 a month", "https://tenderhawk.co.uk/find-government-contracts-uk", [Y, "All sectors", None, Y, None, Y, Y, None, Y, None]),
+    ("TenderWorthy", "Free weekly list, or £49 a month", "https://tenderworthy.co.uk/pricing/", [Y, "All sectors", None, None, Y, None, None, None, Y, None]),
+    ("Supply2Gov", "Free local area, or from £25 a month", "https://www.supply2govtenders.co.uk/pricing/", [Y, "All sectors", None, None, None, None, None, None, Y, None]),
 ]
 # The official portals and services for every kind of supplier.
 RIVALS_GENERAL = [
     NOTICEHAWK_COL,
-    ("Official portals", "Free", "https://www.find-tender.service.gov.uk/Search", [Y, "All sectors", None, None, None, None, Y, None, "Free"]),
-    ("D3 Tenders", "Free", "https://d3tenders.com/alerts", [Y, "All sectors", None, None, None, None, Y, None, "Free"]),
-    ("Tender Radar", "£30 a month", "https://tender-radar.co.uk/pricing", ["30-day trial", "All sectors", None, Y, None, Y, Y, None, Y]),
-    ("BidSkim", "From £79 a month", "https://bidskim.com/pricing", ["One free report", "All sectors", None, Y, Y, Y, Y, None, Y]),
-    ("Stotles", "Free tier, or from £75 a month", "https://stotles.com/pricing", [Y, "All sectors", None, Y, None, Y, Y, None, None]),
-    ("BidStats", "Free tier, or £350 a year", "https://alpha-app.bidstats.uk/pricing", ["Free search", "All sectors", None, None, None, Y, Y, None, "Yearly only"]),
-    ("OpenOpps", "Free plan, or from £120 a user a month", "https://openopps.com/how-to-buy-a-tender-alert-service/", [Y, "All sectors, worldwide", None, None, None, None, Y, None, Y]),
-    ("Constructionline Marketplace", "Price not published", "https://www.constructionline.co.uk/marketplace/find/premium-leads/", [None, "Construction", Y, None, None, None, None, Y, None]),
-    ("Tenders Direct", "Price not published", "https://www.tendersdirect.co.uk/", ["7-day trial", "All sectors", None, None, None, Y, Y, None, None]),
+    ("Official portals", "Free", "https://www.find-tender.service.gov.uk/Search", [Y, "All sectors", None, None, None, None, Y, None, "Free", None]),
+    ("D3 Tenders", "Free", "https://d3tenders.com/alerts", [Y, "All sectors", None, None, None, None, Y, None, "Free", None]),
+    ("Tender Radar", "£30 a month", "https://tender-radar.co.uk/pricing", ["30-day trial", "All sectors", None, Y, None, Y, Y, None, Y, None]),
+    ("BidSkim", "From £79 a month", "https://bidskim.com/pricing", ["One free report", "All sectors", None, Y, Y, Y, Y, None, Y, None]),
+    ("Stotles", "Free tier, or from £75 a month", "https://stotles.com/pricing", [Y, "All sectors", None, Y, None, Y, Y, None, None, None]),
+    ("BidStats", "Free tier, or £350 a year", "https://alpha-app.bidstats.uk/pricing", ["Free search", "All sectors", None, None, None, Y, Y, None, "Yearly only", None]),
+    ("OpenOpps", "Free plan, or from £120 a user a month", "https://openopps.com/how-to-buy-a-tender-alert-service/", [Y, "All sectors, worldwide", None, None, None, None, Y, None, Y, None]),
+    ("Constructionline Marketplace", "Price not published", "https://www.constructionline.co.uk/marketplace/find/premium-leads/", [None, "Construction", Y, None, None, None, None, Y, None, None]),
+    ("Tenders Direct", "Price not published", "https://www.tendersdirect.co.uk/", ["7-day trial", "All sectors", None, None, None, Y, Y, None, None, None]),
 ]
 
 
@@ -1184,7 +1188,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         f"- Open tenders tracked on {updated_text}: {int(stats['open_count']):,}\n"
         f"- By region: {regions}\n- By type of work: {cats}\n"
         "- Sources: Find a Tender, Contracts Finder and Public Contracts Scotland, the official UK notice services, checked daily. Open Government Licence v3.0.\n"
-        "- Plans: Free (up to 10 tenders every Monday), Basic £29 a month, Professional £79 a month, Premium £149 a month. Every paid plan starts with 14 days free. Cancel any time.\n"
+        "- Plans: Free (up to 10 tenders every Monday), Basic £29 a month, Professional £79 a month, Premium £149 a month. Every paid plan starts with 14 days free. Cancel any time. Paid plans include written tender answers (1, 5 or 20 tenders a month); without a plan, bid writing is £149 a tender (/bid-writing/).\n"
         "- Paid plans: every matching tender scored, new matches emailed each weekday, contracts coming up for renewal, deadline reminders, "
         "and AI assist, which lists the key dates, the buyer's stated requirements and a checklist of what each bid needs, and checks a pasted draft for gaps. "
         "Scores are adjusted to each subscriber's business: contract size, base and travel distance, specialisms and exclusions. "
