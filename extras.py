@@ -41,7 +41,7 @@ WHY = ('<h2 class="sub">Why contract end dates matter</h2>'
        'not put back out to tender.</p>')
 PAID = ('<div class="cta-box"><div><strong>Get the contracts ending in your regions, in your alert.</strong>'
         '<span>Paid plans list renewals for your trade and regions every week, from £29 a month with a 14-day free trial. '
-        'The free plan sends three open tenders every Monday.</span></div><a class="btn" href="/#start">Start free</a></div>')
+        'The free plan sends up to 10 open tenders every Monday.</span></div><a class="btn" href="/#start">Start free</a></div>')
 
 
 def write_renewals(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: str) -> list[str]:
@@ -192,7 +192,7 @@ def write_tools(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[dic
         '<div class="tablebox light"><table class="rows"><thead><tr><th scope="col">Tender</th><th scope="col">Buyer</th>'
         '<th scope="col">Value</th><th scope="col">Closes</th></tr></thead><tbody id="ts-rows"></tbody></table></div>'
         '<noscript><p>This search needs JavaScript. You can <a href="/tenders/">browse tenders by region and type of work</a> instead.</p></noscript>'
-        '<div class="cta-box"><div><strong>Have the right ones sent to you.</strong><span>Three matching tenders every Monday, free.</span></div>'
+        '<div class="cta-box"><div><strong>Have the right ones sent to you.</strong><span>Up to 10 matching tenders every Monday, free.</span></div>'
         '<a class="btn" href="/#start">Start free</a></div></main><script src="/tools.js" defer></script>')
 
     qs = "".join(f'<fieldset class="yn" data-w="{w}"><legend>{i}. {html.escape(q)}</legend>'

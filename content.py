@@ -15,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 
 CTA = ('<div class="cta-box"><div><strong>Get the tenders for your region and type of work every Monday.</strong>'
-       '<span>Three a week free, or every matching tender with a score out of 100 from £29 a month.</span></div>'
+       '<span>Up to 10 every Monday free, or every matching tender with a score out of 100 from £29 a month.</span></div>'
        '<a class="btn" href="/#start">Start free</a></div>')
 METHOD = ('<h2>How these figures are made</h2><p>We count contract award notices published on Find a Tender and Contracts Finder '
           'that we classify as construction or building maintenance work from the notice\'s description and codes. '

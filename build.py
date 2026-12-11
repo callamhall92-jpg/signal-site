@@ -32,7 +32,7 @@ FAQ = [
     ("What is Noticehawk?",
      "Email alerts of UK public-sector tenders built for small construction, building maintenance and cleaning firms, sorted by trade, "
      "filtered to your regions and type of work and scored out of 100 for how well each suits a smaller firm. "
-     "The free plan sends three every Monday; paid plans send every match, with new ones each weekday."),
+     "The free plan sends up to 10 every Monday; paid plans send every match, with new ones each weekday."),
     ("Where do the tenders come from?",
      "From the official notice services: Find a Tender, Contracts Finder and Public Contracts Scotland. "
      "We check them every day and link each alert to the official notice."),
@@ -54,7 +54,7 @@ FAQ = [
      "Yes, free. Contractors can post a package of work on the subcontract board and firms reply to them directly. "
      "There is no fee and no commission."),
     ("What does it cost?",
-     "The Free plan sends three tenders a week for one region and one type of work. "
+     "The Free plan sends up to 10 tenders every Monday for one region and one type of work. "
      "Paid plans start at £29 a month, or £290 for a year, and can be cancelled at any time. Every paid plan starts with 14 days "
      "free: we take your card, charge nothing for 14 days and email you 3 days before the first payment. No VAT is added to our prices."),
     ("Are the scores for my business or a typical one?",
@@ -78,7 +78,7 @@ PLAN_MATRIX = [
     ("Cancel any time, no contract", [Y, Y, Y, Y]),
     ("Regions", ["1", "1", "3", "All"]),
     ("Types of work", ["1", "1", "3", "All"]),
-    ("Matching tenders in the Monday alert", ["3", "All", "All", "All"]),
+    ("Matching tenders in the Monday alert", ["Up to 10", "All", "All", "All"]),
     ("New matches by email each weekday", [N, Y, Y, Y]),
     ("Score out of 100, the reasons, and our short read", [N, Y, Y, Y]),
     ("Your tenders online, filtered by county, council or distance", [N, Y, Y, Y]),
@@ -313,7 +313,7 @@ def start_block(cfg: dict, rates: list | None = None, region: str | None = None,
     if not cfg.get("signup_open"):
         return (
             '<div><h2>Free accounts open shortly.</h2>'
-            '<p>Three tenders a week for your region and your kind of work, free. '
+            '<p>Up to 10 tenders every Monday for your region and your kind of work, free. '
             'Paid plans add the full scored list.</p></div>'
             f'<div class="card"><strong>Want to be first in?</strong>'
             f'<span>Email us with your region and the work you do, and we will set you up on day one.</span>'
@@ -323,7 +323,7 @@ def start_block(cfg: dict, rates: list | None = None, region: str | None = None,
     rates_attr = html.escape(json.dumps({r["region"] + "|" + r["category"]: float(r["per_week"]) for r in (rates or [])}), quote=True)
     work = work_options()
     return (
-        '<div><h2>Start with three tenders a week, free.</h2>'
+        '<div><h2>Start with up to 10 tenders every Monday, free.</h2>'
         '<p>Pick your region and the work you do. Upgrade any time for the full scored list.</p></div>'
         f'<form class="card" id="signup" action="{html.escape(cfg["signup_url"], quote=True)}" method="post" novalidate '
         f'data-rates="{rates_attr}" data-region="{html.escape(region or "", quote=True)}" data-work="{html.escape(chosen_work or "", quote=True)}">'
@@ -457,7 +457,7 @@ def quick_signup(cfg: dict, page: dict, title: str) -> str:
     what = html.escape(title[0].lower() + title[1:])
     if not (region and work):
         return (f'<p class="quick-link"><a class="btn dark" href="#start">Get these by email, free</a> '
-                '<span class="fine">The best three every Monday. No card needed.</span></p>')
+                '<span class="fine">The best 10 every Monday. No card needed.</span></p>')
     return (
         f'<form class="quick" id="quick-signup" action="{html.escape(cfg["signup_url"], quote=True)}" method="post" novalidate '
         f'data-region="{html.escape(region, quote=True)}" data-work="{html.escape(work, quote=True)}">'
@@ -466,7 +466,7 @@ def quick_signup(cfg: dict, page: dict, title: str) -> str:
         '<button class="btn dark" type="submit">Send me these</button></div>'
         '<div class="trap" aria-hidden="true"><label for="q-website">Leave this empty</label>'
         '<input id="q-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>'
-        '<p class="fine">The best three every Monday. No card needed, and one click to stop. '
+        '<p class="fine">The best 10 every Monday. No card needed, and one click to stop. '
         'We never sell or share your details. <a href="/privacy/">Privacy</a>.</p>'
         '<p class="msg" id="quick-msg" role="status" aria-live="polite"></p></form>')
 
@@ -534,7 +534,7 @@ def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, 
             + f'<p class="fine">Last updated <time datetime="{iso}">{updated_text}</time>. Closing dates and values come from the official notice; open it to check before you bid.</p>'
             f'{more}<section class="start listing-start" id="start"><div class="wrap">'
             + start_block(cfg, rates, page["region"] or page.get("home_region"), page["category"]).replace(
-                "<h2>Start with three tenders a week, free.</h2>",
+                "<h2>Start with up to 10 tenders every Monday, free.</h2>",
                 f"<h2>Get {html.escape(title[0].lower() + title[1:])} by email, free.</h2>")
             + f'</div></section>{rel}</main>')
     return body, head
@@ -581,9 +581,9 @@ def example_alert(stats: dict, updated_text: str) -> str:
             '<li><strong>The points line</strong> shows where the score came from, so you can see at a glance why a tender ranks where it does.</li>'
             '<li><strong>Check first</strong> flags anything the notice leaves out and anything that should give you pause, such as a short deadline.</li>'
             '<li><strong>Remind me</strong> adds the tender to your shortlist. You get a reminder seven days and two days before it closes.</li>'
-            '</ul><p>Free accounts get three tenders a week without the scores. Paid alerts also list contracts coming up for renewal, '
+            '</ul><p>Free accounts get up to 10 tenders every Monday without the scores. Paid alerts also list contracts coming up for renewal, '
             'and Professional and Premium add newly awarded contracts near you.</p>'
-            '<div class="cta-box"><div><strong>Get this for your region.</strong><span>Three tenders a week free, no card needed.</span></div>'
+            '<div class="cta-box"><div><strong>Get this for your region.</strong><span>Up to 10 tenders every Monday free, no card needed.</span></div>'
             '<a class="btn" href="/#start">Start free</a></div></main>')
 
 
@@ -610,7 +610,7 @@ def weekly_digest(stats: dict, updated_text: str, cfg: dict) -> tuple[str, str]:
             '<p class="more">This list is the same for everyone. Subscribers get the tenders for their own regions and type of work, with a score for each. '
             '<a href="/example-alert/">See an example alert</a>.</p>'
             '<div class="cta-box"><div><strong>Get your own list every Monday.</strong>'
-            '<span>Three a week free, or every matching tender with a score out of 100 from £29 a month.</span></div>'
+            '<span>Up to 10 every Monday free, or every matching tender with a score out of 100 from £29 a month.</span></div>'
             '<a class="btn" href="/#start">Start free</a></div>'
             '<p><a href="/tenders/">Browse all open tenders by region and type of work</a></p></main>')
     return body, head
@@ -621,7 +621,7 @@ _GUIDE_DATA = json.loads((ROOT / "guides.json").read_text())["guides"]
 GUIDES = [(g["slug"], g["title"], g["description"]) for g in _GUIDE_DATA]
 GUIDE_DATES = {g["slug"]: g["date"] for g in _GUIDE_DATA}
 GUIDE_CTA = ('<div class="cta-box"><div><strong>Get the tenders for your region and type of work every Monday.</strong>'
-             '<span>Three a week free, or every matching tender scored out of 100, with AI assist to show what each bid needs, from £29 a month. <a href="/#compare">What each plan includes</a>.</span></div>'
+             '<span>Up to 10 every Monday free, or every matching tender scored out of 100, with AI assist to show what each bid needs, from £29 a month. <a href="/#compare">What each plan includes</a>.</span></div>'
              '<a class="btn" href="/#start">Start free</a></div>')
 
 
@@ -810,13 +810,13 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
             sum(int(c["n"]) for c in (stats.get("renewals") or {}).get("counts") or [] if c.get("category") in CATEGORY_LABELS)),
         **pay_links(cfg),
         guide_cards=guide_cards(), compare_table=compare_table(), coverage_table=coverage_table(stats),
-        hero_note=("Three tenders a week for your region, free. No card needed." if cfg.get("signup_open")
-                   else "Free accounts open shortly: three tenders a week for your region, no card needed."),
+        hero_note=("Up to 10 tenders every Monday for your region, free. No card needed." if cfg.get("signup_open")
+                   else "Free accounts open shortly: up to 10 tenders every Monday for your region, no card needed."),
         faq_html="\n".join(f"<div><h3>{html.escape(q)}</h3><p>{html.escape(a)}</p></div>" for q, a in FAQ))
     (out / "index.html").write_text(page(
         base, cfg, "/", "Noticehawk | Construction, maintenance and cleaning tender alerts, free to start",
         f"{int(stats['open_count']):,} open UK public-sector construction tenders, scored for smaller firms "
-        "and sent by email each week. Free for three tenders a week.",
+        "and sent by email each week. Free for up to 10 tenders every Monday.",
         home, json_ld(cfg)))
     for name, title, description in (
             ("privacy", "Privacy notice | Noticehawk", "How Noticehawk collects, uses and protects personal data."),
@@ -880,7 +880,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         '<div class="night"><header><div class="wrap"><a class="brand" href="/"><i aria-hidden="true"></i>Noticehawk</a>'
         '</div></header></div><main id="main" class="doc">'
         '<div id="ok"><h1>You\'re confirmed.</h1><p>Your free tender alerts are switched on. '
-        'The first one arrives on Monday, with three tenders for your region and type of work.</p></div>'
+        'The first one arrives on Monday, with up to 10 tenders for your region and type of work.</p></div>'
         '<div id="bad" hidden><h1>That link did not work.</h1><p>It may have been copied incompletely. '
         f'Sign up again from the homepage, or email <a href="mailto:{html.escape(cfg["contact_email"])}">{html.escape(cfg["contact_email"])}</a> and we will sort it out.</p></div>'
         '<p><a class="btn dark" href="/">Back to the homepage</a></p></main>'
@@ -912,7 +912,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
                   + "".join(f'<li><a href="{p["path"]}">{html.escape(p["place"])}<span>{len(p["rows"])}</span></a></li>'
                             for p in sorted((p for p in pages if p.get("place")), key=lambda p: p["place"]))
                   + '</ul><div class="cta-box"><div><strong>Get your tenders by email every Monday.</strong>'
-                  '<span>Three a week free, or every matching tender with a score out of 100 from £29 a month.</span></div>'
+                  '<span>Up to 10 every Monday free, or every matching tender with a score out of 100 from £29 a month.</span></div>'
                   '<a class="btn" href="/#start">Start free</a></div></main>')
     (out / "tenders").mkdir(exist_ok=True)
     (out / "tenders" / "index.html").write_text(page(
@@ -1010,7 +1010,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         'though a place on the list does not guarantee any work. <a href="/guides/frameworks-and-call-offs/">How frameworks and call-offs work</a>.</p>'
         + (fw_sections or '<p>None are open in our data right now. This page is rebuilt every day.</p>')
         + '<div class="cta-box"><div><strong>Get new frameworks for your region by email.</strong>'
-        '<span>Three tenders a week free, or every match scored, with AI assist to show what each application needs, from £29 a month. <a href="/#compare">What each plan includes</a>.</span></div>'
+        '<span>Up to 10 tenders every Monday free, or every match scored, with AI assist to show what each application needs, from £29 a month. <a href="/#compare">What each plan includes</a>.</span></div>'
         '<a class="btn" href="/#start">Start free</a></div></main>'))
     # Subcontract work board: contractors post work free; published once the poster confirms their email address.
     work_api = html.escape(cfg["work_url"], quote=True)
@@ -1180,7 +1180,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         f"- Open tenders tracked on {updated_text}: {int(stats['open_count']):,}\n"
         f"- By region: {regions}\n- By type of work: {cats}\n"
         "- Sources: Find a Tender, Contracts Finder and Public Contracts Scotland, the official UK notice services, checked daily. Open Government Licence v3.0.\n"
-        "- Plans: Free (3 tenders a week), Basic £29 a month, Professional £79 a month, Premium £149 a month. Every paid plan starts with 14 days free. Cancel any time.\n"
+        "- Plans: Free (up to 10 tenders every Monday), Basic £29 a month, Professional £79 a month, Premium £149 a month. Every paid plan starts with 14 days free. Cancel any time.\n"
         "- Paid plans: every matching tender scored, new matches emailed each weekday, contracts coming up for renewal, deadline reminders, "
         "and AI assist, which lists the key dates, the buyer's stated requirements and a checklist of what each bid needs, and checks a pasted draft for gaps. "
         "Scores are adjusted to each subscriber's business: contract size, base and travel distance, specialisms and exclusions. "
