@@ -41,7 +41,7 @@
    "value": 180000,
    "days": 19,
    "url": "https://www.find-tender.service.gov.uk/Notice/100001-2026",
-   "reason": "Code and title match; value \u00a3180,000; 19 days to bid; buyer says it suits smaller firms",
+   "reason": "Code and title match; value £180,000; 19 days to bid; buyer says it suits smaller firms",
    "parts": {
     "fit": [
      30,
@@ -100,7 +100,11 @@
    "value": 250000,
    "deadline": "2026-12-04",
    "days": 22,
-   "url": "https://www.find-tender.service.gov.uk/Notice/1-2026"
+   "url": "https://www.find-tender.service.gov.uk/Notice/1-2026",
+   "checks": [
+    "Site visit",
+    "Split into lots"
+   ]
   },
   {
    "title": "Roof repairs & minor <works>",

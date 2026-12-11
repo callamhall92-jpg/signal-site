@@ -95,7 +95,7 @@ def test_listing_pages(tmp_path):
     assert "<h1>Roofing tenders in the South East</h1>" in both and "/tenders/roofing/scotland/" in both
     assert "Roofing tenders in Scotland" in (out / "tenders" / "roofing" / "scotland" / "index.html").read_text()
     site = (out / "sitemap.xml").read_text()
-    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1 + 8  # 8: four renewals pages and four tools pages; fixed pages, plus one for each guide added since the first seven
+    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1 + 10  # 10: four renewals pages, five tools pages and the website tender list; fixed pages, plus one for each guide added since the first seven
     assert 'id="work-form"' in (out / "post-work" / "index.html").read_text() and "/subcontract-work/" in site
     assert 'noindex' in (out / "post-work" / "manage" / "index.html").read_text()
     home = (out / "index.html").read_text()
@@ -414,3 +414,17 @@ def test_renewals_tools_and_finder(tmp_path):
     home = (out / "index.html").read_text()
     assert 'id="finder"' in home and "roofing|South East" in home and 'href="/renewals/"' in home
     assert 'action="/tools/tender-search/"' in (out / "tenders" / "index.html").read_text()
+
+
+def test_worksheet_widget_and_checks(tmp_path):
+    out = tmp_path / "dist"
+    build.build(STATS, CFG, out)
+    assert 'id="pricing"' in (out / "tools" / "bid-pricing-worksheet" / "index.html").read_text()
+    assert 'id="wg-code"' in (out / "widget" / "index.html").read_text()
+    embed = (out / "widget" / "embed" / "index.html").read_text()
+    assert "noindex" in embed and "/widget/embed/" not in (out / "sitemap.xml").read_text()
+    rows = json.loads((out / "tools" / "tenders.json").read_text())
+    assert any(r["k"] == "site visit, split into lots" for r in rows)
+    assert any("Check: site visit, split into lots" in p.read_text() for p in (out / "tenders").rglob("index.html"))
+    guide = (out / "guides" / "tender-alert-services-compared" / "index.html").read_text()
+    assert guide.count('class="compare wide"') == 2 and "BidTrowel" in guide and "ContractSpotter" in guide

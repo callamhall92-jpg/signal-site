@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -156,7 +157,9 @@ def write_tools(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[dic
     tools = [("/tools/tender-search/", "Free tender search", "Search every open construction, maintenance and cleaning tender by word, buyer or place. No sign-up."),
              ("/tools/bid-or-no-bid/", "Bid or no bid calculator", "Ten yes or no questions that tell you whether a tender is worth your time."),
              ("/tools/tender-readiness-check/", "Tender readiness check", "Tick off the documents public buyers ask for and see what you still need."),
-             ("/renewals/", "Contracts coming up for renewal", "Public contracts ending in the next 18 months, with who holds each one.")]
+             ("/tools/bid-pricing-worksheet/", "Bid pricing worksheet", "Build a tender price from labour, materials, overheads and profit, and see your margin."),
+             ("/renewals/", "Contracts coming up for renewal", "Public contracts ending in the next 18 months, with who holds each one."),
+             ("/widget/", "Tender list for your website", "A free, live list of open tenders for your trade body, network or local business site.")]
     put("/tools/", "Free tools for firms bidding for public work",
         "Free tools for small firms bidding for UK public-sector work: tender search, a bid or no bid calculator, a tender readiness check and contracts coming up for renewal.",
         b.HEADER + '<main id="main" class="doc"><h1>Free tools for firms bidding for public work</h1>'
@@ -170,7 +173,7 @@ def write_tools(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[dic
             continue
         rows.append({"t": b.tidy_title(r.get("title")), "b": content.friendly(r.get("buyer") or ""), "r": r.get("region") or "",
                      "p": r.get("place") or "", "c": b.CATEGORY_LABELS[r["category"]], "v": b.money(r.get("value")),
-                     "d": r.get("days"), "u": r["url"]})
+                     "d": r.get("days"), "u": r["url"], "k": ", ".join(r.get("checks") or []).lower()})
     seen, unique = set(), []
     for r in rows:
         if r["u"] not in seen:
@@ -220,6 +223,63 @@ def write_tools(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[dic
         '<div class="result" id="ready-result" role="status" aria-live="polite"></div>'
         '<p><a href="/guides/tender-paperwork-checklist/">The full tender paperwork checklist, and when each document is needed</a></p></main>'
         + start + '<script src="/tools.js" defer></script>')
+
+    def money_row(key: str, label: str, hint: str, pct: bool = False) -> str:
+        unit = '<span class="unit">%</span>' if pct else '<span class="unit lead">£</span>'
+        return (f'<label class="ws-row" for="ws-{key}"><span><strong>{html.escape(label)}</strong><small>{html.escape(hint)}</small></span>'
+                f'<span class="ws-in{" pct" if pct else ""}">{unit}<input id="ws-{key}" inputmode="decimal" autocomplete="off" placeholder="0"></span></label>')
+    put("/tools/bid-pricing-worksheet/", "Bid pricing worksheet: build a tender price",
+        "A free bid pricing worksheet for small firms: add labour, materials, subcontractors and site costs, set overheads and profit, and see your tender price and margin.",
+        b.HEADER + '<main id="main" class="doc"><h1>Bid pricing worksheet</h1>'
+        '<p class="lede dark">Build a tender price from your costs up, so the figure you submit covers your overheads and leaves the profit you want. Nothing you type leaves your device.</p>'
+        '<form id="pricing" onsubmit="return false"><fieldset class="ticks-col"><legend>Your costs for the whole contract</legend>'
+        + '<label class="ws-row" for="ws-hours"><span><strong>Labour hours</strong><small>All staff, for the whole contract</small></span>'
+          '<span class="ws-in"><input id="ws-hours" inputmode="decimal" autocomplete="off" placeholder="0"></span></label>'
+        + money_row("rate", "Cost per labour hour", "Wages plus employer National Insurance, pension and holiday pay")
+        + money_row("materials", "Materials", "Include waste and delivery")
+        + money_row("subs", "Subcontractors", "Quotes from the firms you would use")
+        + money_row("plant", "Plant, hire and site costs", "Scaffolding, skips, welfare, permits, travel")
+        + '</fieldset><fieldset class="ticks-col"><legend>Your overheads and profit</legend>'
+        + money_row("overhead", "Overheads", "Office, vehicles, insurance, as a share of the costs above", pct=True)
+        + money_row("profit", "Profit", "Added on top of costs and overheads", pct=True)
+        + money_row("risk", "Risk allowance", "For unknowns the documents leave to you", pct=True)
+        + '</fieldset></form><div class="result" id="pricing-result" role="status" aria-live="polite"></div>'
+        '<h2>Before you submit the price</h2><ul>'
+        '<li>Check whether the buyer wants prices with or without VAT, and for the first year or the whole term.</li>'
+        '<li>If staff transfer to you under TUPE, use their actual pay and terms from the tender documents. See <a href="/answers/what-is-tupe-in-a-tender/">what TUPE means in a tender</a>.</li>'
+        '<li>Look at what similar contracts were awarded for: <a href="/renewals/">contracts coming up for renewal</a> show the current value and holder.</li>'
+        '<li>Not sure the tender is worth pricing at all? Try the <a href="/tools/bid-or-no-bid/">bid or no bid calculator</a>.</li></ul></main>'
+        + start + '<script src="/tools.js" defer></script>')
+
+    labels = sorted({r["c"] for r in unique})
+    regions = sorted({r["r"] for r in unique if r["r"]})
+    wslug = lambda x: re.sub(r"[^a-z0-9]+", "-", x.lower().replace("&", "and")).strip("-")  # the same rule as widget.js
+    opts = lambda xs: "".join(f'<option value="{html.escape(wslug(x), quote=True)}">{html.escape(x)}</option>' for x in xs)
+    put("/widget/", "Free tender list for your website",
+        "Add a free, live list of open public-sector construction, maintenance and cleaning tenders to your website. Choose a trade and region and copy one line of code.",
+        b.HEADER + '<main id="main" class="doc"><h1>A free tender list for your website</h1>'
+        '<p class="lede dark">For trade bodies, business networks, councils and suppliers whose members or customers bid for public work. '
+        'Choose a trade and a region, copy the code, and your page shows the open tenders, updated every day.</p>'
+        f'<form class="quick" id="widget-form" data-site="{html.escape(cfg["site_url"], quote=True)}" onsubmit="return false"><div class="quick-row">'
+        f'<select id="wg-trade" aria-label="Type of work"><option value="">All types of work</option>{opts(labels)}</select>'
+        f'<select id="wg-region" aria-label="Region"><option value="">All regions</option>{opts(regions)}</select></div></form>'
+        '<h2>Preview</h2><div id="wg-preview"></div>'
+        '<h2>Code to copy</h2><textarea id="wg-code" class="code" rows="6" readonly aria-label="Code to copy"></textarea>'
+        '<p><button class="btn" id="wg-copy" type="button">Copy the code</button> <span class="fine" id="wg-msg" role="status" aria-live="polite"></span></p>'
+        '<p class="fine">Free to use on any website. Each tender links to its official notice. Contains public sector information licensed under the Open Government Licence v3.0.</p></main>'
+        '<script src="/tools.js" defer></script>')
+    embed = out / "widget" / "embed"
+    embed.mkdir(parents=True, exist_ok=True)
+    (embed / "index.html").write_text(
+        '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="robots" content="noindex"><title>Open tenders | Noticehawk</title><style>'
+        'body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#0F1B2D;background:#fff;font-size:14px;line-height:1.4}'
+        'h1{font-size:15px;margin:0;padding:12px 14px;background:#0F1B2D;color:#fff}ul{list-style:none;margin:0;padding:0}'
+        'li{padding:10px 14px;border-bottom:1px solid #DDE1E7}li a{color:#0F1B2D;font-weight:600;text-decoration:none}li a:hover{text-decoration:underline}'
+        'small{display:block;color:#6B7280;margin-top:2px}p{margin:0;padding:10px 14px;font-size:13px}p a{color:#0F1B2D;font-weight:600}'
+        '</style></head><body><h1 id="h">Open tenders</h1><ul id="l"></ul>'
+        f'<p><a id="more" href="{html.escape(cfg["site_url"], quote=True)}/tenders/" target="_blank" rel="noopener">See every open tender on Noticehawk</a></p>'
+        '<script src="/widget.js"></script></body></html>')
     return paths
 
 

@@ -30,14 +30,15 @@
       body.textContent = "";
       hits.slice(0, 100).forEach(function (t) {
         var tr = el("tr"), td = el("td"), a = el("a", t.t); a.href = t.u; a.rel = "noopener"; td.appendChild(a);
-        td.appendChild(el("div", t.c + " · " + (t.p || t.r), "fine")); tr.appendChild(td);
+        td.appendChild(el("div", t.c + " · " + (t.p || t.r), "fine"));
+        if (t.k) td.appendChild(el("div", "Check: " + t.k, "fine checks")); tr.appendChild(td);
         tr.appendChild(el("td", t.b)); tr.appendChild(el("td", t.v));
         tr.appendChild(el("td", t.d == null ? "" : t.d <= 0 ? "Today" : "In " + t.d + (t.d === 1 ? " day" : " days")));
         body.appendChild(tr);
       });
     };
     fetch("/tools/tenders.json").then(function (res) { return res.json(); }).then(function (rows) {
-      all = rows.map(function (t) { t._s = [t.t, t.b, t.r, t.p, t.c].join(" ").toLowerCase(); return t; });
+      all = rows.map(function (t) { t._s = [t.t, t.b, t.r, t.p, t.c, t.k].join(" ").toLowerCase(); return t; });
       var first = new URLSearchParams(location.search).get("q"); if (first) q.value = first;
       draw();
     }).catch(function () { count.textContent = "The search could not load. Please try again in a moment."; });
@@ -79,5 +80,50 @@
       if (left.length) { var ul = el("ul"); left.forEach(function (t) { ul.appendChild(el("li", t)); }); rr.appendChild(ul); }
     };
     ready.addEventListener("change", tally); tally();
+  }
+
+  // Bid pricing worksheet
+  var pricing = document.getElementById("pricing");
+  if (pricing) {
+    var pr = document.getElementById("pricing-result");
+    var num = function (id) { var v = parseFloat(String(document.getElementById("ws-" + id).value).replace(/[£,%\s,]/g, "")); return isFinite(v) && v > 0 ? v : 0; };
+    var gbp = function (n) { return "£" + Math.round(n).toLocaleString("en-GB"); };
+    var sum = function () {
+      var labour = num("hours") * num("rate"), direct = labour + num("materials") + num("subs") + num("plant");
+      pr.textContent = "";
+      if (!direct) return;
+      var overhead = direct * num("overhead") / 100, risk = direct * num("risk") / 100, cost = direct + overhead + risk;
+      var profit = cost * num("profit") / 100, price = cost + profit;
+      pr.appendChild(el("strong", "Tender price: " + gbp(price) + " before VAT"));
+      var ul = el("ul");
+      [["Labour", labour], ["Materials, subcontractors and site costs", direct - labour], ["Overheads", overhead], ["Risk allowance", risk], ["Profit", profit],
+       ["With VAT at 20%", price * 1.2]].forEach(function (x) { ul.appendChild(el("li", x[0] + ": " + gbp(x[1]))); });
+      pr.appendChild(ul);
+      pr.appendChild(el("p", "Profit is " + (price ? (profit / price * 100).toFixed(1) : "0") + "% of the price. " +
+        (num("profit") ? "" : "You have not added any profit yet. ") + (num("overhead") ? "" : "You have not added overheads: most firms need 10% to 20% to cover them.")));
+    };
+    pricing.addEventListener("input", sum);
+  }
+
+  // Tender list for other websites: build the code to copy
+  var wf = document.getElementById("widget-form");
+  if (wf) {
+    var wt = document.getElementById("wg-trade"), wr = document.getElementById("wg-region"), code = document.getElementById("wg-code"),
+        prev = document.getElementById("wg-preview"), msg = document.getElementById("wg-msg"), site = wf.dataset.site;
+    var make = function () {
+      var qs = [wt.value ? "trade=" + wt.value : "", wr.value ? "region=" + wr.value : ""].filter(Boolean).join("&");
+      var path = "/widget/embed/" + (qs ? "?" + qs : "");
+      code.value = '<iframe src="' + site + path.replace(/&/g, "&amp;") + '" title="Open public-sector tenders" loading="lazy" style="width:100%;max-width:520px;height:520px;border:1px solid #DDE1E7;border-radius:8px"></iframe>\n' +
+        '<p style="font-size:13px">Tender list from <a href="' + site + '/">Noticehawk tender alerts</a></p>';
+      prev.textContent = "";
+      var f = document.createElement("iframe"); f.src = path; f.title = "Preview of the tender list"; f.className = "wg-frame"; prev.appendChild(f);
+      msg.textContent = "";
+    };
+    wt.addEventListener("change", make); wr.addEventListener("change", make); make();
+    document.getElementById("wg-copy").addEventListener("click", function () {
+      code.select();
+      (navigator.clipboard ? navigator.clipboard.writeText(code.value) : Promise.reject()).then(function () { msg.textContent = "Copied."; },
+        function () { try { document.execCommand("copy"); msg.textContent = "Copied."; } catch (e) { msg.textContent = "Select the code and copy it."; } });
+    });
   }
 })();

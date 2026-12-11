@@ -165,32 +165,47 @@ def compare_table() -> str:
 
 # How Noticehawk compares with other services, feature by feature. A tick only where the service's own website said so
 # when we checked; None means we did not find it there, which is not the same as the service not having it.
-RIVALS = [
-    ("Noticehawk", "Free, or from £29 a month", "/#pricing"),
-    ("Official portals", "Free", "https://www.find-tender.service.gov.uk/Search"),
-    ("Tender Radar", "£30 a month", "https://tender-radar.co.uk/pricing"),
-    ("TenderWorthy", "Free weekly list, or £49 a month", "https://tenderworthy.co.uk/pricing/"),
-    ("Supply2Gov", "Free local area, or from £25 a month", "https://www.supply2govtenders.co.uk/pricing/"),
-    ("BidSkim", "From £79 a month", "https://bidskim.com/pricing"),
-    ("Stotles", "Free tier, or from £75 a month", "https://stotles.com/pricing"),
-    ("BidStats", "Free tier, or £350 a year", "https://alpha-app.bidstats.uk/pricing"),
-    ("Tenders Direct", "Price not published", "https://www.tendersdirect.co.uk/"),
+# name, line under the name, link, then one value per row of RIVAL_ROW_LABELS.
+RIVAL_ROW_LABELS = [
+    ("Free alerts sent to you", "not only a trial"),
+    ("Construction, maintenance and cleaning only", "nothing from other industries"),
+    ("Sorted by trade", "roofing, electrical, cleaning and so on"),
+    ("Scored for fit", "how well each tender suits your firm"),
+    ("Requirements read for you", "insurance, accreditations, how it is scored"),
+    ("Contracts coming up for renewal", "end dates of current contracts"),
+    ("Who won, and buyer award history", None),
+    ("Subcontract work board", "packages posted by main contractors"),
+    ("Pay monthly", "no yearly contract needed"),
 ]
-RIVAL_ROWS = [
-    ("Free alerts sent to you", "not only a trial", [Y, Y, "30-day trial", Y, Y, "One free report", Y, "Free search", "7-day trial"]),
-    ("Construction, maintenance and cleaning only", "nothing from other industries", [Y, "All sectors", "All sectors", "All sectors", "All sectors", "All sectors", "All sectors", "All sectors", "All sectors"]),
-    ("Sorted by trade", "roofing, electrical, cleaning and so on", [Y, None, None, None, None, None, None, None, None]),
-    ("Scored for fit", "how well each tender suits your firm", [Y, None, Y, None, None, Y, Y, None, None]),
-    ("Requirements read for you", "insurance, accreditations, how it is scored", [Y, None, None, Y, None, Y, None, None, None]),
-    ("Contracts coming up for renewal", "end dates of current contracts", [Y, None, Y, None, None, Y, Y, Y, Y]),
-    ("Who won, and buyer award history", None, [Y, Y, Y, None, None, Y, Y, Y, Y]),
-    ("Subcontract work board", "packages posted by main contractors", [Y, None, None, None, None, None, None, None, None]),
-    ("Pay monthly", "no yearly contract needed", [Y, "Free", Y, Y, Y, Y, None, "Yearly only", None]),
+NOTICEHAWK_COL = ("Noticehawk", "Free, or from £29 a month", "/#pricing", [Y, Y, Y, Y, Y, Y, Y, Y, Y])
+# Services aimed at small trade firms.
+RIVALS_TRADE = [
+    NOTICEHAWK_COL,
+    ("BidTrowel", "Free, or £4.99 a month", "https://bidtrowel.co.uk/", [Y, "Trades and facilities", Y, Y, Y, Y, Y, None, Y]),
+    ("ContractSpotter", "From £19.99 a month", "https://contractspotter.co.uk/", ["Free tools only", "Ten trades", Y, None, Y, Y, Y, None, Y]),
+    ("Tenderheron", "Free, or from £29 a month", "https://tenderheron.co.uk/", [Y, "Several sectors", Y, Y, Y, None, None, None, Y]),
+    ("TenderHawk", "Free, or from £19 a month", "https://tenderhawk.co.uk/find-government-contracts-uk", [Y, "All sectors", None, Y, None, Y, Y, None, Y]),
+    ("TenderWorthy", "Free weekly list, or £49 a month", "https://tenderworthy.co.uk/pricing/", [Y, "All sectors", None, None, Y, None, None, None, Y]),
+    ("Supply2Gov", "Free local area, or from £25 a month", "https://www.supply2govtenders.co.uk/pricing/", [Y, "All sectors", None, None, None, None, None, None, Y]),
+]
+# The official portals and services for every kind of supplier.
+RIVALS_GENERAL = [
+    NOTICEHAWK_COL,
+    ("Official portals", "Free", "https://www.find-tender.service.gov.uk/Search", [Y, "All sectors", None, None, None, None, Y, None, "Free"]),
+    ("D3 Tenders", "Free", "https://d3tenders.com/alerts", [Y, "All sectors", None, None, None, None, Y, None, "Free"]),
+    ("Tender Radar", "£30 a month", "https://tender-radar.co.uk/pricing", ["30-day trial", "All sectors", None, Y, None, Y, Y, None, Y]),
+    ("BidSkim", "From £79 a month", "https://bidskim.com/pricing", ["One free report", "All sectors", None, Y, Y, Y, Y, None, Y]),
+    ("Stotles", "Free tier, or from £75 a month", "https://stotles.com/pricing", [Y, "All sectors", None, Y, None, Y, Y, None, None]),
+    ("BidStats", "Free tier, or £350 a year", "https://alpha-app.bidstats.uk/pricing", ["Free search", "All sectors", None, None, None, Y, Y, None, "Yearly only"]),
+    ("OpenOpps", "Free plan, or from £120 a user a month", "https://openopps.com/how-to-buy-a-tender-alert-service/", [Y, "All sectors, worldwide", None, None, None, None, Y, None, Y]),
+    ("Constructionline Marketplace", "Price not published", "https://www.constructionline.co.uk/marketplace/find/premium-leads/", [None, "Construction", Y, None, None, None, None, Y, None]),
+    ("Tenders Direct", "Price not published", "https://www.tendersdirect.co.uk/", ["7-day trial", "All sectors", None, None, None, Y, Y, None, None]),
 ]
 
 
-def rival_grid() -> str:
-    return tick_grid(RIVALS, RIVAL_ROWS, pick=0, corner="Service", wide=True, missing="Not listed")
+def rival_grid(services: list) -> str:
+    rows = [(label, note, [s[3][i] for s in services]) for i, (label, note) in enumerate(RIVAL_ROW_LABELS)]
+    return tick_grid([s[:3] for s in services], rows, pick=0, corner="Service", wide=True, missing="Not listed")
 
 
 NATIONS = [
@@ -462,7 +477,8 @@ def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, 
     body_rows = "\n".join(
         f'<tr><td><a href="{html.escape(r["url"], quote=True)}" rel="noopener">{html.escape(r["title"])}</a>'
         f'<small>{html.escape(" · ".join(x for x in (None if page["region"] else r["region"], work_note(r, page["category"])) if x))}</small>'
-        + ('<small class="first-bid">Good first bid</small>' if good_first_bid(r) else "") + '</td>'
+        + ('<small class="first-bid">Good first bid</small>' if good_first_bid(r) else "")
+        + (f'<small class="checks">Check: {html.escape(", ".join(r["checks"]).lower())}</small>' if r.get("checks") else "") + '</td>'
         f'<td class="muted">{html.escape(r.get("buyer") or "Not stated")}</td>'
         f'<td class="num" data-label="Value">{money(r.get("value"))}</td>'
         f'<td class="num" data-label="Closes in">{int(r["days"])} day{"" if int(r["days"]) == 1 else "s"}</td></tr>' for r in shown)
@@ -628,7 +644,7 @@ def write_guides(base: str, cfg: dict, out: Path, insight: bool) -> list[str]:
     paths = []
     (out / "guides").mkdir()
     for slug_, title, desc in GUIDES:
-        body = Template((ROOT / "templates" / "guides" / f"{slug_}.html").read_text()).substitute(header=HEADER, cta=GUIDE_CTA, rival_grid=rival_grid())
+        body = Template((ROOT / "templates" / "guides" / f"{slug_}.html").read_text()).substitute(header=HEADER, cta=GUIDE_CTA, rival_grid_trade=rival_grid(RIVALS_TRADE), rival_grid_general=rival_grid(RIVALS_GENERAL))
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc,
               "dateModified": GUIDE_DATES.get(slug_, "2026-11-16"), "author": {"@type": "Organization", "name": "Noticehawk"},
               "publisher": {"@type": "Organization", "name": "Noticehawk"}}

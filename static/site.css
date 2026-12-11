@@ -309,3 +309,14 @@ fieldset p.fine{margin:4px 0 10px}
 .compare thead th.pick{border-radius:8px 8px 0 0}
 @media(min-width:900px){.doc .compare-box.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}}
 @media(max-width:640px){.compare.wide{min-width:900px}.compare.wide thead th{font-size:12px}}
+
+.checks{display:block;color:#8A5A00;font-weight:600}
+div.checks{margin-top:2px}
+.ws-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ws-row:last-child{border-bottom:0}
+.ws-row strong{display:block}.ws-row small{display:block;color:var(--grey);font-size:13px}
+.ws-in{display:inline-flex;align-items:center;gap:6px;flex:none}
+.ws-in input{width:120px;min-height:44px;padding:8px 10px;border:1px solid #B8C0CC;border-radius:6px;font:inherit;text-align:right}
+.ws-in.pct input{width:80px}.ws-in .unit{color:var(--grey);font-weight:600}.ws-in .unit.lead{order:-1}.ws-in.pct .unit{order:2}
+textarea.code{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:12px;border:1px solid #B8C0CC;border-radius:6px;background:#fff}
+.wg-frame{width:100%;max-width:520px;height:520px;border:1px solid var(--line);border-radius:8px;background:#fff}
