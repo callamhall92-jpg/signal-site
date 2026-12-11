@@ -159,6 +159,7 @@ def write_tools(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[dic
              ("/tools/tender-readiness-check/", "Tender readiness check", "Tick off the documents public buyers ask for and see what you still need."),
              ("/tools/bid-pricing-worksheet/", "Bid pricing worksheet", "Build a tender price from labour, materials, overheads and profit, and see your margin."),
              ("/renewals/", "Contracts coming up for renewal", "Public contracts ending in the next 18 months, with who holds each one."),
+             ("/bid-writing/", "Tender answers written for you", "Not free, but no subscription: send the questions and your evidence, and get written answers within 2 working days."),
              ("/widget/", "Tender list for your website", "A free, live list of open tenders for your trade body, network or local business site.")]
     put("/tools/", "Free tools for firms bidding for public work",
         "Free tools for small firms bidding for UK public-sector work: tender search, a bid or no bid calculator, a tender readiness check and contracts coming up for renewal.",
@@ -299,3 +300,67 @@ def finder(b, pages: list[dict]) -> str:
             + "".join(f'<option value="{html.escape(r, quote=True)}">{html.escape(r)}</option>' for r in regions)
             + '</select></div><p id="f-out" role="status" aria-live="polite">Pick both to see how many tenders are open today.</p></div>'
             '<script src="/tools.js" defer></script>')
+
+
+# ---------- pay-per-bid writing ----------
+
+def write_bid(b, base: str, cfg: dict, out: Path) -> list[str]:
+    """The bid writing page with its order form, and the customer's private order page."""
+    price, pay, api = int(cfg.get("bid_price") or 0), cfg.get("bid_payment_link") or "", cfg.get("bid_url") or ""
+    if not (price and api):
+        return []
+    is_open = bool(pay)
+    form = (
+        f'<form id="bid-form" class="doc-form work-form" data-api="{html.escape(api, quote=True)}" data-pay="{html.escape(pay, quote=True)}" novalidate>'
+        '<label for="b-name">Your business name</label><input id="b-name" name="business_name" type="text" autocomplete="organization" maxlength="160" required>'
+        '<label for="b-email">Your email address</label><input id="b-email" name="email" type="email" autocomplete="email" required>'
+        '<p class="hint">We send your answers here.</p>'
+        '<label for="b-title">Which tender is it?</label><input id="b-title" name="tender_title" type="text" maxlength="300" placeholder="Roof repairs, Hill Primary School" required>'
+        '<label for="b-url">Link to the tender notice <span class="opt">(optional)</span></label><input id="b-url" name="tender_url" type="url" maxlength="500" placeholder="https://www.find-tender.service.gov.uk/Notice/...">'
+        '<label for="b-deadline">When does the tender close?</label><input id="b-deadline" name="deadline" type="date" required>'
+        '<p class="hint">We need at least 3 days before it closes.</p>'
+        '<label for="b-files">The tender documents and your own documents</label><input id="b-files" name="files" type="file" multiple accept=".pdf,.docx,.xlsx,.txt">'
+        '<p class="hint">The questions and scoring guide from the buyer, plus anything that shows what your firm has done: past bids, case studies, policies, accreditation certificates. '
+        'PDF, Word, Excel or text. Up to 8 files of 5 MB each.</p>'
+        '<label for="b-questions">The questions to answer <span class="opt">(if they are not in a file)</span></label><textarea id="b-questions" name="questions" rows="6" maxlength="60000" placeholder="Paste each question with its word limit and marks."></textarea>'
+        '<label for="b-evidence">About your firm and your past work <span class="opt">(if it is not in a file)</span></label><textarea id="b-evidence" name="evidence" rows="6" maxlength="120000" '
+        'placeholder="Similar contracts you have done, with the client, value and dates. Staff, qualifications, accreditations, insurance."></textarea>'
+        '<label for="b-notes">Anything else we should know <span class="opt">(optional)</span></label><textarea id="b-notes" name="notes" rows="3" maxlength="4000"></textarea>'
+        '<input name="website" type="text" tabindex="-1" autocomplete="off" hidden>'
+        '<label class="check"><input id="b-agree" name="agree" type="checkbox" required><span>The documents are mine to share, and I agree to the <a href="/terms/#bid-writing">terms for bid writing</a> '
+        'and to my documents being read by AI to write the answers, as set out in the <a href="/privacy/">privacy notice</a>.</span></label>'
+        + (f'<button class="btn" type="submit">Continue to payment: £{price}</button>' if is_open else
+           '<button class="btn" type="submit">Send, and tell me when it opens</button>')
+        + '</form><p id="bid-msg" role="status" aria-live="polite"></p>')
+    opening = ('' if is_open else '<p class="result"><strong>Opening shortly.</strong> Send your tender now and we will email you the moment payment opens. Nothing is charged until then.</p>')
+    body = (b.HEADER + '<main id="main" class="doc"><h1>Tender answers written for you</h1>'
+            f'<p class="lede dark">Send us the tender questions and what your firm has done. We write the answers, to the buyer\'s word limits and scoring, '
+            f'from your own evidence. £{price} a tender. No subscription.</p>' + opening +
+            '<h2>How it works</h2><ol>'
+            '<li><strong>Send the tender.</strong> Upload the buyer\'s questions and scoring guide, and anything that shows your past work.</li>'
+            f'<li><strong>Pay once.</strong> £{price} by card, with no VAT added and nothing recurring.</li>'
+            '<li><strong>Get your answers within 2 working days.</strong> Read them online, copy them, or download them as a Word document.</li></ol>'
+            '<h2>What you get</h2><ul>'
+            '<li>A written answer to every quality question, up to 10 questions, kept inside each word limit.</li>'
+            '<li>Each answer built around what the buyer says it will score, using your own contracts, people and policies as the evidence.</li>'
+            '<li>A list of anything the buyer asks for that your documents did not cover, so you can add it before you submit.</li></ul>'
+            '<h2>What you should know</h2><ul>'
+            '<li><strong>The answers are written by AI</strong>, then checked a second time against the buyer\'s scoring guide. No experience is invented: where your evidence does not cover a question, we say so and ask.</li>'
+            '<li><strong>You stay in charge of the bid.</strong> Read every answer, correct anything that is not right, and check whether the buyer asks you to declare the use of AI.</li>'
+            '<li><strong>We do not price the work or submit the bid.</strong> Our <a href="/tools/bid-pricing-worksheet/">bid pricing worksheet</a> helps with the price.</li>'
+            '<li><strong>On a paid plan?</strong> Written bids are included once your first payment has been taken: 1 a month on Basic, 5 on Professional and 20 on Premium. '
+            'Order with the email address on your account and we will email you a link to confirm, with nothing to pay.</li>'
+            '<li><strong>If we cannot write the answers from what you sent, you get a full refund.</strong></li>'
+            '<li>Your documents are used only for your order and deleted 30 days after we deliver.</li></ul>'
+            '<h2>Send your tender</h2>' + form +
+            '<p class="fine">Not sure the tender is worth bidding for? Try the free <a href="/tools/bid-or-no-bid/">bid or no bid calculator</a> first.</p></main>'
+            '<script src="/bid.js" defer></script>')
+    d = out / "bid-writing"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(b.page(base, cfg, "/bid-writing/", "Tender answers written for you, per bid | Noticehawk",
+        f"Bid writing for small construction, maintenance and cleaning firms: send the tender questions and your evidence, and get written answers within 2 working days. £{price} a tender, no subscription.", body))
+    (d / "order").mkdir(exist_ok=True)
+    (d / "order" / "index.html").write_text(b.page(base, cfg, "/bid-writing/order/", "Your bid writing order | Noticehawk", "Your bid writing order.",
+        b.HEADER + f'<main id="main" class="doc" data-api="{html.escape(api, quote=True)}"><h1 id="order-h">Your order</h1>'
+        '<div id="order" aria-live="polite"><p>Loading.</p></div></main><script src="/bid.js" defer></script>', '<meta name="robots" content="noindex">'))
+    return ["/bid-writing/"]

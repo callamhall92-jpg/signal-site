@@ -320,3 +320,6 @@ div.checks{margin-top:2px}
 .ws-in.pct input{width:80px}.ws-in .unit{color:var(--grey);font-weight:600}.ws-in .unit.lead{order:-1}.ws-in.pct .unit{order:2}
 textarea.code{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:12px;border:1px solid #B8C0CC;border-radius:6px;background:#fff}
 .wg-frame{width:100%;max-width:520px;height:520px;border:1px solid var(--line);border-radius:8px;background:#fff}
+
+.draft{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px 22px;line-height:1.6}
+#bid-form input[type=file]{padding:10px;border:1px dashed #B8C0CC;border-radius:6px;background:#fff;width:100%}

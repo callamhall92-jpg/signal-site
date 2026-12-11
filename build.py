@@ -88,6 +88,7 @@ PLAN_MATRIX = [
     ("Shortlist with deadline reminders", [N, Y, Y, Y]),
     ("AI assist: key dates and a checklist for each bid", [N, Y, Y, Y]),
     ("Draft check: paste your answers and see what is missing", [N, Y, Y, Y]),
+    ("Tender answers written for you, each month", [N, "1", "5", "20"]),
     ("AI assist: the buyer's stated requirements (insurance, accreditations, turnover, scoring)", [N, N, Y, Y]),
     ("AI review of your written bid, with a score", [N, N, "Soon", "Soon"]),
     ("Where each tender's documents are kept, and the portal account you need", [N, Y, Y, Y]),
@@ -805,6 +806,8 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         category_chips=chips(stats.get("categories") or [], CATEGORY_LABELS, {p["category"]: p["path"] for p in pages if p["category"] and not p["region"]}),
         start_block=start_block(cfg, stats.get("rates")),
         finder=extras.finder(SimpleNamespace(CATEGORY_LABELS=CATEGORY_LABELS), pages),
+        bid_line=(f'We write your tender answers from your own evidence: included in every paid plan (1, 5 or 20 a month), or £{int(cfg["bid_price"])} a tender with no subscription. '
+                  '<a href="/bid-writing/">How bid writing works</a>.' if cfg.get("bid_price") and cfg.get("bid_url") else ""),
         fourth_stat=(lambda n: f'<div><b>{n:,}</b><span><a href="/renewals/">contracts end in the next 18 months</a></span></div>' if n
                      else '<div><b>Daily</b><span>checked against the official UK notice services</span></div>')(
             sum(int(c["n"]) for c in (stats.get("renewals") or {}).get("counts") or [] if c.get("category") in CATEGORY_LABELS)),
@@ -854,6 +857,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
     guide_paths = write_guides(base, cfg, out, bool(insight)) + write_answers(base, cfg, out, stats.get("rates"))
     guide_paths += extras.write_renewals(helpers, base, cfg, out, stats, updated_text)
     guide_paths += extras.write_tools(helpers, base, cfg, out, stats, pages, start_block(cfg, stats.get("rates")))
+    guide_paths += extras.write_bid(helpers, base, cfg, out)
     simple = ('<div class="night"><header><div class="wrap"><a class="brand" href="/"><i aria-hidden="true"></i>Noticehawk</a>'
               '</div></header></div><main id="main" class="doc"><h1>{h}</h1><p>{p}</p><p><a class="btn dark" href="/">Back to the homepage</a></p></main>')
     (out / "welcome").mkdir()

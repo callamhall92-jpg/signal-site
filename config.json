@@ -21,5 +21,8 @@
     "construction_basic": "https://buy.stripe.com/9B65kD3focIzcMvdjb8N203",
     "construction_pro": "https://buy.stripe.com/bJefZhg2aaArh2Lgvn8N204",
     "construction_premium": "https://buy.stripe.com/7sYeVdaHQcIz8wf7YR8N205"
-  }
+  },
+  "bid_url": "https://wboavagwignktkodqvwa.supabase.co/functions/v1/bid-order",
+  "bid_price": 149,
+  "bid_payment_link": ""
 }
