@@ -432,7 +432,7 @@ def test_worksheet_widget_and_checks(tmp_path):
 
 def test_bid_writing_page_and_private_order_page(tmp_path):
     out = tmp_path / "dist"
-    build.build(STATS, CFG, out)
+    build.build(STATS, dict(CFG, bid_payment_link=""), out)
     page = (out / "bid-writing" / "index.html").read_text()
     assert 'id="bid-form"' in page and "written by AI" in page and "£149 a tender" in page
     assert "tell me when it opens" in page            # no payment link yet, so nothing can be charged
