@@ -368,8 +368,13 @@ def write_bid(b, base: str, cfg: dict, out: Path) -> list[str]:
 
 # ---------- firms that win public work ----------
 
+def firm_name(raw: str) -> str:
+    """A company name in ordinary capitals, keeping initials such as C.L.C. in capitals."""
+    return re.sub(r"(?<=\.)[a-z](?=\.)", lambda m: m.group(0).upper(), content.friendly(raw))
+
+
 def supplier_slug(s: dict) -> str:
-    name = re.sub(r"[^a-z0-9]+", "-", content.friendly(s["name"]).lower().replace("&", "and")).strip("-")[:60].strip("-")
+    name = re.sub(r"[^a-z0-9]+", "-", firm_name(s["name"]).lower().replace("&", "and")).strip("-")[:60].strip("-")
     return f"{name}-{s['number'].lower()}"
 
 
@@ -393,7 +398,7 @@ def write_suppliers(b, base: str, cfg: dict, out: Path, stats: dict, updated_tex
 
     home = [("Home", "/"), ("Who wins public work", "/suppliers/")]
     for s in firms:
-        name, path = content.friendly(s["name"]), f"/suppliers/{supplier_slug(s)}/"
+        name, path = firm_name(s["name"]), f"/suppliers/{supplier_slug(s)}/"
         rows = [r for r in s["rows"] if str(r.get("url", "")).startswith("https://")]
         cats = [c for c in s.get("categories") or [] if label(c["name"])]
         regions, buyers = s.get("regions") or [], s.get("buyers") or []
@@ -437,7 +442,7 @@ def write_suppliers(b, base: str, cfg: dict, out: Path, stats: dict, updated_tex
         cats = [c["name"] for c in s.get("categories") or [] if label(c["name"])]
         if cats:
             by_cat.setdefault(cats[0], []).append(s)
-    item = lambda s: (f'<li><a href="/suppliers/{supplier_slug(s)}/">{html.escape(content.friendly(s["name"]))}</a> '
+    item = lambda s: (f'<li><a href="/suppliers/{supplier_slug(s)}/">{html.escape(firm_name(s["name"]))}</a> '
                       f'<span class="fine">{s["n"]} contracts' + (f', {b.money(s["total"])}' if (s.get("total") or 0) >= 1000 else '') + '</span></li>')
     sections = "".join(f'<h2 class="sub" id="{b.category_slug(c)}">{html.escape(label(c))}</h2><ul class="cols">' + "".join(item(s) for s in sorted(ss, key=lambda s: -s["n"])) + '</ul>'
                        for c, ss in sorted(by_cat.items(), key=lambda kv: -len(kv[1])))
