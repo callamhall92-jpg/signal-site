@@ -213,10 +213,11 @@ def main() -> int:
     print(f"Checked {total} pages.")
     for k, v in sorted(found.items(), key=lambda kv: -len(kv[1])):
         print(f"\n{k}: {len(v)}")
-        for x in v[:12]:
+        show = v if "does not exist" in k or "nowhere" in k or "template" in k else v[:12]
+        for x in show:
             print("  ", x)
-        if len(v) > 12:
-            print(f"   ... and {len(v) - 12} more")
+        if len(v) > len(show):
+            print(f"   ... and {len(v) - len(show)} more")
     if not found:
         print("No faults found.")
     return 1 if hard else 0
