@@ -476,6 +476,9 @@ def quick_signup(cfg: dict, page: dict, title: str) -> str:
         '<p class="msg" id="quick-msg" role="status" aria-live="polite"></p></form>')
 
 
+STATS: dict = {}   # the feed for the build in hand, for blocks that listing pages share
+
+
 def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, rates: list | None = None) -> tuple[str, str]:
     rows, title = page["rows"], listing_title(page)
     shown = rows[:12]
@@ -537,7 +540,8 @@ def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, 
             + ('<p class="fine"><span class="first-bid">Good first bid</span> marks a smaller contract with at least 10 days left to bid: '
                'a sensible first public tender for a firm that has not bid before.</p>' if any(good_first_bid(r) for r in shown) else "")
             + f'<p class="fine">Last updated <time datetime="{iso}">{updated_text}</time>. Closing dates and values come from the official notice; open it to check before you bid.</p>'
-            f'{more}<section class="start listing-start" id="start"><div class="wrap">'
+            f'{more}' + (extras.work_block(SimpleNamespace(CATEGORY_LABELS=CATEGORY_LABELS), STATS, page["region"]) if page["region"] else "")
+            + '<section class="start listing-start" id="start"><div class="wrap">'
             + start_block(cfg, rates, page["region"] or page.get("home_region"), page["category"]).replace(
                 "<h2>Start with up to 10 tenders every Monday, free.</h2>",
                 f"<h2>Get {html.escape(title[0].lower() + title[1:])} by email, free.</h2>")
@@ -809,6 +813,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         region_chips=chips(stats.get("regions") or [], None, {p["region"]: p["path"] for p in pages if p["region"] and not p["category"]}),
         category_chips=chips(stats.get("categories") or [], CATEGORY_LABELS, {p["category"]: p["path"] for p in pages if p["category"] and not p["region"]}),
         start_block=start_block(cfg, stats.get("rates")),
+        board_posts=extras.work_block(SimpleNamespace(CATEGORY_LABELS=CATEGORY_LABELS), stats, None, "h3"),
         finder=extras.finder(SimpleNamespace(CATEGORY_LABELS=CATEGORY_LABELS), pages),
         bid_line=(f'We write your tender answers from your own evidence: included in every paid plan (1, 5 or 20 a month), or £{int(cfg["bid_price"])} a tender with no subscription. '
                   '<a href="/bid-writing/">How bid writing works</a>.' if cfg.get("bid_price") and cfg.get("bid_url") else ""),
@@ -846,6 +851,8 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
                               slug=slug, tidy_title=tidy_title, page=page, category_slug=category_slug, place_phrase=place_phrase,
                               quick_signup=quick_signup, firm_cell=extras.firm_cell)
     extras.setup_links(helpers, stats)
+    STATS.clear()
+    STATS.update(stats)
     made = content.write(helpers, base, cfg, out, stats, pages, updated_text)
     insight = made["insights"]
     digest_body, digest_head = weekly_digest(stats, updated_text, cfg)
@@ -867,6 +874,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
     supplier_paths = extras.write_suppliers(helpers, base, cfg, out, stats, updated_text, start_block(cfg, stats.get("rates")))
     guide_paths += supplier_paths
     tender_paths = extras.write_tenders(helpers, base, cfg, out, stats, pages, start_block(cfg, stats.get("rates")))
+    guide_paths += extras.write_work(helpers, base, cfg, out, stats, pages, start_block(cfg, stats.get("rates")))
     guide_paths += tender_paths + extras.write_report(helpers, base, cfg, out, stats, updated_text, start_block(cfg, stats.get("rates")))
     simple = ('<div class="night"><header><div class="wrap"><a class="brand" href="/"><i aria-hidden="true"></i>Noticehawk</a>'
               '</div></header></div><main id="main" class="doc"><h1>{h}</h1><p>{p}</p><p><a class="btn dark" href="/">Back to the homepage</a></p></main>')
@@ -1030,7 +1038,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
     work_api = html.escape(cfg["work_url"], quote=True)
     regions_opts = "".join(f'<option>{html.escape(r)}</option>' for r in REGIONS)
     work_opts = work_options()
-    (out / "subcontract-work").mkdir()
+    (out / "subcontract-work").mkdir(exist_ok=True)
     (out / "subcontract-work" / "index.html").write_text(page(
         base, cfg, "/subcontract-work/", "Subcontract work for construction firms | Noticehawk",
         "Work packages posted by main contractors and builders who want prices from construction and maintenance firms. Free to read and free to post.",
@@ -1039,7 +1047,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         '<p><a class="btn" href="/post-work/">Post work free</a></p>'
         '<div class="work-filters"><label>Type of work<select id="work-trade"><option value="">All</option>'
         + work_opts + '</select></label><label>Region<select id="work-region"><option value="">All</option>' + regions_opts + '</select></label></div>'
-        '<div id="work-list" class="mail" aria-live="polite"><p>Loading the board.</p></div>'
+        '<div id="work-list" class="mail" aria-live="polite">' + (extras.work_cards(helpers, extras.work_posts(stats), True) or '<p>Loading the board.</p>') + '</div>'
         '<h2>How it works</h2><ul>'
         '<li>A contractor posts the work, where it is, and the date they want prices by.</li>'
         '<li>A post appears once the contractor has confirmed their email address. We review every post and take down anything that is not genuine construction or maintenance work.</li>'

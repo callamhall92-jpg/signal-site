@@ -643,3 +643,95 @@ def write_report(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: 
         f"{n('contracts')} UK public construction, maintenance and cleaning contracts in a year: {pct('under_250k')} were under £250,000 and {pct('one_win_firms')} of winning firms won just one. Updated daily.",
         body, head))
     return [path]
+
+
+# ---- Subcontract work board: a page for each live post, and the posts shown wherever they are relevant ----
+WORK_BANDS = {"under_10k": "Under £10,000", "10k_50k": "£10,000 to £50,000", "50k_250k": "£50,000 to £250,000",
+              "250k_1m": "£250,000 to £1 million", "over_1m": "Over £1 million"}
+
+
+def work_posts(stats: dict) -> list[dict]:
+    need = ("id", "title", "company", "region", "category", "apply_by", "description", "how_to_apply")
+    return [p for p in stats.get("posted") or [] if all(p.get(k) for k in need)]
+
+
+def work_path(p: dict) -> str:
+    """Same rule as work.js, so the live board links to the same page."""
+    name = re.sub(r"[^a-z0-9]+", "-", p["title"].lower()).strip("-")[:70].strip("-") or "work"
+    return f"/subcontract-work/{name}-{str(p['id'])[:8]}/"
+
+
+def _work_where(p: dict) -> str:
+    return f"{p['town']}, {p['region']}" if p.get("town") else p["region"]
+
+
+def work_cards(b, posts: list[dict], full: bool = False) -> str:
+    out = []
+    for p in posts:
+        bits = [_work_where(p), b.CATEGORY_LABELS.get(p["category"]), WORK_BANDS.get(p.get("value_band") or ""), "prices by " + _day(p["apply_by"])]
+        first = p["description"].split("\n")[0].strip()
+        out.append('<div class="mail-item work-item"><div>'
+                   f'<a href="{work_path(p)}"><strong>{html.escape(p["title"])}</strong></a>'
+                   f'<p>{html.escape(p["company"])}</p><p>{html.escape(" | ".join(x for x in bits if x))}</p>'
+                   + (f'<p class="why">{html.escape(first[:220] + ("…" if len(first) > 220 else ""))}</p>' if full else '')
+                   + '</div></div>')
+    return "".join(out)
+
+
+def work_block(b, stats: dict, region: str | None = None, heading: str = "h2") -> str:
+    """Live board posts for a region (or everywhere), for the home page and the tender lists. Empty when there are none."""
+    posts = [p for p in work_posts(stats) if not region or p["region"] == region][:3]
+    if not posts:
+        return ""
+    title = f"Subcontract work posted in {region}" if region else "On the board now"
+    return (f'<{heading} class="sub">{html.escape(title)}</{heading}><div class="mail">{work_cards(b, posts)}</div>'
+            '<p class="fine">Posted by the contractor named, who wants prices. Free to read and to reply. '
+            '<a href="/subcontract-work/">See the board</a> or <a href="/post-work/">post work free</a>.</p>')
+
+
+def write_work(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[dict], start: str) -> list[str]:
+    paths = []
+    by_place = {(p["category"], p["region"]): p for p in pages}
+    for p in work_posts(stats):
+        path, label, where = work_path(p), b.CATEGORY_LABELS.get(p["category"], "Construction"), _work_where(p)
+        how = p["how_to_apply"]
+        if how.startswith("https://"):
+            reply = f'<a class="btn dark" href="{html.escape(how, quote=True)}" rel="noopener nofollow">Reply on the contractor\'s site</a>'
+        else:
+            from urllib.parse import quote
+            reply = (f'<a class="btn dark" href="mailto:{html.escape(how, quote=True)}?subject={quote(p["title"] + " (seen on Noticehawk)")}">'
+                     f'Email {html.escape(how)}</a>')
+        facts = [("Posted by", html.escape(p["company"]) + (f' (company no. {html.escape(p["company_number"])})' if p.get("company_number") else "")),
+                 ("Where", html.escape(where)), ("Type of work", html.escape(label)),
+                 ("Rough value", WORK_BANDS.get(p.get("value_band") or "", "")), ("Prices wanted by", _day(p["apply_by"])),
+                 ("Posted", _day(p["posted"]) if p.get("posted") else "")]
+        more = [("All subcontract work on the board", "/subcontract-work/")]
+        listing = by_place.get((None, p["region"]))
+        if listing:
+            more.append((f"Open public tenders in {p['region']}", listing["path"]))
+        both = by_place.get((p["category"], p["region"]))
+        if both:
+            more.append((f"{label} tenders in {p['region']}", both["path"]))
+        more.append(("Post your own work free", "/post-work/"))
+        crumbs = [("Home", "/"), ("Subcontract work", "/subcontract-work/"), (p["title"], path)]
+        body = (b.HEADER + '<main id="main" class="doc wide">' + content.trail(crumbs[:-1]) + f'<h1>{html.escape(p["title"])}</h1>'
+                + f'<p class="lede dark">{html.escape(p["company"])} wants prices for this work in {html.escape(where)} by {_day(p["apply_by"])}. '
+                  'Reply to them directly; Noticehawk takes no fee and no commission.</p>'
+                + '<dl class="facts-list">' + "".join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in facts if v) + '</dl>'
+                + '<h2 class="sub">What the contractor says</h2>'
+                + "".join(f'<p>{html.escape(para.strip())}</p>' for para in p["description"].split("\n") if para.strip())
+                + f'<p>{reply}</p>'
+                + '<p class="fine">This post was written by the contractor named. We review each post, but we do not vet the contractor or the terms. '
+                  'Make your own checks before you price or start work.</p>'
+                + (f'<h2 class="sub">Get public tenders in {html.escape(p["region"])} by email</h2>'
+                   + b.quick_signup(cfg, listing, f"construction tenders in {p['region']}") if listing else '')
+                + '<h2 class="sub">Related</h2><ul>' + "".join(f'<li><a href="{u}">{html.escape(t)}</a></li>' for t, u in more) + '</ul></main>'
+                + ('' if listing else start))
+        desc = (f"Subcontract work in {where}: {p['title']}. Posted by {p['company']}, who wants prices by {_day(p['apply_by'])}. "
+                "Free to read and to reply; no fee or commission.")
+        d = out / path.strip("/")
+        d.mkdir(parents=True, exist_ok=True)
+        head = content.ld_script({"@context": "https://schema.org", **content.crumbs_ld(cfg, crumbs)})
+        (d / "index.html").write_text(b.page(base, cfg, path, f"{p['title'][:80]} | Subcontract work | Noticehawk", desc[:300], body, head))
+        paths.append(path)
+    return paths

@@ -95,7 +95,7 @@ def test_listing_pages(tmp_path):
     assert "<h1>Roofing tenders in the South East</h1>" in both and "/tenders/roofing/scotland/" in both
     assert "Roofing tenders in Scotland" in (out / "tenders" / "roofing" / "scotland" / "index.html").read_text()
     site = (out / "sitemap.xml").read_text()
-    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1 + 11 + 23 + 3  # 11: four renewals pages, five tools pages, the website tender list and bid writing; 23: the supplier pages; 3: two tender pages and the figures report; fixed pages, plus one for each guide added since the first seven
+    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1 + 11 + 23 + 3 + 1  # the last 1: a subcontract board post; 11: four renewals pages, five tools pages, the website tender list and bid writing; 23: the supplier pages; 3: two tender pages and the figures report; fixed pages, plus one for each guide added since the first seven
     assert 'id="work-form"' in (out / "post-work" / "index.html").read_text() and "/subcontract-work/" in site
     assert 'noindex' in (out / "post-work" / "manage" / "index.html").read_text()
     home = (out / "index.html").read_text()
@@ -478,3 +478,20 @@ def test_tender_pages_report_and_cross_links(tmp_path):
     renewals = " ".join(p.read_text() for p in (out / "renewals").rglob("index.html"))
     assert "/tender/" in (out / "sitemap.xml").read_text() and "/reports/who-wins-public-construction-work/" in (out / "sitemap.xml").read_text()
     assert supplier.count("Kent County Council") >= 2 and isinstance(renewals, str)
+
+
+def test_board_posts_get_a_page_and_show_where_relevant(tmp_path):
+    out = tmp_path / "dist"
+    build.build(STATS, CFG, out)
+    path = "subcontract-work/fit-22-window-door-sets-installation-only-8697d368"
+    post = (out / path / "index.html").read_text()
+    assert "<h1>Fit 22 window &amp; door sets (installation only)</h1>" in post and "Example Build Limited" in post
+    assert "&lt;b&gt;and&lt;/b&gt;" in post and "<b>and</b>" not in post
+    assert 'href="mailto:info@example.co.uk?subject=' in post and "8 January 2027" in post
+    board = (out / "subcontract-work" / "index.html").read_text()
+    assert f'href="/{path}/"' in board and "Loading the board" not in board
+    assert f'href="/{path}/"' in (out / "index.html").read_text()
+    assert "Subcontract work posted in the South East" in (out / "tenders" / "roofing" / "south-east" / "index.html").read_text() or \
+        "Subcontract work posted in South East" in (out / "tenders" / "roofing" / "south-east" / "index.html").read_text()
+    assert "Subcontract work posted" not in (out / "tenders" / "roofing" / "scotland" / "index.html").read_text()
+    assert f"/{path}/" in (out / "sitemap.xml").read_text()

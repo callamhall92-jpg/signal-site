@@ -16,7 +16,9 @@
   function post(api, body) { return fetch(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
   function card(p) {
     var item = el("div", "mail-item work-item"), body = el("div");
-    body.appendChild(el("strong", null, p.title));
+    var link = el("a"), slug = p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70).replace(/-+$/g, "") || "work";
+    link.href = "/subcontract-work/" + slug + "-" + String(p.id).slice(0, 8) + "/";   // same rule as the site build
+    link.appendChild(el("strong", null, p.title)); body.appendChild(link);
     body.appendChild(el("p", null, p.company + (p.company_number ? " (company no. " + p.company_number + ")" : "")));
     body.appendChild(el("p", null, [p.town ? p.town + ", " + p.region : p.region, LABELS[p.category], BANDS[p.value_band], "prices by " + nice(p.apply_by)].filter(Boolean).join(" | ")));
     p.description.split(/\n+/).forEach(function (para) { if (para.trim()) body.appendChild(el("p", "why", para.trim())); });

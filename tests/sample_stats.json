@@ -174,7 +174,22 @@
    "kind": "framework"
   }
  ],
- "posted": [],
+ "posted": [
+  {
+   "id": "8697d368-05a7-4224-a652-f3b01ea06c3a",
+   "town": "Crawley",
+   "title": "Fit 22 window & door sets (installation only)",
+   "posted": "2026-12-14",
+   "region": "South East",
+   "company": "Example Build Limited",
+   "apply_by": "2027-01-08",
+   "category": "roofing",
+   "value_band": null,
+   "description": "We need an experienced fitting crew for a residential development.\n\nPlease quote for the whole job <b>and</b> give your crew size.",
+   "how_to_apply": "info@example.co.uk",
+   "company_number": null
+  }
+ ],
  "coverage": [
   {
    "source": "find_a_tender",
