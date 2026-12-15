@@ -323,3 +323,9 @@ textarea.code{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-
 
 .draft{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px 22px;line-height:1.6}
 #bid-form input[type=file]{padding:10px;border:1px dashed #B8C0CC;border-radius:6px;background:#fff;width:100%}
+
+ul.cols{columns:2;column-gap:36px;padding-left:18px}ul.cols li{break-inside:avoid;margin-bottom:6px}
+.facts{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 8px}
+.facts div{flex:1 1 150px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:14px 16px}
+.facts b{display:block;font-size:24px;font-weight:800;color:var(--ink)}.facts span{font-size:13.5px;color:var(--grey)}
+@media(max-width:640px){ul.cols{columns:1}}

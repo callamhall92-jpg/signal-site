@@ -345,5 +345,1393 @@
     "holder": "APEX ROOFING LIMITED"
    }
   ]
- }
+ },
+ "suppliers": [
+  {
+   "number": "01000000",
+   "name": "ALPHA ROOFING LIMITED",
+   "n": 12,
+   "total": 250000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 2,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0000-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0001-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0002-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000001",
+   "name": "Firm 1 Building Ltd",
+   "n": 12,
+   "total": 251000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0010-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0011-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0012-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000002",
+   "name": "Firm 2 Building Ltd",
+   "n": 12,
+   "total": 252000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0020-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0021-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0022-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000003",
+   "name": "Firm 3 Building Ltd",
+   "n": 11,
+   "total": 253000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0030-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0031-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0032-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000004",
+   "name": "Firm 4 Building Ltd",
+   "n": 11,
+   "total": 254000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0040-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0041-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0042-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000005",
+   "name": "Firm 5 Building Ltd",
+   "n": 11,
+   "total": 255000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0050-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0051-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0052-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000006",
+   "name": "Firm 6 Building Ltd",
+   "n": 10,
+   "total": 256000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0060-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0061-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0062-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000007",
+   "name": "Firm 7 Building Ltd",
+   "n": 10,
+   "total": 257000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0070-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0071-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0072-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000008",
+   "name": "Firm 8 Building Ltd",
+   "n": 10,
+   "total": 258000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0080-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0081-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0082-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000009",
+   "name": "Firm 9 Building Ltd",
+   "n": 9,
+   "total": 259000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0090-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0091-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/0092-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000010",
+   "name": "Firm 10 Building Ltd",
+   "n": 9,
+   "total": 260000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00100-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00101-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00102-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000011",
+   "name": "Firm 11 Building Ltd",
+   "n": 9,
+   "total": 261000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00110-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00111-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00112-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000012",
+   "name": "Firm 12 Building Ltd",
+   "n": 8,
+   "total": 262000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00120-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00121-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00122-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000013",
+   "name": "Firm 13 Building Ltd",
+   "n": 8,
+   "total": 263000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00130-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00131-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00132-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000014",
+   "name": "Firm 14 Building Ltd",
+   "n": 8,
+   "total": 264000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00140-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00141-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00142-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000015",
+   "name": "Firm 15 Building Ltd",
+   "n": 7,
+   "total": 265000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00150-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00151-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00152-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000016",
+   "name": "Firm 16 Building Ltd",
+   "n": 7,
+   "total": 266000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00160-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00161-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00162-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000017",
+   "name": "Firm 17 Building Ltd",
+   "n": 7,
+   "total": 267000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00170-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00171-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00172-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000018",
+   "name": "Firm 18 Building Ltd",
+   "n": 6,
+   "total": 268000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00180-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00181-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00182-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000019",
+   "name": "Firm 19 Building Ltd",
+   "n": 6,
+   "total": 269000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00190-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00191-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00192-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000020",
+   "name": "Firm 20 Building Ltd",
+   "n": 6,
+   "total": 270000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00200-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00201-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00202-2026"
+    }
+   ]
+  },
+  {
+   "number": "01000021",
+   "name": "Firm 21 Building Ltd",
+   "n": 5,
+   "total": 271000.0,
+   "first": "2024-02-01",
+   "last": "2026-10-01",
+   "ending": 0,
+   "categories": [
+    {
+     "name": "roofing",
+     "n": 3
+    }
+   ],
+   "regions": [
+    {
+     "name": "South East",
+     "n": 3
+    }
+   ],
+   "buyers": [
+    {
+     "name": "KENT COUNTY COUNCIL",
+     "n": 2
+    },
+    {
+     "name": "Medway Council",
+     "n": 1
+    }
+   ],
+   "rows": [
+    {
+     "title": "Roof repairs at school 0",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40000,
+     "awarded": "2026-01-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00210-2026"
+    },
+    {
+     "title": "Roof repairs at school 1",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40001,
+     "awarded": "2026-02-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00211-2026"
+    },
+    {
+     "title": "Roof repairs at school 2",
+     "buyer": "KENT COUNTY COUNCIL",
+     "region": "South East",
+     "category": "roofing",
+     "value": 40002,
+     "awarded": "2026-03-10",
+     "ends": "2027-03-31",
+     "url": "https://www.find-tender.service.gov.uk/Notice/00212-2026"
+    }
+   ]
+  }
+ ]
 }

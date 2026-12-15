@@ -364,3 +364,91 @@ def write_bid(b, base: str, cfg: dict, out: Path) -> list[str]:
         b.HEADER + f'<main id="main" class="doc" data-api="{html.escape(api, quote=True)}"><h1 id="order-h">Your order</h1>'
         '<div id="order" aria-live="polite"><p>Loading.</p></div></main><script src="/bid.js" defer></script>', '<meta name="robots" content="noindex">'))
     return ["/bid-writing/"]
+
+
+# ---------- firms that win public work ----------
+
+def supplier_slug(s: dict) -> str:
+    name = re.sub(r"[^a-z0-9]+", "-", content.friendly(s["name"]).lower().replace("&", "and")).strip("-")[:60].strip("-")
+    return f"{name}-{s['number'].lower()}"
+
+
+def write_suppliers(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: str, start: str) -> list[str]:
+    """One page per limited company with three or more public contracts awarded to it alone in the last three years."""
+    firms = [s for s in stats.get("suppliers") or []
+             if s.get("name") and s.get("number") and len([r for r in s.get("rows") or [] if str(r.get("url", "")).startswith("https://")]) >= 3]
+    if len(firms) < 20:
+        return []
+    paths: list[str] = []
+    label = lambda c: b.CATEGORY_LABELS.get(c, "")
+
+    def put(path: str, title: str, desc: str, body: str, crumbs: list, extra: dict | None = None) -> None:
+        d = out / path.strip("/")
+        d.mkdir(parents=True, exist_ok=True)
+        head = content.ld_script({"@context": "https://schema.org", **content.crumbs_ld(cfg, crumbs)})
+        if extra:
+            head += content.ld_script(extra)
+        (d / "index.html").write_text(b.page(base, cfg, path, f"{title} | Noticehawk", desc[:300], body, head))
+        paths.append(path)
+
+    home = [("Home", "/"), ("Who wins public work", "/suppliers/")]
+    for s in firms:
+        name, path = content.friendly(s["name"]), f"/suppliers/{supplier_slug(s)}/"
+        rows = [r for r in s["rows"] if str(r.get("url", "")).startswith("https://")]
+        cats = [c for c in s.get("categories") or [] if label(c["name"])]
+        regions, buyers = s.get("regions") or [], s.get("buyers") or []
+        work = ", ".join(label(c["name"]).lower() for c in cats[:3]) or "construction and maintenance"
+        where = regions[0]["name"] if regions else ""
+        total = b.money(s.get("total")) if (s.get("total") or 0) >= 1000 else ""
+        table = content.table(
+            ["Contract", "Buyer", "Value", "Awarded", "Ends"],
+            [[f'<a href="{html.escape(r["url"], quote=True)}" rel="noopener">{html.escape(b.tidy_title(r["title"]))}</a>',
+              html.escape(content.friendly(r["buyer"])), b.money(r.get("value")), _ends(r["awarded"]), _ends(r["ends"]) if r.get("ends") else ""]
+             for r in rows], nums=(2,))
+        top = cats[0]["name"] if cats else None
+        same = (f'<a href="/tenders/{b.category_slug(top)}/">open {html.escape(label(top).lower())} tenders</a>' if top else '<a href="/tenders/">open tenders</a>')
+        lede = (f'{html.escape(name)} has been awarded {s["n"]} public-sector contracts on its own in the last three years'
+                + (f', worth {total} in total' if total else '') + f'. Mostly {html.escape(work)}'
+                + (f', most often in {html.escape(("the " if where.split()[0] in ("North", "South", "East", "West") else "") + where)}' if where else '')
+                + f'. Counted on {updated_text} from published award notices.')
+        body = (b.HEADER + '<main id="main" class="doc wide">' + content.trail(home + [(name, path)])
+                + f'<h1>{html.escape(name)}: public contracts won</h1><p class="lede dark">{lede}</p>'
+                + '<div class="facts">'
+                + f'<div><b>{s["n"]}</b><span>contracts in three years</span></div>'
+                + (f'<div><b>{total}</b><span>total value</span></div>' if total else '')
+                + f'<div><b>{len(buyers)}{"+" if len(buyers) >= 6 else ""}</b><span>public buyers</span></div>'
+                + (f'<div><b>{s["ending"]}</b><span>ending in the next 18 months</span></div>' if s.get("ending") else '') + '</div>'
+                + '<h2 class="sub">Most recent contracts</h2>' + table
+                + (('<h2 class="sub">Who it works for</h2><ul>' + "".join(
+                    f'<li>{html.escape(content.friendly(x["name"]))}: {x["n"]} {"contract" if x["n"] == 1 else "contracts"}</li>' for x in buyers) + '</ul>') if buyers else '')
+                + (('<h2 class="sub">Type of work</h2><ul class="chips links">' + "".join(
+                    f'<li><a href="/tenders/{b.category_slug(c["name"])}/">{html.escape(label(c["name"]))}<span>{c["n"]}</span></a></li>' for c in cats) + '</ul>') if cats else '')
+                + f'<h2 class="sub">Bidding for the same work</h2><p>These contracts were all advertised publicly, and most will be put out to tender again when they end. '
+                  f'See {same}, or the <a href="/renewals/">contracts coming up for renewal</a>.</p>'
+                + f'<p class="fine">Company number {html.escape(s["number"])}, as given in the award notices. Only contracts awarded to this company alone are counted: places on frameworks and shared awards are left out, '
+                  'so the firm may have won more. Contains public sector information licensed under the Open Government Licence v3.0. '
+                  'If anything here is wrong, write to hello@noticehawk.co.uk and we will correct it.</p></main>' + start)
+        put(path, f"{name}: public sector contracts won",
+            f"{name} has won {s['n']} public-sector contracts in the last three years" + (f", worth {total}" if total else "") + f": {work}. See each contract, the buyer, the value and when it ends.",
+            body, home + [(name, path)])
+
+    by_cat: dict[str, list] = {}
+    for s in firms:
+        cats = [c["name"] for c in s.get("categories") or [] if label(c["name"])]
+        if cats:
+            by_cat.setdefault(cats[0], []).append(s)
+    item = lambda s: (f'<li><a href="/suppliers/{supplier_slug(s)}/">{html.escape(content.friendly(s["name"]))}</a> '
+                      f'<span class="fine">{s["n"]} contracts' + (f', {b.money(s["total"])}' if (s.get("total") or 0) >= 1000 else '') + '</span></li>')
+    sections = "".join(f'<h2 class="sub" id="{b.category_slug(c)}">{html.escape(label(c))}</h2><ul class="cols">' + "".join(item(s) for s in sorted(ss, key=lambda s: -s["n"])) + '</ul>'
+                       for c, ss in sorted(by_cat.items(), key=lambda kv: -len(kv[1])))
+    jump = "".join(f'<li><a href="#{b.category_slug(c)}">{html.escape(label(c))}<span>{len(ss)}</span></a></li>' for c, ss in sorted(by_cat.items(), key=lambda kv: -len(kv[1])))
+    put("/suppliers/", "Who wins public construction, maintenance and cleaning contracts",
+        f"{len(firms):,} firms that have each won three or more UK public-sector construction, maintenance or cleaning contracts in the last three years: what they won, from whom and for how much.",
+        b.HEADER + '<main id="main" class="doc wide">' + content.trail(home)
+        + '<h1>Who wins public work</h1>'
+        f'<p class="lede dark">{len(firms):,} firms have each been awarded three or more UK public-sector construction, maintenance or cleaning contracts on their own in the last three years. '
+        f'See what each one won, from whom and for how much. Counted on {updated_text} from published award notices.</p>'
+        '<ul class="chips links">' + jump + '</ul>' + sections
+        + '<p class="fine">Listed by the type of work each firm wins most. Only limited companies named with a company number in the award notice are shown. '
+          'Contains public sector information licensed under the Open Government Licence v3.0.</p></main>' + start, home)
+    return paths

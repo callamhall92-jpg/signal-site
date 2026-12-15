@@ -95,7 +95,7 @@ def test_listing_pages(tmp_path):
     assert "<h1>Roofing tenders in the South East</h1>" in both and "/tenders/roofing/scotland/" in both
     assert "Roofing tenders in Scotland" in (out / "tenders" / "roofing" / "scotland" / "index.html").read_text()
     site = (out / "sitemap.xml").read_text()
-    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1 + 11  # 11: four renewals pages, five tools pages, the website tender list and bid writing; fixed pages, plus one for each guide added since the first seven
+    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1 + 11 + 23  # 11: four renewals pages, five tools pages, the website tender list and bid writing; 23: the supplier pages; fixed pages, plus one for each guide added since the first seven
     assert 'id="work-form"' in (out / "post-work" / "index.html").read_text() and "/subcontract-work/" in site
     assert 'noindex' in (out / "post-work" / "manage" / "index.html").read_text()
     home = (out / "index.html").read_text()
@@ -443,3 +443,17 @@ def test_bid_writing_page_and_private_order_page(tmp_path):
     build.build(STATS, dict(CFG, bid_payment_link="https://buy.stripe.com/test_x"), opened)
     assert "Continue to payment: £149" in (opened / "bid-writing" / "index.html").read_text()
     assert "Tender answers written for you each month" in (out / "index.html").read_text()
+
+
+def test_supplier_pages(tmp_path):
+    out = tmp_path / "dist"
+    build.build(STATS, CFG, out)
+    index = (out / "suppliers" / "index.html").read_text()
+    assert "22 firms have each been awarded three or more" in index and "/suppliers/alpha-roofing-limited-01000000/" in index
+    page = (out / "suppliers" / "alpha-roofing-limited-01000000" / "index.html").read_text()
+    assert "Alpha Roofing Limited: public contracts won" in page and "Company number 01000000" in page
+    assert "https://www.find-tender.service.gov.uk/Notice/0000-2026" in page and "Kent County Council" in page
+    assert "most often in the South East" in page and "ending in the next 18 months" in page
+    few = dict(STATS, suppliers=STATS["suppliers"][:5])
+    build.build(few, CFG, tmp_path / "few")
+    assert not (tmp_path / "few" / "suppliers").exists()      # too few to be worth a section

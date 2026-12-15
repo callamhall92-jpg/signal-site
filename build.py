@@ -862,6 +862,8 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
     guide_paths += extras.write_renewals(helpers, base, cfg, out, stats, updated_text)
     guide_paths += extras.write_tools(helpers, base, cfg, out, stats, pages, start_block(cfg, stats.get("rates")))
     guide_paths += extras.write_bid(helpers, base, cfg, out)
+    supplier_paths = extras.write_suppliers(helpers, base, cfg, out, stats, updated_text, start_block(cfg, stats.get("rates")))
+    guide_paths += supplier_paths
     simple = ('<div class="night"><header><div class="wrap"><a class="brand" href="/"><i aria-hidden="true"></i>Noticehawk</a>'
               '</div></header></div><main id="main" class="doc"><h1>{h}</h1><p>{p}</p><p><a class="btn dark" href="/">Back to the homepage</a></p></main>')
     (out / "welcome").mkdir()
@@ -1213,6 +1215,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         + f"- [Construction tenders closing in the next {CLOSING_DAYS} days]({cfg['site_url']}/tenders/closing-soon/)\n"
         + "".join(f"- [Construction tenders in {p['place']}]({cfg['site_url']}{p['path']})\n" for p in pages if p.get("place"))
         + (f"- [Monthly market reports]({cfg['site_url']}/insights/): construction contracts awarded by UK public bodies each month, nationally and by region: counts, typical values, types of work, busiest buyers and most frequent winners\n" if insight else "")
+        + (f"- [Who wins public work]({cfg['site_url']}/suppliers/): {len(supplier_paths) - 1} pages, one per firm with three or more public contracts in three years: what it won, from whom and for how much\n" if supplier_paths else "")
         + (f"- [Public buyers]({cfg['site_url']}/buyers/): {made['buyers']} pages, one per public body, with what it awards, who wins and open tenders\n" if made["buyers"] else "")
         + "".join(f"- [New tenders in {t} this week]({cfg['site_url']}{p})\n" for t, p in made["weekly"])
         + f"- [Privacy notice]({cfg['site_url']}/privacy/)\n- [Terms of service]({cfg['site_url']}/terms/)\n")
