@@ -1,0 +1,20 @@
+name: audit
+# Builds the site from the live figures and checks it for dead links, template text and missing sign-up,
+# bid writing and pricing prompts. Changes nothing and deploys nothing.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build from the live public figures
+        run: python build.py > /dev/null
+      - name: Check every page
+        run: python audit.py dist
