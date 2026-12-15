@@ -99,7 +99,9 @@ def write_renewals(b, base: str, cfg: dict, out: Path, stats: dict, updated_text
             rpath = f"{cpath}{b.slug(reg)}/"
             crumbs_r = crumbs_c + [(reg, rpath)]
             shown = by_region[reg]
-            open_link = f'/tenders/{b.category_slug(c)}/{b.slug(reg)}/'
+            open_link = list_path(b, c, reg)
+            open_text = (f'{label} tenders open now {where}' if open_link.count('/') == 4 else
+                         f'All tenders open now {where}' if open_link != '/tenders/' else 'All open tenders')
             put(rpath, f"{label} contracts ending soon {where}",
                 f"{n:,} public-sector {label.lower()} contracts {where} end in the next 18 months. The buyer, value, end date and current contractor for each.",
                 b.HEADER + '<main id="main" class="doc wide">' + content.trail(crumbs_r)
@@ -107,7 +109,7 @@ def write_renewals(b, base: str, cfg: dict, out: Path, stats: dict, updated_text
                 f'<p class="lede dark">{n:,} public-sector {html.escape(label.lower())} contracts {html.escape(where)} worth £10,000 or more end in the next 18 months'
                 + (f', and the {len(shown)} ending soonest are below' if n > len(shown) else '') + f'. Counted on {updated_text}.</p>'
                 + _renewal_table(b, shown, False)
-                + f'<p><a href="{open_link}">{html.escape(label)} tenders open now {html.escape(where)}</a></p>'
+                + f'<p><a href="{open_link}">{html.escape(open_text)}</a></p>'
                 + WHY + PAID + '</main>', crumbs_r)
     return paths
 
@@ -457,7 +459,7 @@ def write_suppliers(b, base: str, cfg: dict, out: Path, stats: dict, updated_tex
               buyer_cell(r["buyer"]), b.money(r.get("value")), _ends(r["awarded"]), _ends(r["ends"]) if r.get("ends") else ""]
              for r in rows], nums=(2,))
         top = cats[0]["name"] if cats else None
-        same = (f'<a href="/tenders/{b.category_slug(top)}/">open {html.escape(label(top).lower())} tenders</a>' if top else '<a href="/tenders/">open tenders</a>')
+        same = (f'<a href="{list_path(b, top)}">open {html.escape(label(top).lower())} tenders</a>' if top and list_path(b, top) != "/tenders/" else '<a href="/tenders/">open tenders</a>')
         lede = (f'{html.escape(name)} has been awarded {s["n"]} public-sector contracts on its own in the last three years'
                 + (f', worth {total} in total' if total else '') + f'. Mostly {html.escape(work)}'
                 + (f', most often in {html.escape(("the " if where.split()[0] in ("North", "South", "East", "West") else "") + where)}' if where else '')
@@ -473,7 +475,7 @@ def write_suppliers(b, base: str, cfg: dict, out: Path, stats: dict, updated_tex
                 + (('<h2 class="sub">Who it works for</h2><ul>' + "".join(
                     f'<li>{buyer_cell(x["name"])}: {x["n"]} {"contract" if x["n"] == 1 else "contracts"}</li>' for x in buyers) + '</ul>') if buyers else '')
                 + (('<h2 class="sub">Type of work</h2><ul class="chips links">' + "".join(
-                    f'<li><a href="/tenders/{b.category_slug(c["name"])}/">{html.escape(label(c["name"]))}<span>{c["n"]}</span></a></li>' for c in cats) + '</ul>') if cats else '')
+                    f'<li><a href="{list_path(b, c["name"])}">{html.escape(label(c["name"]))}<span>{c["n"]}</span></a></li>' for c in cats) + '</ul>') if cats else '')
                 + f'<h2 class="sub">Bidding for the same work</h2><p>These contracts were all advertised publicly, and most will be put out to tender again when they end. '
                   f'See {same}, or the <a href="/renewals/">contracts coming up for renewal</a>.</p>'
                 + f'<p class="fine">Company number {html.escape(s["number"])}, as given in the award notices. Only contracts awarded to this company alone are counted: places on frameworks and shared awards are left out, '
@@ -530,7 +532,7 @@ def write_tenders(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[d
     for t in tenders:
         path, title, buyer = tender_path(b, t), b.tidy_title(t["title"]), content.friendly(t["buyer"])
         label = b.CATEGORY_LABELS[t["category"]]
-        cat_path = f"/tenders/{b.category_slug(t['category'])}/"
+        cat_path = list_path(b, t["category"])
         closes = date.fromisoformat(str(t["deadline"])[:10])
         days = (closes - today).days
         is_open = bool(t.get("open")) and days >= 0
@@ -553,7 +555,8 @@ def write_tenders(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[d
             more.append((f"All open tenders in {t['region']}", region_page["path"]))
         if LINKS["buyer"].get(content.buyer_key(t["buyer"])):
             more.append((f"What {buyer} buys and who wins", LINKS["buyer"][content.buyer_key(t["buyer"])]))
-        more += [(f"{label} contracts coming up for renewal", f"/renewals/{b.category_slug(t['category'])}/"),
+        renewals = f"/renewals/{b.category_slug(t['category'])}/"
+        more += ([(f"{label} contracts coming up for renewal", renewals)] if (out / renewals.strip("/") / "index.html").exists() else []) + [
                  ("Is it worth bidding? Two-minute calculator", "/tools/bid-or-no-bid/")]
         crumbs = [("Home", "/"), ("Browse tenders", "/tenders/"), (label, cat_path), (title, path)]
         closed_note = ("" if is_open else f'<p class="result"><strong>This tender has closed.</strong> Bids were due by {_day(t["deadline"])}. '
@@ -595,7 +598,7 @@ def write_report(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: 
     period = f"{_day(r['from'])} to {_day(r['to'])}"
     cats = [c for c in r.get("by_category") or [] if c["category"] in b.CATEGORY_LABELS]
     cat_table = content.table(["Type of work", "Contracts", "Typical value", "Under £250,000"],
-                              [[f'<a href="/tenders/{b.category_slug(c["category"])}/">{html.escape(b.CATEGORY_LABELS[c["category"]])}</a>',
+                              [[f'<a href="{list_path(b, c["category"])}">{html.escape(b.CATEGORY_LABELS[c["category"]])}</a>',
                                 f'{int(c["n"]):,}', b.money(c["median"]), f'{int(c["under_250k"])}%'] for c in cats], nums=(1, 2, 3))
     reg_table = content.table(["Region", "Contracts", "Typical value"],
                               [[html.escape(x["region"]), f'{int(x["n"]):,}', b.money(x["median"])] for x in r.get("by_region") or []], nums=(1, 2))
@@ -643,6 +646,21 @@ def write_report(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: 
         f"{n('contracts')} UK public construction, maintenance and cleaning contracts in a year: {pct('under_250k')} were under £250,000 and {pct('one_win_firms')} of winning firms won just one. Updated daily.",
         body, head))
     return [path]
+
+
+LISTS: set[str] = set()      # the tender list pages this build makes, so links only point at lists that exist
+
+
+def list_path(b, category: str | None = None, region: str | None = None) -> str:
+    """The closest tender list that exists: trade and region, then trade, then region, then all tenders."""
+    tries = []
+    if category and region:
+        tries.append(f"/tenders/{b.category_slug(category)}/{b.slug(region)}/")
+    if category:
+        tries.append(f"/tenders/{b.category_slug(category)}/")
+    if region:
+        tries.append(f"/tenders/{b.slug(region)}/")
+    return next((p for p in tries if p in LISTS), "/tenders/")
 
 
 # ---- Subcontract work board: a page for each live post, and the posts shown wherever they are relevant ----

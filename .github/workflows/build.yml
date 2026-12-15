@@ -16,6 +16,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      audit: ${{ steps.audit.outcome }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,6 +31,10 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - name: Check every page for dead links and missing sign-up, bid writing and pricing prompts
+        id: audit
+        continue-on-error: true      # the site still goes live; the audit job below fails so the fault is seen
+        run: python audit.py dist
       - uses: actions/upload-artifact@v4
         with:
           name: sitemap
@@ -56,3 +62,12 @@ jobs:
           path: dist
       - name: Tell Bing and other IndexNow engines what changed
         run: python3 indexnow.py
+  audit:
+    needs: [build, deploy]
+    if: needs.build.outputs.audit == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo "The site went live, but the page check found faults. Open the build job's 'Check every page' step to see them."
+          exit 1

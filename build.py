@@ -459,12 +459,12 @@ def price_box(what: str = "bid") -> str:
             '<a class="btn outline" href="/tools/bid-pricing-worksheet/">Open the pricing worksheet</a></aside>')
 
 
-def bid_box(cfg: dict, tender: dict | None = None, head: str | None = None) -> str:
+def bid_box(cfg: dict, tender: dict | None = None, head: str | None = None, price: bool = False) -> str:
     """The bid writing offer, as a box with its own button. With a tender, the order form opens already filled in for it.
     Empty when bid writing is not on sale, or the tender closes too soon for us to take it."""
     if not (cfg.get("bid_price") and cfg.get("bid_url")):
         return ""
-    price, link, title, button = int(cfg["bid_price"]), "/bid-writing/", head or "No time to write the bid?", "Get a bid written"
+    cost, link, title, button = int(cfg["bid_price"]), "/bid-writing/", head or "No time to write the bid?", "Get a bid written"
     if tender:
         try:
             left = (date.fromisoformat(str(tender.get("deadline"))[:10]) - date.today()).days
@@ -478,8 +478,48 @@ def bid_box(cfg: dict, tender: dict | None = None, head: str | None = None) -> s
         title, button = "Want this bid written for you?", "Get this bid written"
     return ('<aside class="bid-box" aria-label="Bid writing"><div>'
             f'<strong>{title}</strong><p>Send us the buyer\'s questions and what your firm has done. We write the answers, to the word limits '
-            f'and scoring, within 2 working days. £{price} a tender with no subscription, or included in every paid plan.</p></div>'
-            f'<a class="btn dark" href="{html.escape(link, quote=True)}">{button}</a></aside>')
+            f'and scoring, within 2 working days. £{cost} a tender with no subscription, or included in every paid plan.</p>'
+            + ('<p class="also">Pricing it yourself? Use our free <a href="/tools/bid-pricing-worksheet/">pricing worksheet</a>.</p>' if price else '')
+            + f'</div><a class="btn dark" href="{html.escape(link, quote=True)}">{button}</a></aside>')
+
+
+def fill_prompts(out: Path, cfg: dict, stats: dict) -> int:
+    """A last pass over the built site: any page about tenders, buyers, renewals or winning work that is missing the
+    sign-up form, the bid writing offer or pricing help gets it, at the end of its content. The rules are the ones
+    audit.py checks, so a new kind of page is covered as soon as it is listed there."""
+    import audit
+    cats = {category_slug(c): c for c in WORK_TYPES}
+    regions = {slug(r): r for r in REGIONS}
+    changed = 0
+    for f in out.rglob("index.html"):
+        rel = "/" + str(f.relative_to(out)).replace("index.html", "")
+        k = audit.kind(rel)
+        need = {name for name, _ in audit.NEEDS.get(k, [])}
+        if not need:
+            continue
+        h = f.read_text()
+        end = h.rfind("</main>")
+        if end < 0 or 'name="robots" content="noindex"' in h:
+            continue
+        main = h[h.find("<main"):h.rfind("<footer")]
+        if k == "tender" and "Read the full notice and bid" not in main:
+            continue                                   # closed: nothing left to bid for or price
+        add = ""
+        has_bid, has_price = audit.BID[1](main), audit.PRICE[1](main)
+        if audit.BID[0] in need and not has_bid:
+            add += bid_box(cfg, price=audit.PRICE[0] in need and not has_price)
+        elif audit.PRICE[0] in need and not has_price:
+            add += price_box()
+        if audit.SIGNUP[0] in need and not audit.SIGNUP[1](main) and 'id="start"' not in h:
+            parts = rel.strip("/").split("/")
+            work = next((cats[p] for p in parts if p in cats), None)
+            region = next((regions[p] for p in parts if p in regions), None)
+            add += ('<section class="start listing-start" id="start"><div class="wrap">'
+                    + start_block(cfg, stats.get("rates"), region, work) + '</div></section>')
+        if add:
+            f.write_text(h[:end] + add + h[end:])
+            changed += 1
+    return changed
 
 
 def quick_signup(cfg: dict, page: dict, title: str) -> str:
@@ -570,7 +610,7 @@ def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, 
             + ('<p class="fine"><span class="first-bid">Good first bid</span> marks a smaller contract with at least 10 days left to bid: '
                'a sensible first public tender for a firm that has not bid before.</p>' if any(good_first_bid(r) for r in shown) else "")
             + f'<p class="fine">Last updated <time datetime="{iso}">{updated_text}</time>. Closing dates and values come from the official notice; open it to check before you bid.</p>'
-            + bid_box(cfg) + f'{more}' + (extras.work_block(SimpleNamespace(CATEGORY_LABELS=CATEGORY_LABELS), STATS, page["region"]) if page["region"] else "")
+            + bid_box(cfg, price=True) + f'{more}' + (extras.work_block(SimpleNamespace(CATEGORY_LABELS=CATEGORY_LABELS), STATS, page["region"]) if page["region"] else "")
             + '<section class="start listing-start" id="start"><div class="wrap">'
             + start_block(cfg, rates, page["region"] or page.get("home_region"), page["category"]).replace(
                 "<h2>Start with up to 10 tenders every Monday, free.</h2>",
@@ -884,6 +924,8 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
                               slug=slug, tidy_title=tidy_title, page=page, category_slug=category_slug, place_phrase=place_phrase,
                               quick_signup=quick_signup, firm_cell=extras.firm_cell)
     extras.setup_links(helpers, stats)
+    extras.LISTS.clear()
+    extras.LISTS.update(p["path"] for p in pages)
     STATS.clear()
     STATS.update(stats)
     made = content.write(helpers, base, cfg, out, stats, pages, updated_text)
@@ -1219,6 +1261,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         | {f"/tenders/{category_slug(c)}/{slug(r)}/" for c in WORK_TYPES for r in REGIONS} \
         | {"/tenders/closing-soon/"} | {f"/tenders/closing-soon/{slug(r)}/" for r in REGIONS} \
         | {f"/this-week/{slug(r)}/" for r in REGIONS}
+    fill_prompts(out, cfg, stats)
     retired = write_retired(base, cfg, out, (previous or set()) | possible, start_block(cfg, stats.get("rates")))
     (out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     (out / "robots.txt").write_text(

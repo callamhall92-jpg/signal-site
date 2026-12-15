@@ -539,3 +539,17 @@ def test_no_page_has_a_sign_up_button_that_leads_nowhere(tmp_path):
     dead = [str(p.relative_to(out)) for p in out.rglob("index.html")
             if 'href="#start"' in p.read_text() and 'id="start"' not in p.read_text()]
     assert dead == []
+
+
+def test_the_built_site_passes_the_audit(tmp_path):
+    import audit
+    out = tmp_path / "dist"
+    build.build(STATS, CFG, out)
+    found = audit.audit(out)
+    found.pop("_pages")
+    # The sample feed has no monthly reports, so the menu's links to them have nothing to point at here.
+    dead = [x for x in found.pop("link to a page that does not exist", []) if not x.endswith(("-> /insights/", "-> /buyers/"))]
+    soft = [k for k in found if "fine if" in k]
+    for k in soft:
+        found.pop(k)
+    assert dead == [] and dict(found) == {}
