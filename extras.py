@@ -27,7 +27,7 @@ def _renewal_table(b, rows: list[dict], show_region: bool) -> str:
         body.append([f'<a href="{html.escape(r["url"], quote=True)}" rel="noopener">{html.escape(b.tidy_title(r["title"]))}</a>',
                      html.escape(content.friendly(r["buyer"]))]
                     + ([html.escape(r["region"])] if show_region else [])
-                    + [b.money(r.get("value")), ends, html.escape(content.friendly(r["holder"])) if r.get("holder") else "More than one firm"])
+                    + [b.money(r.get("value")), ends, firm_cell(r["holder"]) if r.get("holder") else "More than one firm"])
     return content.table(head, body, nums=(len(head) - 3,))
 
 
@@ -174,7 +174,7 @@ def write_tools(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[dic
             continue
         rows.append({"t": b.tidy_title(r.get("title")), "b": content.friendly(r.get("buyer") or ""), "r": r.get("region") or "",
                      "p": r.get("place") or "", "c": b.CATEGORY_LABELS[r["category"]], "v": b.money(r.get("value")),
-                     "d": r.get("days"), "u": r["url"], "k": ", ".join(r.get("checks") or []).lower()})
+                     "d": r.get("days"), "u": LINKS["tender"].get(r["url"], r["url"]), "k": ", ".join(r.get("checks") or []).lower()})
     seen, unique = set(), []
     for r in rows:
         if r["u"] not in seen:
@@ -366,6 +366,54 @@ def write_bid(b, base: str, cfg: dict, out: Path) -> list[str]:
     return ["/bid-writing/"]
 
 
+# ---------- links between tenders, firms and buyers ----------
+# Filled once at the start of a build so that any page can link a tender, a firm or a buyer to its own page.
+LINKS: dict[str, dict] = {"tender": {}, "supplier": {}, "buyer": {}}
+
+
+def firm_key(name: str) -> str:
+    return re.sub(r"[\s,.]*\b(limited|ltd|plc|llp)\b\.?\s*$", "", re.sub(r"\s+", " ", (name or "").strip().lower()))
+
+
+def valid_suppliers(stats: dict) -> list[dict]:
+    firms = [s for s in stats.get("suppliers") or []
+             if s.get("name") and s.get("number") and len([r for r in s.get("rows") or [] if str(r.get("url", "")).startswith("https://")]) >= 3]
+    return firms if len(firms) >= 20 else []
+
+
+def valid_tenders(b, stats: dict) -> list[dict]:
+    return [t for t in stats.get("tenders") or []
+            if t.get("id") and t.get("title") and t.get("buyer") and t.get("deadline") and t.get("category") in b.CATEGORY_LABELS
+            and str(t.get("url", "")).startswith(b.NOTICE_PREFIXES)]
+
+
+def tender_path(b, t: dict) -> str:
+    name = re.sub(r"[^a-z0-9]+", "-", b.tidy_title(t["title"]).lower()).strip("-")[:70].strip("-") or "tender"
+    return f"/tender/{name}-{t['id']}/"
+
+
+def setup_links(b, stats: dict) -> None:
+    for d in LINKS.values():
+        d.clear()
+    for t in valid_tenders(b, stats):
+        LINKS["tender"][t["url"]] = tender_path(b, t)
+    for s in valid_suppliers(stats):
+        LINKS["supplier"].setdefault(firm_key(s["name"]), f"/suppliers/{supplier_slug(s)}/")
+    buyers = [x for x in stats.get("buyers") or [] if x.get("name") and int(x.get("awards") or 0) >= 8]
+    LINKS["buyer"].update(content.buyer_slugs(b, buyers))
+
+
+def firm_cell(name: str) -> str:
+    """A firm's name, linked to its page when it has one."""
+    path, shown = LINKS["supplier"].get(firm_key(name)), html.escape(firm_name(name))
+    return f'<a href="{path}">{shown}</a>' if path else shown
+
+
+def buyer_cell(name: str) -> str:
+    path, shown = LINKS["buyer"].get(content.buyer_key(name)), html.escape(content.friendly(name))
+    return f'<a href="{path}">{shown}</a>' if path else shown
+
+
 # ---------- firms that win public work ----------
 
 def firm_name(raw: str) -> str:
@@ -380,9 +428,8 @@ def supplier_slug(s: dict) -> str:
 
 def write_suppliers(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: str, start: str) -> list[str]:
     """One page per limited company with three or more public contracts awarded to it alone in the last three years."""
-    firms = [s for s in stats.get("suppliers") or []
-             if s.get("name") and s.get("number") and len([r for r in s.get("rows") or [] if str(r.get("url", "")).startswith("https://")]) >= 3]
-    if len(firms) < 20:
+    firms = valid_suppliers(stats)
+    if not firms:
         return []
     paths: list[str] = []
     label = lambda c: b.CATEGORY_LABELS.get(c, "")
@@ -408,7 +455,7 @@ def write_suppliers(b, base: str, cfg: dict, out: Path, stats: dict, updated_tex
         table = content.table(
             ["Contract", "Buyer", "Value", "Awarded", "Ends"],
             [[f'<a href="{html.escape(r["url"], quote=True)}" rel="noopener">{html.escape(b.tidy_title(r["title"]))}</a>',
-              html.escape(content.friendly(r["buyer"])), b.money(r.get("value")), _ends(r["awarded"]), _ends(r["ends"]) if r.get("ends") else ""]
+              buyer_cell(r["buyer"]), b.money(r.get("value")), _ends(r["awarded"]), _ends(r["ends"]) if r.get("ends") else ""]
              for r in rows], nums=(2,))
         top = cats[0]["name"] if cats else None
         same = (f'<a href="/tenders/{b.category_slug(top)}/">open {html.escape(label(top).lower())} tenders</a>' if top else '<a href="/tenders/">open tenders</a>')
@@ -425,7 +472,7 @@ def write_suppliers(b, base: str, cfg: dict, out: Path, stats: dict, updated_tex
                 + (f'<div><b>{s["ending"]}</b><span>ending in the next 18 months</span></div>' if s.get("ending") else '') + '</div>'
                 + '<h2 class="sub">Most recent contracts</h2>' + table
                 + (('<h2 class="sub">Who it works for</h2><ul>' + "".join(
-                    f'<li>{html.escape(content.friendly(x["name"]))}: {x["n"]} {"contract" if x["n"] == 1 else "contracts"}</li>' for x in buyers) + '</ul>') if buyers else '')
+                    f'<li>{buyer_cell(x["name"])}: {x["n"]} {"contract" if x["n"] == 1 else "contracts"}</li>' for x in buyers) + '</ul>') if buyers else '')
                 + (('<h2 class="sub">Type of work</h2><ul class="chips links">' + "".join(
                     f'<li><a href="/tenders/{b.category_slug(c["name"])}/">{html.escape(label(c["name"]))}<span>{c["n"]}</span></a></li>' for c in cats) + '</ul>') if cats else '')
                 + f'<h2 class="sub">Bidding for the same work</h2><p>These contracts were all advertised publicly, and most will be put out to tender again when they end. '
@@ -457,3 +504,142 @@ def write_suppliers(b, base: str, cfg: dict, out: Path, stats: dict, updated_tex
         + '<p class="fine">Listed by the type of work each firm wins most. Only limited companies named with a company number in the award notice are shown. '
           'Contains public sector information licensed under the Open Government Licence v3.0.</p></main>' + start, home)
     return paths
+
+
+# ---------- a page for every tender ----------
+
+def _day(iso: str) -> str:
+    d = date.fromisoformat(str(iso)[:10])
+    return f"{d.day} {d:%B %Y}"
+
+
+def _excerpt(text: str, limit: int = 700) -> str:
+    text = re.sub(r"\s+", " ", text or "").strip()
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    stop = max(cut.rfind(". "), cut.rfind("; "))
+    return (cut[:stop + 1] if stop > limit * 0.5 else cut[:cut.rfind(" ")]) + " …"
+
+
+def write_tenders(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[dict], start: str) -> list[str]:
+    """One page per tender: open ones, and those closed in the last 60 days so links and search results keep working."""
+    tenders = valid_tenders(b, stats)
+    paths: list[str] = []
+    today = date.fromisoformat(str(stats["generated_at"])[:10])
+    by_place = {(p["category"], p["region"]): p for p in pages}
+    for t in tenders:
+        path, title, buyer = tender_path(b, t), b.tidy_title(t["title"]), content.friendly(t["buyer"])
+        label = b.CATEGORY_LABELS[t["category"]]
+        cat_path = f"/tenders/{b.category_slug(t['category'])}/"
+        closes = date.fromisoformat(str(t["deadline"])[:10])
+        days = (closes - today).days
+        is_open = bool(t.get("open")) and days >= 0
+        where = ", ".join(x for x in dict.fromkeys([t.get("council"), t.get("county"), t.get("region")]) if x)
+        value = b.money(t.get("value")) if (t.get("value") or 0) > 0 else ""
+        facts = [("Closes", _day(t["deadline"]) + (f" ({days} day{'' if days == 1 else 's'} left)" if is_open else " (closed)")),
+                 ("Value", value or "Not stated"), ("Buyer", buyer_cell(t["buyer"])), ("Where", html.escape(where) or "Not stated"),
+                 ("Type of work", f'<a href="{cat_path}">{html.escape(label)}</a>'), ("Published", _day(t["published"]) if t.get("published") else "")]
+        if t.get("lots") and int(t["lots"]) > 1:
+            facts.append(("Lots", f"{int(t['lots'])}: you can bid for one or more"))
+        if t.get("method"):
+            facts.append(("Procedure", html.escape(t["method"])))
+        notes = (["The buyer has marked this as suitable for smaller firms."] if t.get("sme") else []) + (
+            [f"Check before you bid: {html.escape(', '.join(t['checks']).lower())}."] if t.get("checks") else [])
+        excerpt = _excerpt(t.get("excerpt") or "")
+        listing = by_place.get((t["category"], t.get("region")))
+        more = [(f"More {label.lower()} tenders" + (f" in {t['region']}" if listing else ""), listing["path"] if listing else cat_path)]
+        region_page = by_place.get((None, t.get("region")))
+        if region_page:
+            more.append((f"All open tenders in {t['region']}", region_page["path"]))
+        if LINKS["buyer"].get(content.buyer_key(t["buyer"])):
+            more.append((f"What {buyer} buys and who wins", LINKS["buyer"][content.buyer_key(t["buyer"])]))
+        more += [(f"{label} contracts coming up for renewal", f"/renewals/{b.category_slug(t['category'])}/"),
+                 ("Is it worth bidding? Two-minute calculator", "/tools/bid-or-no-bid/")]
+        crumbs = [("Home", "/"), ("Browse tenders", "/tenders/"), (label, cat_path), (title, path)]
+        closed_note = ("" if is_open else f'<p class="result"><strong>This tender has closed.</strong> Bids were due by {_day(t["deadline"])}. '
+                       f'See <a href="{cat_path}">open {html.escape(label.lower())} tenders</a>.</p>')
+        body = (b.HEADER + '<main id="main" class="doc wide">' + content.trail(crumbs[:-1]) + f'<h1>{html.escape(title)}</h1>' + closed_note
+                + f'<p class="lede dark">{html.escape(buyer)} {"is inviting" if is_open else "invited"} bids for this {html.escape(label.lower())} contract'
+                + (f' in {html.escape(where.split(", ")[0])}' if where else '') + (f', worth {value}' if value else '')
+                + (f'. Bids close on {_day(t["deadline"])}.' if is_open else '.') + '</p>'
+                + '<dl class="facts-list">' + "".join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in facts if v) + '</dl>'
+                + "".join(f'<p class="note">{n}</p>' for n in notes)
+                + (f'<h2 class="sub">What the buyer says</h2><blockquote class="notice">{html.escape(excerpt)}</blockquote>' if len(excerpt) >= 60 else '')
+                + f'<p><a class="btn dark" href="{html.escape(t["url"], quote=True)}" rel="noopener">{"Read the full notice and bid" if is_open else "Read the official notice"}</a></p>'
+                + '<p class="fine">The link goes to the official notice, where the documents and the way to bid are set out. Contains public sector information licensed under the Open Government Licence v3.0.</p>'
+                + ('<h2 class="sub">Get tenders like this by email</h2>' + b.quick_signup(cfg, listing, f"{label} tenders in {t['region']}") if is_open and listing else '')
+                + '<h2 class="sub">On a paid plan</h2><p>Subscribers also see how well this tender suits their firm, scored out of 100, how bids will be judged, '
+                  'the contract length, where the documents are kept and what each bid needs. <a href="/#pricing">See the plans</a>, or have the '
+                  '<a href="/bid-writing/">answers written for you</a>.</p>'
+                + '<h2 class="sub">Related</h2><ul>' + "".join(f'<li><a href="{p}">{html.escape(text)}</a></li>' for text, p in more) + '</ul></main>'
+                + ('' if is_open and listing else start))
+        desc = (f"{buyer} tender: {title}. " + (f"Worth {value}. " if value else "") + (f"Bids close {_day(t['deadline'])}. " if is_open else f"Closed {_day(t['deadline'])}. ")
+                + f"{label} contract" + (f" in {where.split(', ')[0]}" if where else "") + ": what the buyer asks for and where to bid.")
+        d = out / path.strip("/")
+        d.mkdir(parents=True, exist_ok=True)
+        head = content.ld_script({"@context": "https://schema.org", **content.crumbs_ld(cfg, crumbs)})
+        (d / "index.html").write_text(b.page(base, cfg, path, f"{title[:80]}: {buyer[:40]} tender | Noticehawk", desc[:300], body, head))
+        paths.append(path)
+    return paths
+
+
+# ---------- the figures: who wins public construction work ----------
+
+def write_report(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: str, start: str) -> list[str]:
+    r = stats.get("report") or {}
+    if int(r.get("contracts") or 0) < 500:
+        return []
+    pct = lambda k: f"{int(r[k])}%"
+    n = lambda k: f"{int(r[k]):,}"
+    period = f"{_day(r['from'])} to {_day(r['to'])}"
+    cats = [c for c in r.get("by_category") or [] if c["category"] in b.CATEGORY_LABELS]
+    cat_table = content.table(["Type of work", "Contracts", "Typical value", "Under £250,000"],
+                              [[f'<a href="/tenders/{b.category_slug(c["category"])}/">{html.escape(b.CATEGORY_LABELS[c["category"]])}</a>',
+                                f'{int(c["n"]):,}', b.money(c["median"]), f'{int(c["under_250k"])}%'] for c in cats], nums=(1, 2, 3))
+    reg_table = content.table(["Region", "Contracts", "Typical value"],
+                              [[html.escape(x["region"]), f'{int(x["n"]):,}', b.money(x["median"])] for x in r.get("by_region") or []], nums=(1, 2))
+    tender_part = ""
+    if int(r.get("tenders") or 0) >= 200 and r.get("median_days"):
+        tender_part = (f'<h2>How long firms get to bid</h2><p>Across {n("tenders")} tenders published since {_day(r["tenders_from"])}, the typical time from '
+                       f'publication to deadline was <strong>{int(r["median_days"])} days</strong>. {pct("under_21_days")} gave less than three weeks.'
+                       + (f' Where the buyer said either way, {pct("sme")} were marked suitable for smaller firms.' if r.get("sme") else '') + '</p>')
+    path = "/reports/who-wins-public-construction-work/"
+    crumbs = [("Home", "/"), ("Who wins public construction work: the figures", path)]
+    body = (b.HEADER + '<main id="main" class="doc wide">' + content.trail(crumbs)
+            + '<h1>Who wins public construction work: the figures</h1>'
+            f'<p class="lede dark">UK public bodies reported {n("contracts")} construction, building maintenance and cleaning contracts as awarded in the last year, '
+            f'worth {b.money(r["value"])}. Most were small, and most of the firms that won one had not won another all year.</p>'
+            f'<p class="fine">Covers {period}. Updated every day from published award notices; this page was built on {updated_text}.</p>'
+            '<div class="facts">'
+            f'<div><b>{b.money(r["median"])}</b><span>typical contract value</span></div>'
+            f'<div><b>{pct("under_250k")}</b><span>of contracts were under £250,000</span></div>'
+            f'<div><b>{n("firms")}</b><span>different firms won a contract on their own</span></div>'
+            f'<div><b>{pct("one_win_firms")}</b><span>of those firms won exactly one</span></div></div>'
+            '<h2>Most public contracts are small</h2>'
+            f'<p>The typical contract was worth {b.money(r["median"])}. {pct("under_100k")} were under £100,000, {pct("under_250k")} under £250,000 and {pct("under_1m")} under £1 million. '
+            'The large schemes that make the news are a small part of what is bought.</p>'
+            '<h2>The work is spread widely</h2>'
+            f'<p>{n("firms")} different firms were awarded a contract on their own. {pct("one_win_firms")} of them won exactly one, and those single wins made up {pct("to_one_win_firms")} of all contracts. '
+            f'At the other end, {n("firms_5plus")} firms won five or more, taking {pct("to_5plus")} of contracts between them. '
+            'See <a href="/suppliers/">the firms that win most often</a>.</p>'
+            + tender_part
+            + f'<h2>What comes back to the market next</h2><p>{n("ending")} current contracts worth £10,000 or more reach their end date in the next 12 months'
+            + (f', worth {b.money(r["ending_value"])} between them' if r.get("ending_value") else '')
+            + '. Most will be put out to tender again. See <a href="/renewals/">contracts coming up for renewal</a>, with who holds each one.</p>'
+            '<h2>By type of work</h2>' + cat_table + '<h2>By region</h2>' + reg_table
+            + '<h2>How these figures are worked out</h2><ul>'
+            '<li>The source is award notices published on Find a Tender, Contracts Finder and Public Contracts Scotland, for work we classify as construction, building maintenance or cleaning.</li>'
+            '<li>Contracts worth between £1,000 and £50 million are counted. Framework agreements, where the stated value is a ceiling for many firms, are left out.</li>'
+            '<li>"Typical" means the median: half of contracts were worth more and half less.</li>'
+            '<li>Firms are counted where a contract was awarded to one named supplier. Public bodies do not have to publish every small contract, so the smallest work is under-counted.</li></ul>'
+            f'<h2>Using these figures</h2><p>You are welcome to quote them. Please credit Noticehawk and link to this page: {html.escape(cfg["site_url"])}{path}. '
+            'For a breakdown by region or trade, write to hello@noticehawk.co.uk.</p></main>' + start)
+    d = out / path.strip("/")
+    d.mkdir(parents=True, exist_ok=True)
+    head = content.ld_script({"@context": "https://schema.org", **content.crumbs_ld(cfg, crumbs)})
+    (d / "index.html").write_text(b.page(
+        base, cfg, path, "Who wins public construction work: the figures | Noticehawk",
+        f"{n('contracts')} UK public construction, maintenance and cleaning contracts in a year: {pct('under_250k')} were under £250,000 and {pct('one_win_firms')} of winning firms won just one. Updated daily.",
+        body, head))
+    return [path]

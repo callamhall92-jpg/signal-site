@@ -1733,5 +1733,88 @@
     }
    ]
   }
- ]
+ ],
+ "tenders": [
+  {
+   "id": "ab12cd34",
+   "title": "Flat roof replacement, sports hall",
+   "buyer": "Sevenoaks District Council",
+   "region": "South East",
+   "council": "Maidstone",
+   "county": "Kent",
+   "category": "roofing",
+   "value": 250000,
+   "value_low": null,
+   "deadline": "2026-12-20",
+   "published": "2026-11-01",
+   "url": "https://www.find-tender.service.gov.uk/Notice/1-2026",
+   "excerpt": "The council invites bids to replace the roof coverings on three primary schools. The council invites bids to replace the roof coverings on three primary schools. The council invites bids to replace the roof coverings on three primary schools. The council invites bids to replace the roof coverings on three primary schools. The council invites bids to replace the roof coverings on three primary schools. The council invites bids to replace the roof coverings on three primary schools. ",
+   "checks": [
+    "Site visit"
+   ],
+   "open": true,
+   "sme": true,
+   "lots": 3,
+   "method": "Open procedure",
+   "source": "find_a_tender"
+  },
+  {
+   "id": "ef56ab78",
+   "title": "Boiler replacement at the town hall",
+   "buyer": "MEDWAY COUNCIL",
+   "region": "South East",
+   "council": "Medway",
+   "county": "Kent",
+   "category": "mechanical_electrical",
+   "value": 90000,
+   "value_low": null,
+   "deadline": "2026-11-01",
+   "published": "2026-10-01",
+   "url": "https://www.find-tender.service.gov.uk/Notice/099999-2026",
+   "excerpt": "Replacement of two gas boilers.",
+   "checks": [],
+   "open": false,
+   "sme": null,
+   "lots": 1,
+   "method": null,
+   "source": "find_a_tender"
+  }
+ ],
+ "report": {
+  "from": "2025-12-15",
+  "to": "2026-12-15",
+  "contracts": 9229,
+  "value": 10047569893,
+  "median": 135110,
+  "under_100k": 42,
+  "under_250k": 64,
+  "under_1m": 84,
+  "firms": 5026,
+  "one_win_firms": 72,
+  "to_one_win_firms": 40,
+  "firms_5plus": 273,
+  "to_5plus": 27,
+  "tenders": 701,
+  "tenders_from": "2026-10-28",
+  "median_days": 35,
+  "under_21_days": 12,
+  "sme": 71,
+  "ending": 3100,
+  "ending_value": 2500000000,
+  "by_category": [
+   {
+    "category": "roofing",
+    "n": 707,
+    "median": 171471,
+    "under_250k": 61
+   }
+  ],
+  "by_region": [
+   {
+    "region": "London",
+    "n": 1313,
+    "median": 196692
+   }
+  ]
+ }
 }

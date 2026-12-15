@@ -329,3 +329,10 @@ ul.cols{columns:2;column-gap:36px;padding-left:18px}ul.cols li{break-inside:avoi
 .facts div{flex:1 1 150px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:14px 16px}
 .facts b{display:block;font-size:24px;font-weight:800;color:var(--ink)}.facts span{font-size:13.5px;color:var(--grey)}
 @media(max-width:640px){ul.cols{columns:1}}
+
+dl.facts-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 28px;margin:18px 0;border-top:1px solid var(--line)}
+dl.facts-list div{padding:11px 0;border-bottom:1px solid var(--line)}
+dl.facts-list dt{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey);margin-bottom:2px}
+dl.facts-list dd{margin:0;font-weight:600}
+blockquote.notice{margin:10px 0 20px;padding:14px 18px;border-left:3px solid var(--amber);background:#fff;color:#3A4658}
+p.note{margin:8px 0;font-weight:600;color:#8A5A00}

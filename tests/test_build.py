@@ -95,7 +95,7 @@ def test_listing_pages(tmp_path):
     assert "<h1>Roofing tenders in the South East</h1>" in both and "/tenders/roofing/scotland/" in both
     assert "Roofing tenders in Scotland" in (out / "tenders" / "roofing" / "scotland" / "index.html").read_text()
     site = (out / "sitemap.xml").read_text()
-    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1 + 11 + 23  # 11: four renewals pages, five tools pages, the website tender list and bid writing; 23: the supplier pages; fixed pages, plus one for each guide added since the first seven
+    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1 + 11 + 23 + 3  # 11: four renewals pages, five tools pages, the website tender list and bid writing; 23: the supplier pages; 3: two tender pages and the figures report; fixed pages, plus one for each guide added since the first seven
     assert 'id="work-form"' in (out / "post-work" / "index.html").read_text() and "/subcontract-work/" in site
     assert 'noindex' in (out / "post-work" / "manage" / "index.html").read_text()
     home = (out / "index.html").read_text()
@@ -457,3 +457,24 @@ def test_supplier_pages(tmp_path):
     few = dict(STATS, suppliers=STATS["suppliers"][:5])
     build.build(few, CFG, tmp_path / "few")
     assert not (tmp_path / "few" / "suppliers").exists()      # too few to be worth a section
+
+
+def test_tender_pages_report_and_cross_links(tmp_path):
+    out = tmp_path / "dist"
+    build.build(STATS, CFG, out)
+    pages = sorted(p.name for p in (out / "tender").iterdir())
+    assert len(pages) == 2 and pages[0].endswith("-ab12cd34") or pages[1].endswith("-ab12cd34")
+    open_page = next((out / "tender" / p / "index.html").read_text() for p in pages if p.endswith("-ab12cd34"))
+    assert "Read the full notice and bid" in open_page and "marked this as suitable for smaller firms" in open_page
+    assert "Check before you bid: site visit." in open_page and "3: you can bid for one or more" in open_page
+    assert STATS["listings"][0]["url"] in open_page                     # the official notice is always one click away
+    closed = next((out / "tender" / p / "index.html").read_text() for p in pages if p.endswith("-ef56ab78"))
+    assert "This tender has closed." in closed and "Read the official notice" in closed and 'id="quick"' not in closed
+    listing_html = " ".join(p.read_text() for p in (out / "tenders").rglob("index.html"))
+    assert f'href="/tender/{next(p for p in pages if p.endswith("-ab12cd34"))}/"' in listing_html
+    report = (out / "reports" / "who-wins-public-construction-work" / "index.html").read_text()
+    assert "9,229 construction, building maintenance and cleaning contracts" in report and "72%" in report and "35 days" in report
+    supplier = (out / "suppliers" / "alpha-roofing-limited-01000000" / "index.html").read_text()
+    renewals = " ".join(p.read_text() for p in (out / "renewals").rglob("index.html"))
+    assert "/tender/" in (out / "sitemap.xml").read_text() and "/reports/who-wins-public-construction-work/" in (out / "sitemap.xml").read_text()
+    assert supplier.count("Kent County Council") >= 2 and isinstance(renewals, str)

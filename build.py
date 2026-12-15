@@ -480,7 +480,7 @@ def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, 
     rows, title = page["rows"], listing_title(page)
     shown = rows[:12]
     body_rows = "\n".join(
-        f'<tr><td><a href="{html.escape(r["url"], quote=True)}" rel="noopener">{html.escape(r["title"])}</a>'
+        f'<tr><td><a href="{html.escape(extras.LINKS["tender"].get(r["url"], r["url"]), quote=True)}" rel="noopener">{html.escape(r["title"])}</a>'
         f'<small>{html.escape(" · ".join(x for x in (None if page["region"] else r["region"], work_note(r, page["category"])) if x))}</small>'
         + ('<small class="first-bid">Good first bid</small>' if good_first_bid(r) else "")
         + (f'<small class="checks">Check: {html.escape(", ".join(r["checks"]).lower())}</small>' if r.get("checks") else "") + '</td>'
@@ -843,7 +843,9 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         "See the weekly email a Noticehawk subscriber receives: scored construction tenders with the points behind each score and what to check first.",
         example_alert(stats, updated_text)))
     helpers = SimpleNamespace(HEADER=HEADER, CATEGORY_LABELS=CATEGORY_LABELS, NOTICE_PREFIXES=NOTICE_PREFIXES, money=money,
-                              slug=slug, tidy_title=tidy_title, page=page, category_slug=category_slug, place_phrase=place_phrase)
+                              slug=slug, tidy_title=tidy_title, page=page, category_slug=category_slug, place_phrase=place_phrase,
+                              quick_signup=quick_signup, firm_cell=extras.firm_cell)
+    extras.setup_links(helpers, stats)
     made = content.write(helpers, base, cfg, out, stats, pages, updated_text)
     insight = made["insights"]
     digest_body, digest_head = weekly_digest(stats, updated_text, cfg)
@@ -864,6 +866,8 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
     guide_paths += extras.write_bid(helpers, base, cfg, out)
     supplier_paths = extras.write_suppliers(helpers, base, cfg, out, stats, updated_text, start_block(cfg, stats.get("rates")))
     guide_paths += supplier_paths
+    tender_paths = extras.write_tenders(helpers, base, cfg, out, stats, pages, start_block(cfg, stats.get("rates")))
+    guide_paths += tender_paths + extras.write_report(helpers, base, cfg, out, stats, updated_text, start_block(cfg, stats.get("rates")))
     simple = ('<div class="night"><header><div class="wrap"><a class="brand" href="/"><i aria-hidden="true"></i>Noticehawk</a>'
               '</div></header></div><main id="main" class="doc"><h1>{h}</h1><p>{p}</p><p><a class="btn dark" href="/">Back to the homepage</a></p></main>')
     (out / "welcome").mkdir()
@@ -1215,6 +1219,8 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         + f"- [Construction tenders closing in the next {CLOSING_DAYS} days]({cfg['site_url']}/tenders/closing-soon/)\n"
         + "".join(f"- [Construction tenders in {p['place']}]({cfg['site_url']}{p['path']})\n" for p in pages if p.get("place"))
         + (f"- [Monthly market reports]({cfg['site_url']}/insights/): construction contracts awarded by UK public bodies each month, nationally and by region: counts, typical values, types of work, busiest buyers and most frequent winners\n" if insight else "")
+        + (f"- [Who wins public construction work: the figures]({cfg['site_url']}/reports/who-wins-public-construction-work/): a rolling 12-month count of public construction, maintenance and cleaning contracts, their typical value and how widely the work is spread. Free to quote with a link.\n" if stats.get("report") else "")
+        + (f"- Every open tender has its own page under {cfg['site_url']}/tender/ with the buyer, value, closing date, what the buyer says and a link to the official notice ({len(tender_paths)} pages).\n" if tender_paths else "")
         + (f"- [Who wins public work]({cfg['site_url']}/suppliers/): {len(supplier_paths) - 1} pages, one per firm with three or more public contracts in three years: what it won, from whom and for how much\n" if supplier_paths else "")
         + (f"- [Public buyers]({cfg['site_url']}/buyers/): {made['buyers']} pages, one per public body, with what it awards, who wins and open tenders\n" if made["buyers"] else "")
         + "".join(f"- [New tenders in {t} this week]({cfg['site_url']}{p})\n" for t, p in made["weekly"])

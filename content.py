@@ -138,7 +138,7 @@ def market_page(b, cfg: dict, m: dict, buyer_paths: dict, regional: list[dict], 
             ["Buyer", "Awards"], [[buyer_cell(x["name"]), str(int(x["n"]))] for x in m["buyers"]], nums=(1,)))
     if m.get("winners"):
         parts.append("<h2>Firms that won most often</h2>" + table(
-            ["Firm", "Awards"], [[html.escape(friendly(x["name"])), str(int(x["n"]))] for x in m["winners"]], nums=(1,)))
+            ["Firm", "Awards"], [[b.firm_cell(x["name"]), str(int(x["n"]))] for x in m["winners"]], nums=(1,)))
     largest = [x for x in m.get("largest") or [] if (x.get("url") or "").startswith(b.NOTICE_PREFIXES)]
     if largest:
         parts.append("<h2>Largest single contracts</h2>" + table(
@@ -223,7 +223,7 @@ def buyer_page(b, cfg: dict, x: dict, path: str, open_rows: list[dict], region_p
         ["Type of work", "Awards in two years"], [[html.escape(b.CATEGORY_LABELS[c["name"]]), str(int(c["n"]))] for c in cats], nums=(1,)))
     if x.get("winners"):
         parts.append("<h2>Firms that win most often</h2>" + table(
-            ["Firm", "Awards"], [[html.escape(friendly(w["name"])), str(int(w["n"]))] for w in x["winners"]], nums=(1,)))
+            ["Firm", "Awards"], [[b.firm_cell(w["name"]), str(int(w["n"]))] for w in x["winners"]], nums=(1,)))
     recent = [r for r in x.get("recent") or [] if (r.get("url") or "").startswith(b.NOTICE_PREFIXES)]
     if recent:
         parts.append("<h2>Recent awards</h2>" + table(
