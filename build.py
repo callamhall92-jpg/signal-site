@@ -676,7 +676,8 @@ def write_guides(base: str, cfg: dict, out: Path, insight: bool) -> list[str]:
     paths = []
     (out / "guides").mkdir()
     for slug_, title, desc in GUIDES:
-        body = Template((ROOT / "templates" / "guides" / f"{slug_}.html").read_text()).substitute(header=HEADER, cta=bid_box(cfg) + GUIDE_CTA, rival_grid_trade=rival_grid(RIVALS_TRADE), rival_grid_general=rival_grid(RIVALS_GENERAL))
+        body = Template((ROOT / "templates" / "guides" / f"{slug_}.html").read_text()).substitute(header=HEADER, cta=GUIDE_CTA, rival_grid_trade=rival_grid(RIVALS_TRADE), rival_grid_general=rival_grid(RIVALS_GENERAL))
+        body = body.replace("</main>", bid_box(cfg) + "</main>", 1)
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc,
               "dateModified": GUIDE_DATES.get(slug_, "2026-11-16"), "author": {"@type": "Organization", "name": "Noticehawk"},
               "publisher": {"@type": "Organization", "name": "Noticehawk"}}

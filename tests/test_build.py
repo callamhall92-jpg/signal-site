@@ -505,7 +505,7 @@ def test_bid_writing_is_offered_wherever_a_firm_looks_at_a_tender(tmp_path):
     assert "We write it for you, from £149" in home and "$bid" not in home
     assert 'class="bid-box"' in (out / "tenders" / "roofing" / "index.html").read_text()
     assert 'class="bid-box"' in (out / "tools" / "bid-or-no-bid" / "index.html").read_text()
-    assert 'class="bid-box"' in (out / "guides" / "how-to-bid-for-council-work" / "index.html").read_text()
+    assert 'class="bid-box"' in (out / "guides" / "writing-a-tender-response-that-scores-well" / "index.html").read_text()
     assert "not a bid-writing service" not in (out / "how-it-works" / "index.html").read_text()
     box = build.bid_box(CFG, {"title": "Roof repairs & gutters", "url": "https://www.find-tender.service.gov.uk/Notice/1", "deadline": "2999-01-01"})
     assert "Get this bid written" in box and "tender=Roof+repairs+%26+gutters" in box and "closes=2999-01-01#bid-form" in box
