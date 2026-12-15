@@ -452,12 +452,19 @@ def good_first_bid(r: dict) -> bool:
                 and not re.search(r"framework|dynamic (market|purchasing)|\bDPS\b", r["title"], re.I))
 
 
-def bid_box(cfg: dict, tender: dict | None = None) -> str:
+def price_box(what: str = "bid") -> str:
+    """The free pricing worksheet, offered wherever a firm is about to price a tender or a subcontract package."""
+    return ('<aside class="bid-box price-box" aria-label="Pricing help"><div><strong>Need help with the price?</strong>'
+            f'<p>Build your {what} up from labour, materials, overheads and profit with our free pricing worksheet. No sign-up.</p></div>'
+            '<a class="btn outline" href="/tools/bid-pricing-worksheet/">Open the pricing worksheet</a></aside>')
+
+
+def bid_box(cfg: dict, tender: dict | None = None, head: str | None = None) -> str:
     """The bid writing offer, as a box with its own button. With a tender, the order form opens already filled in for it.
     Empty when bid writing is not on sale, or the tender closes too soon for us to take it."""
     if not (cfg.get("bid_price") and cfg.get("bid_url")):
         return ""
-    price, link, head, button = int(cfg["bid_price"]), "/bid-writing/", "No time to write the bid?", "Get a bid written"
+    price, link, title, button = int(cfg["bid_price"]), "/bid-writing/", head or "No time to write the bid?", "Get a bid written"
     if tender:
         try:
             left = (date.fromisoformat(str(tender.get("deadline"))[:10]) - date.today()).days
@@ -468,9 +475,9 @@ def bid_box(cfg: dict, tender: dict | None = None) -> str:
         from urllib.parse import urlencode
         link += "?" + urlencode({"tender": str(tender.get("title") or "")[:200], "notice": tender.get("url") or "",
                                  "closes": str(tender["deadline"])[:10]}) + "#bid-form"
-        head, button = "Want this bid written for you?", "Get this bid written"
+        title, button = "Want this bid written for you?", "Get this bid written"
     return ('<aside class="bid-box" aria-label="Bid writing"><div>'
-            f'<strong>{head}</strong><p>Send us the buyer\'s questions and what your firm has done. We write the answers, to the word limits '
+            f'<strong>{title}</strong><p>Send us the buyer\'s questions and what your firm has done. We write the answers, to the word limits '
             f'and scoring, within 2 working days. £{price} a tender with no subscription, or included in every paid plan.</p></div>'
             f'<a class="btn dark" href="{html.escape(link, quote=True)}">{button}</a></aside>')
 
@@ -873,7 +880,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         base, cfg, "/example-alert/", "Example tender alert email | Noticehawk",
         "See the weekly email a Noticehawk subscriber receives: scored construction tenders with the points behind each score and what to check first.",
         example_alert(stats, updated_text)))
-    helpers = SimpleNamespace(bid_box=bid_box, HEADER=HEADER, CATEGORY_LABELS=CATEGORY_LABELS, NOTICE_PREFIXES=NOTICE_PREFIXES, money=money,
+    helpers = SimpleNamespace(bid_box=bid_box, price_box=price_box, HEADER=HEADER, CATEGORY_LABELS=CATEGORY_LABELS, NOTICE_PREFIXES=NOTICE_PREFIXES, money=money,
                               slug=slug, tidy_title=tidy_title, page=page, category_slug=category_slug, place_phrase=place_phrase,
                               quick_signup=quick_signup, firm_cell=extras.firm_cell)
     extras.setup_links(helpers, stats)

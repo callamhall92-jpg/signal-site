@@ -566,7 +566,7 @@ def write_tenders(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[d
                 + "".join(f'<p class="note">{n}</p>' for n in notes)
                 + (f'<h2 class="sub">What the buyer says</h2><blockquote class="notice">{html.escape(excerpt)}</blockquote>' if len(excerpt) >= 60 else '')
                 + f'<p><a class="btn dark" href="{html.escape(t["url"], quote=True)}" rel="noopener">{"Read the full notice and bid" if is_open else "Read the official notice"}</a></p>'
-                + (b.bid_box(cfg, {"title": title, "url": t["url"], "deadline": t["deadline"]}) if is_open else '')
+                + (b.bid_box(cfg, {"title": title, "url": t["url"], "deadline": t["deadline"]}) + b.price_box() if is_open else '')
                 + '<p class="fine">The link goes to the official notice, where the documents and the way to bid are set out. Contains public sector information licensed under the Open Government Licence v3.0.</p>'
                 + ('<h2 class="sub">Get tenders like this by email</h2>' + b.quick_signup(cfg, listing, f"{label} tenders in {t['region']}") if is_open and listing else '')
                 + '<h2 class="sub">On a paid plan</h2><p>Subscribers also see how well this tender suits their firm, scored out of 100, how bids will be judged, '
@@ -720,13 +720,14 @@ def write_work(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[dict
                 + '<dl class="facts-list">' + "".join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in facts if v) + '</dl>'
                 + '<h2 class="sub">What the contractor says</h2>'
                 + "".join(f'<p>{html.escape(para.strip())}</p>' for para in p["description"].split("\n") if para.strip())
-                + f'<p>{reply}</p>'
+                + f'<p>{reply}</p>' + b.price_box("quote")
                 + '<p class="fine">This post was written by the contractor named. We review each post, but we do not vet the contractor or the terms. '
                   'Make your own checks before you price or start work.</p>'
                 + (f'<h2 class="sub">Get public tenders in {html.escape(p["region"])} by email</h2>'
                    + b.quick_signup(cfg, listing, f"construction tenders in {p['region']}") if listing else '')
-                + '<h2 class="sub">Related</h2><ul>' + "".join(f'<li><a href="{u}">{html.escape(t)}</a></li>' for t, u in more) + '</ul></main>'
-                + ('' if listing else start))
+                + b.bid_box(cfg, None, "Bidding for public tenders too?")
+                + '<h2 class="sub">Related</h2><ul>' + "".join(f'<li><a href="{u}">{html.escape(t)}</a></li>' for t, u in more) + '</ul>'
+                + '<section class="start listing-start" id="start"><div class="wrap">' + start + '</div></section></main>')
         desc = (f"Subcontract work in {where}: {p['title']}. Posted by {p['company']}, who wants prices by {_day(p['apply_by'])}. "
                 "Free to read and to reply; no fee or commission.")
         d = out / path.strip("/")

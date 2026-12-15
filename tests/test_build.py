@@ -519,3 +519,23 @@ def test_bid_writing_page_points_to_the_pricing_worksheet_near_the_top(tmp_path)
     page = (out / "bid-writing" / "index.html").read_text()
     assert "Need help with the price?" in page and page.index("Need help with the price?") < page.index("<h2>How it works</h2>")
     assert (out / "tools" / "bid-pricing-worksheet" / "index.html").exists()
+
+
+def test_tender_and_board_pages_offer_pricing_help_bid_writing_and_sign_up(tmp_path):
+    out = tmp_path / "dist"
+    build.build(STATS, CFG, out)
+    post = (out / "subcontract-work" / "fit-22-window-door-sets-installation-only-8697d368" / "index.html").read_text()
+    assert "Need help with the price?" in post and "/tools/bid-pricing-worksheet/" in post and "Build your quote up" in post
+    assert "Bidding for public tenders too?" in post and 'href="/bid-writing/"' in post
+    assert "<form" in post                                   # the sign-up
+    tender = next(p for p in (out / "tender").iterdir() if 'class="bid-box"' in (p / "index.html").read_text())
+    page = (tender / "index.html").read_text()
+    assert "Want this bid written for you?" in page and "Need help with the price?" in page and "<form" in page
+
+
+def test_no_page_has_a_sign_up_button_that_leads_nowhere(tmp_path):
+    out = tmp_path / "dist"
+    build.build(STATS, CFG, out)
+    dead = [str(p.relative_to(out)) for p in out.rglob("index.html")
+            if 'href="#start"' in p.read_text() and 'id="start"' not in p.read_text()]
+    assert dead == []
