@@ -345,16 +345,11 @@ def write_bid(b, base: str, cfg: dict, out: Path) -> list[str]:
             '<h2>What you get</h2><ul>'
             '<li>A written answer to every quality question, up to 10 questions, kept inside each word limit.</li>'
             '<li>Each answer built around what the buyer says it will score, using your own contracts, people and policies as the evidence.</li>'
-            '<li>A list of anything the buyer asks for that your documents did not cover, so you can add it before you submit.</li></ul>'
-            '<h2>What you should know</h2><ul>'
-            '<li><strong>The answers are written by AI</strong>, then checked a second time against the buyer\'s scoring guide. No experience is invented: where your evidence does not cover a question, we say so and ask.</li>'
-            '<li><strong>You stay in charge of the bid.</strong> Read every answer, correct anything that is not right, and check whether the buyer asks you to declare the use of AI.</li>'
-            '<li><strong>We do not price the work or submit the bid.</strong> Our <a href="/tools/bid-pricing-worksheet/">bid pricing worksheet</a> helps with the price.</li>'
+            '<li>A list of anything the buyer asks for that your documents did not cover, so you can add it before you submit.</li>'
             '<li><strong>On a paid plan?</strong> Written bids are included once your first payment has been taken: 1 a month on Basic, 5 on Professional and 20 on Premium. '
-            'Order with the email address on your account and we will email you a link to confirm, with nothing to pay.</li>'
-            '<li><strong>If we cannot write the answers from what you sent, you get a full refund.</strong></li>'
-            '<li>Your documents are used only for your order and deleted 30 days after we deliver.</li></ul>'
+            'Order with the email address on your account and we will email you a link to confirm, with nothing to pay.</li></ul>'
             '<h2>Send your tender</h2>' + form +
+            '<div class="disclosure" id="know"><h2>What you should know</h2><ul>' '<li><strong>The answers are written by AI</strong>, then checked a second time against the buyer\'s scoring guide. No experience is invented: where your evidence does not cover a question, we say so and ask.</li>' '<li><strong>You stay in charge of the bid.</strong> Read every answer, correct anything that is not right, and check whether the buyer asks you to declare the use of AI.</li>' '<li><strong>We do not price the work or submit the bid.</strong> Our <a href="/tools/bid-pricing-worksheet/">bid pricing worksheet</a> helps with the price.</li>' '<li><strong>If we cannot write the answers from what you sent, you get a full refund.</strong></li>' '<li>Your documents are used only for your order and deleted 30 days after we deliver.</li></ul></div>'
             '<p class="fine">Not sure the tender is worth bidding for? Try the free <a href="/tools/bid-or-no-bid/">bid or no bid calculator</a> first.</p></main>'
             '<script src="/bid.js" defer></script>')
     d = out / "bid-writing"
