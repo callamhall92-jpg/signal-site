@@ -149,6 +149,8 @@ def write_tools(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[dic
     paths = []
 
     def put(path: str, title: str, desc: str, body: str) -> None:
+        if path.startswith("/tools/") and path != "/tools/":
+            body = body.replace("</main>", b.bid_box(cfg) + "</main>", 1)
         d = out / path.strip("/")
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(b.page(base, cfg, path, f"{title} | Noticehawk", desc, body))
@@ -567,6 +569,7 @@ def write_tenders(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[d
                 + "".join(f'<p class="note">{n}</p>' for n in notes)
                 + (f'<h2 class="sub">What the buyer says</h2><blockquote class="notice">{html.escape(excerpt)}</blockquote>' if len(excerpt) >= 60 else '')
                 + f'<p><a class="btn dark" href="{html.escape(t["url"], quote=True)}" rel="noopener">{"Read the full notice and bid" if is_open else "Read the official notice"}</a></p>'
+                + (b.bid_box(cfg, {"title": title, "url": t["url"], "deadline": t["deadline"]}) if is_open else '')
                 + '<p class="fine">The link goes to the official notice, where the documents and the way to bid are set out. Contains public sector information licensed under the Open Government Licence v3.0.</p>'
                 + ('<h2 class="sub">Get tenders like this by email</h2>' + b.quick_signup(cfg, listing, f"{label} tenders in {t['region']}") if is_open and listing else '')
                 + '<h2 class="sub">On a paid plan</h2><p>Subscribers also see how well this tender suits their firm, scored out of 100, how bids will be judged, '

@@ -495,3 +495,19 @@ def test_board_posts_get_a_page_and_show_where_relevant(tmp_path):
         "Subcontract work posted in South East" in (out / "tenders" / "roofing" / "south-east" / "index.html").read_text()
     assert "Subcontract work posted" not in (out / "tenders" / "roofing" / "scotland" / "index.html").read_text()
     assert f"/{path}/" in (out / "sitemap.xml").read_text()
+
+
+def test_bid_writing_is_offered_wherever_a_firm_looks_at_a_tender(tmp_path):
+    out = tmp_path / "dist"
+    build.build(STATS, CFG, out)
+    home = (out / "index.html").read_text()
+    assert '<a href="/bid-writing/">Bid writing</a>' in home and 'id="bid-writing"' in home and home.count('class="bid-box"') == 1
+    assert "We write it for you, from £149" in home and "$bid" not in home
+    assert 'class="bid-box"' in (out / "tenders" / "roofing" / "index.html").read_text()
+    assert 'class="bid-box"' in (out / "tools" / "bid-or-no-bid" / "index.html").read_text()
+    assert 'class="bid-box"' in (out / "guides" / "how-to-bid-for-council-work" / "index.html").read_text()
+    assert "not a bid-writing service" not in (out / "how-it-works" / "index.html").read_text()
+    box = build.bid_box(CFG, {"title": "Roof repairs & gutters", "url": "https://www.find-tender.service.gov.uk/Notice/1", "deadline": "2999-01-01"})
+    assert "Get this bid written" in box and "tender=Roof+repairs+%26+gutters" in box and "closes=2999-01-01#bid-form" in box
+    assert build.bid_box(CFG, {"title": "x", "url": "", "deadline": "2020-01-01"}) == ""        # too late for us to take
+    assert build.bid_box({}, None) == ""

@@ -336,3 +336,11 @@ dl.facts-list dt{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;
 dl.facts-list dd{margin:0;font-weight:600}
 blockquote.notice{margin:10px 0 20px;padding:14px 18px;border-left:3px solid var(--amber);background:#fff;color:#3A4658}
 p.note{margin:8px 0;font-weight:600;color:#8A5A00}
+
+/* Bid writing: a box with its own button wherever a firm is looking at a tender, and a band on the home page. */
+.bid-box{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;background:#FFF8E6;border:1px solid #E7C873;border-left:6px solid var(--amber);border-radius:8px;padding:18px 22px;margin:28px 0;color:var(--ink)}
+.bid-box div{flex:1 1 320px}.bid-box strong{display:block;font-size:19px;letter-spacing:-.01em}.bid-box p{margin:6px 0 0;font-size:15px;line-height:1.5}
+.bid-box .btn{flex:0 0 auto}
+.bid-band .steps{margin-top:8px}.bid-go{margin:32px 0 0;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+.hero .bid-hint{margin-top:14px}.hero .bid-hint a{color:inherit;font-weight:700}
+@media (max-width:640px){.bid-box .btn{width:100%;text-align:center}}

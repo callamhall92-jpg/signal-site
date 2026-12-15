@@ -8,6 +8,12 @@
 
   // ----- the order form -----
   var form = document.getElementById("bid-form");
+  if (form) {   // arriving from a tender's page: the tender is filled in already
+    var q = new URLSearchParams(location.search), fill = function (id, v) { var f = document.getElementById(id); if (f && v && !f.value) f.value = v; };
+    fill("b-title", (q.get("tender") || "").slice(0, 300));
+    if (/^https:\/\//.test(q.get("notice") || "")) fill("b-url", q.get("notice").slice(0, 500));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(q.get("closes") || "")) fill("b-deadline", q.get("closes"));
+  }
   if (form) {
     var msg = document.getElementById("bid-msg"), btn = form.querySelector("button"), api = form.dataset.api, pay = form.dataset.pay;
     var say = function (text, bad) { msg.textContent = text; msg.className = bad ? "msg bad" : "msg"; };

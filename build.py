@@ -9,7 +9,7 @@ import re
 import shutil
 import sys
 import urllib.request
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from string import Template
 
@@ -369,7 +369,7 @@ def category_slug(category: str) -> str:
 
 
 HEADER = ('<div class="night"><header><div class="wrap"><a class="brand" href="/"><i aria-hidden="true"></i>Noticehawk</a>'
-          '<button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-menu"><span aria-hidden="true"></span>Menu</button><nav class="main" id="site-menu" aria-label="Main"><a href="/this-week/">This week</a><a href="/tenders/">Browse tenders</a><a href="/renewals/">Renewals</a><a href="/tools/">Free tools</a><a href="/guides/">Guides</a><a class="m-only" href="/how-it-works/">How it works</a><a class="m-only" href="/frameworks/">Open frameworks</a><a class="m-only" href="/subcontract-work/">Subcontract work</a><a href="/#pricing">Pricing</a><a href="/login/">Sign in</a>'
+          '<button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-menu"><span aria-hidden="true"></span>Menu</button><nav class="main" id="site-menu" aria-label="Main"><a href="/this-week/">This week</a><a href="/tenders/">Browse tenders</a><a href="/renewals/">Renewals</a><a href="/bid-writing/">Bid writing</a><a href="/tools/">Free tools</a><a href="/guides/">Guides</a><a class="m-only" href="/how-it-works/">How it works</a><a class="m-only" href="/frameworks/">Open frameworks</a><a class="m-only" href="/subcontract-work/">Subcontract work</a><a href="/#pricing">Pricing</a><a href="/login/">Sign in</a>'
           '<a class="btn small" href="/#start">Start free</a></nav></div></header><script>(function(){var h=document.querySelector("header");function fit(){if(h)document.documentElement.style.setProperty("--head-h",h.offsetHeight+"px")}fit();addEventListener("resize",fit);var b=document.querySelector(".menu-btn"),n=document.getElementById("site-menu");if(!b||!n)return;function set(o){n.classList.toggle("open",o);b.setAttribute("aria-expanded",String(o))}b.addEventListener("click",function(e){e.stopPropagation();set(!n.classList.contains("open"))});n.addEventListener("click",function(e){if(e.target.closest("a"))set(false)});document.addEventListener("click",function(e){if(!n.contains(e.target))set(false)});document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false)})})();</script><noscript><style>nav.main{display:flex!important;position:static!important}.menu-btn{display:none!important}</style></noscript></div>')
 
 
@@ -450,6 +450,29 @@ def good_first_bid(r: dict) -> bool:
     v = r.get("value")
     return bool(v and 5000 <= float(v) <= 150000 and int(r["days"]) >= 10
                 and not re.search(r"framework|dynamic (market|purchasing)|\bDPS\b", r["title"], re.I))
+
+
+def bid_box(cfg: dict, tender: dict | None = None) -> str:
+    """The bid writing offer, as a box with its own button. With a tender, the order form opens already filled in for it.
+    Empty when bid writing is not on sale, or the tender closes too soon for us to take it."""
+    if not (cfg.get("bid_price") and cfg.get("bid_url")):
+        return ""
+    price, link, head, button = int(cfg["bid_price"]), "/bid-writing/", "No time to write the bid?", "Get a bid written"
+    if tender:
+        try:
+            left = (date.fromisoformat(str(tender.get("deadline"))[:10]) - date.today()).days
+        except ValueError:
+            return ""
+        if left < 4:                     # we need 3 clear days before it closes
+            return ""
+        from urllib.parse import urlencode
+        link += "?" + urlencode({"tender": str(tender.get("title") or "")[:200], "notice": tender.get("url") or "",
+                                 "closes": str(tender["deadline"])[:10]}) + "#bid-form"
+        head, button = "Want this bid written for you?", "Get this bid written"
+    return ('<aside class="bid-box" aria-label="Bid writing"><div>'
+            f'<strong>{head}</strong><p>Send us the buyer\'s questions and what your firm has done. We write the answers, to the word limits '
+            f'and scoring, within 2 working days. £{price} a tender with no subscription, or included in every paid plan.</p></div>'
+            f'<a class="btn dark" href="{html.escape(link, quote=True)}">{button}</a></aside>')
 
 
 def quick_signup(cfg: dict, page: dict, title: str) -> str:
@@ -540,7 +563,7 @@ def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, 
             + ('<p class="fine"><span class="first-bid">Good first bid</span> marks a smaller contract with at least 10 days left to bid: '
                'a sensible first public tender for a firm that has not bid before.</p>' if any(good_first_bid(r) for r in shown) else "")
             + f'<p class="fine">Last updated <time datetime="{iso}">{updated_text}</time>. Closing dates and values come from the official notice; open it to check before you bid.</p>'
-            f'{more}' + (extras.work_block(SimpleNamespace(CATEGORY_LABELS=CATEGORY_LABELS), STATS, page["region"]) if page["region"] else "")
+            + bid_box(cfg) + f'{more}' + (extras.work_block(SimpleNamespace(CATEGORY_LABELS=CATEGORY_LABELS), STATS, page["region"]) if page["region"] else "")
             + '<section class="start listing-start" id="start"><div class="wrap">'
             + start_block(cfg, rates, page["region"] or page.get("home_region"), page["category"]).replace(
                 "<h2>Start with up to 10 tenders every Monday, free.</h2>",
@@ -653,7 +676,7 @@ def write_guides(base: str, cfg: dict, out: Path, insight: bool) -> list[str]:
     paths = []
     (out / "guides").mkdir()
     for slug_, title, desc in GUIDES:
-        body = Template((ROOT / "templates" / "guides" / f"{slug_}.html").read_text()).substitute(header=HEADER, cta=GUIDE_CTA, rival_grid_trade=rival_grid(RIVALS_TRADE), rival_grid_general=rival_grid(RIVALS_GENERAL))
+        body = Template((ROOT / "templates" / "guides" / f"{slug_}.html").read_text()).substitute(header=HEADER, cta=bid_box(cfg) + GUIDE_CTA, rival_grid_trade=rival_grid(RIVALS_TRADE), rival_grid_general=rival_grid(RIVALS_GENERAL))
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc,
               "dateModified": GUIDE_DATES.get(slug_, "2026-11-16"), "author": {"@type": "Organization", "name": "Noticehawk"},
               "publisher": {"@type": "Organization", "name": "Noticehawk"}}
@@ -813,6 +836,8 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         region_chips=chips(stats.get("regions") or [], None, {p["region"]: p["path"] for p in pages if p["region"] and not p["category"]}),
         category_chips=chips(stats.get("categories") or [], CATEGORY_LABELS, {p["category"]: p["path"] for p in pages if p["category"] and not p["region"]}),
         start_block=start_block(cfg, stats.get("rates")),
+        bid_box=bid_box(cfg),
+        bid_price=int(cfg.get("bid_price") or 0),
         board_posts=extras.work_block(SimpleNamespace(CATEGORY_LABELS=CATEGORY_LABELS), stats, None, "h3"),
         finder=extras.finder(SimpleNamespace(CATEGORY_LABELS=CATEGORY_LABELS), pages),
         bid_line=(f'We write your tender answers from your own evidence: included in every paid plan (1, 5 or 20 a month), or £{int(cfg["bid_price"])} a tender with no subscription. '
@@ -847,7 +872,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         base, cfg, "/example-alert/", "Example tender alert email | Noticehawk",
         "See the weekly email a Noticehawk subscriber receives: scored construction tenders with the points behind each score and what to check first.",
         example_alert(stats, updated_text)))
-    helpers = SimpleNamespace(HEADER=HEADER, CATEGORY_LABELS=CATEGORY_LABELS, NOTICE_PREFIXES=NOTICE_PREFIXES, money=money,
+    helpers = SimpleNamespace(bid_box=bid_box, HEADER=HEADER, CATEGORY_LABELS=CATEGORY_LABELS, NOTICE_PREFIXES=NOTICE_PREFIXES, money=money,
                               slug=slug, tidy_title=tidy_title, page=page, category_slug=category_slug, place_phrase=place_phrase,
                               quick_signup=quick_signup, firm_cell=extras.firm_cell)
     extras.setup_links(helpers, stats)
