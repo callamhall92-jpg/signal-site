@@ -338,6 +338,8 @@ def write_bid(b, base: str, cfg: dict, out: Path) -> list[str]:
     body = (b.HEADER + '<main id="main" class="doc"><h1>Tender answers written for you</h1>'
             f'<p class="lede dark">Send us the tender questions and what your firm has done. We write the answers, to the buyer\'s word limits and scoring, '
             f'from your own evidence. £{price} a tender. No subscription.</p>' + opening +
+            '<p class="price-help"><strong>Need help with the price?</strong> We write the answers, not the price. '
+            'Try our free <a href="/tools/bid-pricing-worksheet/">bid pricing worksheet</a> to build it up from labour, materials, overheads and profit.</p>'
             '<h2>How it works</h2><ol>'
             '<li><strong>Send the tender.</strong> Upload the buyer\'s questions and scoring guide, and anything that shows your past work.</li>'
             f'<li><strong>Pay once.</strong> £{price} by card, with no VAT added and nothing recurring.</li>'

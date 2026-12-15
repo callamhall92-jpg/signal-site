@@ -511,3 +511,11 @@ def test_bid_writing_is_offered_wherever_a_firm_looks_at_a_tender(tmp_path):
     assert "Get this bid written" in box and "tender=Roof+repairs+%26+gutters" in box and "closes=2999-01-01#bid-form" in box
     assert build.bid_box(CFG, {"title": "x", "url": "", "deadline": "2020-01-01"}) == ""        # too late for us to take
     assert build.bid_box({}, None) == ""
+
+
+def test_bid_writing_page_points_to_the_pricing_worksheet_near_the_top(tmp_path):
+    out = tmp_path / "dist"
+    build.build(STATS, CFG, out)
+    page = (out / "bid-writing" / "index.html").read_text()
+    assert "Need help with the price?" in page and page.index("Need help with the price?") < page.index("<h2>How it works</h2>")
+    assert (out / "tools" / "bid-pricing-worksheet" / "index.html").exists()
