@@ -350,3 +350,4 @@ p.note{margin:8px 0;font-weight:600;color:#8A5A00}
 .price-help{background:#FFF8E6;border:1px solid #E7C873;border-left:6px solid var(--amber);border-radius:8px;padding:14px 18px;margin:20px 0;font-size:16px}
 .bid-box.price-box{background:#fff;border-color:var(--line);border-left-color:var(--ink)}
 .bid-box p.also{margin-top:8px;font-size:14px}.bid-box p.also a{font-weight:600}
+.top-actions{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:4px 0 18px}.top-actions a:not(.btn){font-weight:600}

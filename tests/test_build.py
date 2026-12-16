@@ -553,3 +553,14 @@ def test_the_built_site_passes_the_audit(tmp_path):
     for k in soft:
         found.pop(k)
     assert dead == [] and dict(found) == {}
+
+
+def test_tender_page_puts_the_official_notice_at_the_top(tmp_path):
+    out = tmp_path / "dist"
+    build.build(STATS, CFG, out)
+    for p in (out / "tender").iterdir():
+        h = (p / "index.html").read_text()
+        m = h[h.find("<main"):]
+        assert 'class="top-actions"' in m and m.find("Official notice") < m.find("facts-list")
+        if 'href="#bid-box"' in m:
+            assert 'id="bid-box"' in m

@@ -476,7 +476,7 @@ def bid_box(cfg: dict, tender: dict | None = None, head: str | None = None, pric
         link += "?" + urlencode({"tender": str(tender.get("title") or "")[:200], "notice": tender.get("url") or "",
                                  "closes": str(tender["deadline"])[:10]}) + "#bid-form"
         title, button = "Want this bid written for you?", "Get this bid written"
-    return ('<aside class="bid-box" aria-label="Bid writing"><div>'
+    return (f'<aside class="bid-box"{' id="bid-box"' if tender else ''} aria-label="Bid writing"><div>'
             f'<strong>{title}</strong><p>Send us the buyer\'s questions and what your firm has done. We write the answers, to the word limits '
             f'and scoring, within 2 working days. £{cost} a tender with no subscription, or included in every paid plan.</p>'
             + ('<p class="also">Pricing it yourself? Use our free <a href="/tools/bid-pricing-worksheet/">pricing worksheet</a>.</p>' if price else '')

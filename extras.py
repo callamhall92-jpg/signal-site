@@ -565,6 +565,8 @@ def write_tenders(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[d
                 + f'<p class="lede dark">{html.escape(buyer)} {"is inviting" if is_open else "invited"} bids for this {html.escape(label.lower())} contract'
                 + (f' in {html.escape(where.split(", ")[0])}' if where else '') + (f', worth {value}' if value else '')
                 + (f'. Bids close on {_day(t["deadline"])}.' if is_open else '.') + '</p>'
+                + f'<p class="top-actions"><a class="btn outline" href="{html.escape(t["url"], quote=True)}" rel="noopener">Official notice</a>'
+                + (' <a href="#bid-box">Get this bid written</a>' if is_open and days >= 4 else '') + '</p>'
                 + '<dl class="facts-list">' + "".join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in facts if v) + '</dl>'
                 + "".join(f'<p class="note">{n}</p>' for n in notes)
                 + (f'<h2 class="sub">What the buyer says</h2><blockquote class="notice">{html.escape(excerpt)}</blockquote>' if len(excerpt) >= 60 else '')
