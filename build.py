@@ -854,10 +854,31 @@ def _versioned(match) -> str:
     return f'{match.group(1)}="/{name}{"?v=" + v if v else ""}"'
 
 
-def page(base: str, cfg: dict, path: str, title: str, description: str, body: str, head_extra: str = "") -> str:
+def short_title(title: str) -> str:
+    """Search results show about 60 characters; Google adds the site name itself, so drop ours when it would cut the title."""
+    title = title.strip()
+    if len(title) > 60 and title.endswith(" | Noticehawk"):
+        return title[: -len(" | Noticehawk")]
+    return title
+
+
+def short_description(d: str, limit: int = 158) -> str:
+    """Keep descriptions inside what search results show: end on a full sentence where we can, else on a whole word."""
+    d = " ".join(d.split())
+    if len(d) <= limit:
+        return d
+    cut = d[:limit]
+    end = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+    if end >= 90:
+        return cut[: end + 1]
+    return cut[: limit - 1].rsplit(" ", 1)[0].rstrip(",;:-–") + "…"
+
+
+def page(base: str, cfg: dict, path: str, title: str, description: str, body: str, head_extra: str = "",
+         canonical: str | None = None) -> str:
     out = Template(base).substitute(
-        title=html.escape(title), description=html.escape(description, quote=True),
-        canonical=cfg["site_url"] + path, head_extra=head_extra, body=body, email=html.escape(cfg["contact_email"]),
+        title=html.escape(short_title(title)), description=html.escape(short_description(description), quote=True),
+        canonical=cfg["site_url"] + (canonical or path), head_extra=head_extra, body=body, email=html.escape(cfg["contact_email"]),
         analytics=analytics(cfg, head_extra))
     return _ASSET.sub(_versioned, out)
 
@@ -917,7 +938,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
                    else "Free accounts open shortly: up to 10 tenders every Monday for your region, no card needed."),
         faq_html="\n".join(f"<div><h3>{html.escape(q)}</h3><p>{html.escape(a)}</p></div>" for q, a in FAQ))
     (out / "index.html").write_text(page(
-        base, cfg, "/", "Noticehawk | Construction, maintenance and cleaning tender alerts, free to start",
+        base, cfg, "/", "Noticehawk: construction and cleaning tender alerts, free",
         f"{int(stats['open_count']):,} open UK public-sector construction tenders, scored for smaller firms "
         "and sent by email each week. Free for up to 10 tenders every Monday.",
         home, json_ld(cfg)))

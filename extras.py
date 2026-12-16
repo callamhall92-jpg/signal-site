@@ -358,8 +358,13 @@ def write_bid(b, base: str, cfg: dict, out: Path) -> list[str]:
             '<script src="/bid.js" defer></script>')
     d = out / "bid-writing"
     d.mkdir(parents=True, exist_ok=True)
-    (d / "index.html").write_text(b.page(base, cfg, "/bid-writing/", "Tender answers written for you, per bid | Noticehawk",
-        f"Bid writing for small construction, maintenance and cleaning firms: send the tender questions and your evidence, and get written answers within 2 working days. £{price} a tender, no subscription.", body))
+    ld = content.ld_script({"@context": "https://schema.org", "@type": "Service", "name": "Tender bid writing",
+        "serviceType": "Bid writing", "provider": {"@type": "Organization", "name": "Noticehawk", "url": cfg["site_url"]},
+        "areaServed": "GB", "url": cfg["site_url"] + "/bid-writing/",
+        "description": "Written answers to public tender questions for small construction, maintenance and cleaning firms, back within 2 working days.",
+        "offers": {"@type": "Offer", "price": str(price), "priceCurrency": "GBP"}})
+    (d / "index.html").write_text(b.page(base, cfg, "/bid-writing/", "Tender bid writing for small firms, £" + str(price) + " a bid | Noticehawk",
+        f"Send the tender questions and your evidence, and get written answers back within 2 working days. £{price} a tender, no subscription.", body, ld))
     (d / "order").mkdir(exist_ok=True)
     (d / "order" / "index.html").write_text(b.page(base, cfg, "/bid-writing/order/", "Your bid writing order | Noticehawk", "Your bid writing order.",
         b.HEADER + f'<main id="main" class="doc" data-api="{html.escape(api, quote=True)}"><h1 id="order-h">Your order</h1>'
@@ -529,8 +534,14 @@ def write_tenders(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[d
     paths: list[str] = []
     today = date.fromisoformat(str(stats["generated_at"])[:10])
     by_place = {(p["category"], p["region"]): p for p in pages if not p.get("place")}
+    # The same tender is sometimes published more than once (a new notice, a correction). Each copy keeps its page so
+    # links work, but points search engines at one: the copy with the latest closing date, newest first.
+    same: dict[tuple, str] = {}
+    for t in sorted(tenders, key=lambda x: (str(x.get("deadline") or ""), str(x.get("published") or "")), reverse=True):
+        same.setdefault((t["buyer"], b.tidy_title(t["title"]).lower()), tender_path(b, t))
     for t in tenders:
         path, title, buyer = tender_path(b, t), b.tidy_title(t["title"]), content.friendly(t["buyer"])
+        main_copy = same[(t["buyer"], title.lower())]
         label = b.CATEGORY_LABELS[t["category"]]
         cat_path = list_path(b, t["category"])
         closes = date.fromisoformat(str(t["deadline"])[:10])
@@ -584,7 +595,8 @@ def write_tenders(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[d
         d = out / path.strip("/")
         d.mkdir(parents=True, exist_ok=True)
         head = content.ld_script({"@context": "https://schema.org", **content.crumbs_ld(cfg, crumbs)})
-        (d / "index.html").write_text(b.page(base, cfg, path, f"{title[:80]}: {buyer[:40]} tender | Noticehawk", desc[:300], body, head))
+        (d / "index.html").write_text(b.page(base, cfg, path, f"{title[:80]}: {buyer[:40]} tender | Noticehawk", desc[:300], body, head,
+                                              canonical=main_copy if main_copy != path else None))
         paths.append(path)
     return paths
 

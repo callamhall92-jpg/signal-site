@@ -591,3 +591,18 @@ def test_portals_page(tmp_path):
     assert "13%" in h and 'id="signup"' in h
     assert 'href="/reports/tender-portals/"' in (out / "tenders" / "index.html").read_text()
     assert "/reports/tender-portals/" in (out / "sitemap.xml").read_text()
+
+
+def test_search_titles_and_descriptions_fit():
+    assert build.short_title("A" * 50 + " | Noticehawk") == "A" * 50
+    assert build.short_title("Short | Noticehawk") == "Short | Noticehawk"
+    d = "First sentence here that runs on a fair while to pass ninety characters in length comfortably, yes. " + "word " * 40
+    assert build.short_description(d).endswith("yes.")
+    assert len(build.short_description("word " * 60)) <= 158 and build.short_description("word " * 60).endswith("…")
+
+
+def test_bid_writing_has_service_data(tmp_path):
+    out = tmp_path / "dist"
+    build.build(STATS, CFG, out)
+    h = (out / "bid-writing" / "index.html").read_text()
+    assert '"@type": "Service"' in h and '"priceCurrency": "GBP"' in h
