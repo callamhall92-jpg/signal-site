@@ -18,3 +18,6 @@ jobs:
         run: python build.py > /dev/null
       - name: Check every page
         run: python audit.py dist
+      - name: Search checks across every page
+        if: always()
+        run: python seo_report.py dist
