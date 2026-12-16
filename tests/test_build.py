@@ -571,3 +571,12 @@ def test_tender_page_puts_the_official_notice_at_the_top(tmp_path):
         assert 'class="top-actions"' in m and m.find("Official notice") < m.find("facts-list")
         if 'href="#bid-box"' in m:
             assert 'id="bid-box"' in m
+
+
+def test_tenders_hub_targets_construction_tenders(tmp_path):
+    out = tmp_path / "dist"
+    build.build(STATS, CFG, out)
+    h = (out / "tenders" / "index.html").read_text()
+    assert "<h1>Construction tenders</h1>" in h and "<title>Construction tenders UK:" in h
+    assert '"FAQPage"' in h and "Where are UK construction tenders published?" in h
+    assert 'class="newest"' in h and 'href="/tender/' in h

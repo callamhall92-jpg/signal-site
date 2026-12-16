@@ -1010,8 +1010,37 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
             base, cfg, p["path"], f"{title} | Noticehawk",
             f"{len(p['rows'])} open {title[0].lower() + title[1:]}, updated {updated_text}. Buyer, value and closing date for each, with a link to the official notice.",
             body, head))
-    index_body = (HEADER + '<main id="main" class="doc wide"><h1>Browse open construction tenders</h1>'
-                  f'<p class="lede dark">UK public-sector tenders for construction and building maintenance work, counted on {updated_text}.</p>'
+    open_now = int(stats.get("open_count") or 0)
+    newest = sorted((t for t in stats.get("tenders") or [] if t.get("open") and t.get("published")),
+                    key=lambda t: (str(t["published"]), str(t["id"])), reverse=True)[:10]
+    newest_html = ('<h2 class="sub">Newest construction tenders</h2><ul class="newest">' + "".join(
+        f'<li><a href="{extras.tender_path(helpers, t)}">{html.escape(tidy_title(t["title"]))}</a>'
+        f'<span>{html.escape(content.friendly(t["buyer"]))}'
+        + (f' · {html.escape(t["region"])}' if t.get("region") else '')
+        + (f' · {money(t["value"])}' if (t.get("value") or 0) > 0 else '')
+        + f' · closes {extras._day(t["deadline"])}</span></li>' for t in newest) + '</ul>') if newest else ''
+    hub_faq = [
+        ("Where are UK construction tenders published?",
+         "Public bodies in England must publish contracts over set values on Find a Tender, and many publish smaller ones on "
+         "Contracts Finder or their own portals. Scotland, Wales and Northern Ireland each have their own portals. Noticehawk brings "
+         "the construction, building maintenance and cleaning tenders from these together on one page, updated daily."),
+        ("Are construction tenders free to see and bid for?",
+         "Yes. Public-sector tenders are free to read and to bid for: the buyer's documents are on the official notice, and there is "
+         "no fee to submit a bid. Browsing them here is free too, with no sign-up."),
+        ("Can a small firm win construction tenders?",
+         "Yes. Most public construction contracts are small: in the last year the typical contract was worth well under £250,000, and "
+         "thousands of different firms won one. Councils, housing associations, schools and NHS trusts all buy repairs, maintenance "
+         "and refurbishment from local firms."),
+        ("How do I get construction tenders sent to me?",
+         "Sign up free and choose your region and type of work. Noticehawk emails up to 10 matching tenders every Monday, and paid "
+         "plans send every match with a score out of 100.")]
+    faq_html = ('<h2 class="sub">Construction tenders: common questions</h2><div class="faq">'
+                + "".join(f'<div><h3>{html.escape(q)}</h3><p>{html.escape(a)}</p></div>' for q, a in hub_faq) + '</div>')
+    hub_ld = content.ld_script({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in hub_faq]})
+    index_body = (HEADER + '<main id="main" class="doc wide"><h1>Construction tenders</h1>'
+                  f'<p class="lede dark">{open_now:,} UK public-sector construction, building maintenance and cleaning tenders open on {updated_text}, '
+                  'from councils, housing associations, schools, the NHS and central government. Free to browse, by type of work, region and county.</p>'
                   '<form class="quick" action="/tools/tender-search/" method="get" role="search"><label for="tq">Search every open tender</label>'
                   '<div class="quick-row"><input id="tq" name="q" type="search" placeholder="For example: roof, school, Kent"><button class="btn dark" type="submit">Search</button></div></form>'
                   '<h2 class="sub">By type of work</h2>'
@@ -1026,13 +1055,14 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
                   + '</ul><h2 class="sub">By county and council area</h2><ul class="chips links">'
                   + "".join(f'<li><a href="{p["path"]}">{html.escape(p["place"])}<span>{len(p["rows"])}</span></a></li>'
                             for p in sorted((p for p in pages if p.get("place") and not p["category"]), key=lambda p: p["place"]))
-                  + '</ul><div class="cta-box"><div><strong>Get your tenders by email every Monday.</strong>'
+                  + '</ul>' + newest_html + faq_html + '<div class="cta-box"><div><strong>Get your tenders by email every Monday.</strong>'
                   '<span>Up to 10 every Monday free, or every matching tender with a score out of 100 from £29 a month.</span></div>'
                   '<a class="btn" href="/#start">Start free</a></div></main>')
     (out / "tenders").mkdir(exist_ok=True)
     (out / "tenders" / "index.html").write_text(page(
-        base, cfg, "/tenders/", "Construction tenders UK: browse open public contracts free | Noticehawk",
-        "Open UK construction, building maintenance and cleaning tenders by region, county and type of work. Free to search and browse, updated daily.", index_body))
+        base, cfg, "/tenders/", f"Construction tenders UK: {open_now:,} open now, free to browse | Noticehawk",
+        f"{open_now:,} open UK construction, building maintenance and cleaning tenders, updated daily. Browse by type of work, region "
+        "and county, free with no sign-up, or get them by email every Monday.", index_body, hub_ld))
     (out / "preferences").mkdir()
     (out / "preferences" / "index.html").write_text(page(
         base, cfg, "/preferences/", "Your regions and work types | Noticehawk", "Choose the tenders Noticehawk sends you.",
