@@ -969,6 +969,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
     tender_paths = extras.write_tenders(helpers, base, cfg, out, stats, pages, start_block(cfg, stats.get("rates")))
     guide_paths += extras.write_work(helpers, base, cfg, out, stats, pages, start_block(cfg, stats.get("rates")))
     guide_paths += tender_paths + extras.write_report(helpers, base, cfg, out, stats, updated_text, start_block(cfg, stats.get("rates")))
+    guide_paths += extras.write_portals(helpers, base, cfg, out, stats, updated_text, start_block(cfg, stats.get("rates")))
     simple = ('<div class="night"><header><div class="wrap"><a class="brand" href="/"><i aria-hidden="true"></i>Noticehawk</a>'
               '</div></header></div><main id="main" class="doc"><h1>{h}</h1><p>{p}</p><p><a class="btn dark" href="/">Back to the homepage</a></p></main>')
     (out / "welcome").mkdir()
@@ -1018,7 +1019,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         f'<span>{html.escape(content.friendly(t["buyer"]))}'
         + (f' · {html.escape(t["region"])}' if t.get("region") else '')
         + (f' · {money(t["value"])}' if (t.get("value") or 0) > 0 else '')
-        + f' · closes {extras._day(t["deadline"])}</span></li>' for t in newest) + '</ul>') if newest else ''
+        + f' · closes {extras._day(t["deadline"])}</span></li>' for t in newest) + '</ul><p><a href="/reports/tender-portals/">Which tender portals buyers use</a></p>') if newest else ''
     hub_faq = [
         ("Where are UK construction tenders published?",
          "Public bodies in England must publish contracts over set values on Find a Tender, and many publish smaller ones on "

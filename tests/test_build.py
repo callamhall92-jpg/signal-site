@@ -95,7 +95,7 @@ def test_listing_pages(tmp_path):
     assert "<h1>Roofing tenders in the South East</h1>" in both and "/tenders/roofing/scotland/" in both
     assert "Roofing tenders in Scotland" in (out / "tenders" / "roofing" / "scotland" / "index.html").read_text()
     site = (out / "sitemap.xml").read_text()
-    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1 + 11 + 23 + 3 + 1  # the last 1: a subcontract board post; 11: four renewals pages, five tools pages, the website tender list and bid writing; 23: the supplier pages; 3: two tender pages and the figures report; fixed pages, plus one for each guide added since the first seven
+    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1 + 11 + 23 + 3 + 1 + 1  # the last 1: the portals page; the last 1: a subcontract board post; 11: four renewals pages, five tools pages, the website tender list and bid writing; 23: the supplier pages; 3: two tender pages and the figures report; fixed pages, plus one for each guide added since the first seven
     assert 'id="work-form"' in (out / "post-work" / "index.html").read_text() and "/subcontract-work/" in site
     assert 'noindex' in (out / "post-work" / "manage" / "index.html").read_text()
     home = (out / "index.html").read_text()
@@ -580,3 +580,14 @@ def test_tenders_hub_targets_construction_tenders(tmp_path):
     assert "<h1>Construction tenders</h1>" in h and "<title>Construction tenders UK:" in h
     assert '"FAQPage"' in h and "Where are UK construction tenders published?" in h
     assert 'class="newest"' in h and 'href="/tender/' in h
+
+
+def test_portals_page(tmp_path):
+    out = tmp_path / "dist"
+    build.build(STATS, CFG, out)
+    h = (out / "reports" / "tender-portals" / "index.html").read_text()
+    assert "<h1>Which tender portals UK buyers use for construction work</h1>" in h
+    assert "70%" in h and "In-Tend, Delta eSourcing, ProContract (Proactis)" in h     # 210 of 300
+    assert "13%" in h and 'id="signup"' in h
+    assert 'href="/reports/tender-portals/"' in (out / "tenders" / "index.html").read_text()
+    assert "/reports/tender-portals/" in (out / "sitemap.xml").read_text()

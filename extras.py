@@ -665,6 +665,66 @@ def list_path(b, category: str | None = None, region: str | None = None) -> str:
     return next((p for p in tries if p in LISTS), "/tenders/")
 
 
+
+# ---- Which e-tendering portals buyers use (from the tenders whose documents we open) ----
+OWN = "The buyer's own website, email or form"
+
+
+def write_portals(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: str, start: str) -> list[str]:
+    p = stats.get("portals") or {}
+    rows = [x for x in p.get("portals") or [] if x.get("name") and int(x.get("tenders") or 0) > 0]
+    checked = int(p.get("checked") or 0)
+    if checked < 200 or len(rows) < 5:
+        return []
+    path = "/reports/tender-portals/"
+    named = [x for x in rows if x["name"] != OWN]
+    top3 = sum(int(x["tenders"]) for x in named[:3])
+    share = round(100 * top3 / checked)
+    own = next((x for x in rows if x["name"] == OWN), None)
+    table = ('<div class="table-wrap"><table class="data"><thead><tr><th>Portal</th><th>Tenders</th><th>Buyers</th>'
+             '<th>Buyers using it, most tenders first</th></tr></thead><tbody>'
+             + "".join(f'<tr><td data-label="Portal"><strong>{html.escape(x["name"])}</strong></td>'
+                       f'<td data-label="Tenders">{int(x["tenders"]):,}</td><td data-label="Buyers">{int(x["buyers"]):,}</td>'
+                       f'<td data-label="Buyers using it">{", ".join(buyer_cell(n) for n in (x.get("top") or [])[:6])}</td></tr>'
+                       for x in rows) + '</tbody></table></div>')
+    crumbs = [("Home", "/"), ("Which tender portals buyers use", path)]
+    body = (b.HEADER + '<main id="main" class="doc wide">' + content.trail(crumbs)
+            + '<h1>Which tender portals UK buyers use for construction work</h1>'
+            + f'<p class="lede dark">Find a Tender and Contracts Finder advertise public contracts, but the documents and the bid itself '
+              f'usually sit on a separate e-tendering portal, and each portal has its own supplier registration. Of the {checked:,} '
+              f'construction, building maintenance and cleaning tenders whose documents we have opened since {_day(p["since"])}, '
+              f'this is where they were run. Updated {html.escape(updated_text)}.</p>'
+            + '<div class="facts"><div><b>' + f'{share}%' + '</b><span>run on the three busiest portals: '
+            + html.escape(", ".join(x["name"] for x in named[:3])) + '</span></div>'
+            + f'<div><b>{len(named)}</b><span>named portals in use</span></div>'
+            + (f'<div><b>{round(100 * int(own["tenders"]) / checked)}%</b><span>run from the buyer\'s own website, by email or by form</span></div>' if own else '')
+            + '</div>'
+            + table
+            + '<h2>What this means if you bid</h2><ul>'
+              '<li>Register on the busiest portals before you need them. Signing up as a supplier is free, but some ask for company '
+              'details and documents, and it is easy to run short of time once a tender is open.</li>'
+              '<li>A notice on Find a Tender or Contracts Finder tells you which portal to use. Our tender pages link to the official '
+              'notice, where the portal and the way to bid are set out.</li>'
+              '<li>Smaller buyers such as parish and town councils often take bids by email or through their own website, so read '
+              'each notice for how to respond.</li></ul>'
+            + '<h2>How these figures are made</h2><ul>'
+              '<li>They come from the tender documents we open to write our tender pages, so they cover most open construction, '
+              'maintenance and cleaning tenders but not every one.</li>'
+              '<li>Portals that are versions of the same system are counted together, for example ProContract and Proactis.</li></ul>'
+            + f'<h2>Using these figures</h2><p>You are welcome to quote them. Please credit Noticehawk and link to this page: '
+              f'{html.escape(cfg["site_url"])}{path}.</p>'
+            + '<p><a href="/tenders/">Browse open construction tenders</a> · '
+              '<a href="/reports/who-wins-public-construction-work/">Who wins public construction work: the figures</a></p></main>' + start)
+    d = out / path.strip("/")
+    d.mkdir(parents=True, exist_ok=True)
+    head = content.ld_script({"@context": "https://schema.org", **content.crumbs_ld(cfg, crumbs)})
+    (d / "index.html").write_text(b.page(
+        base, cfg, path, "Which tender portals UK buyers use for construction work | Noticehawk",
+        f"Where UK public construction, maintenance and cleaning tenders are actually run: {share}% on "
+        f"{', '.join(x['name'] for x in named[:3])}. Counts and buyers for every portal, updated daily.", body, head))
+    return [path]
+
+
 # ---- Subcontract work board: a page for each live post, and the posts shown wherever they are relevant ----
 WORK_BANDS = {"under_10k": "Under £10,000", "10k_50k": "£10,000 to £50,000", "50k_250k": "£50,000 to £250,000",
               "250k_1m": "£250,000 to £1 million", "over_1m": "Over £1 million"}

@@ -1831,5 +1831,60 @@
     "median": 196692
    }
   ]
+ },
+ "portals": {
+  "since": "2026-10-28",
+  "checked": 300,
+  "portals": [
+   {
+    "name": "In-Tend",
+    "tenders": 90,
+    "buyers": 50,
+    "top": [
+     "Kent County Council",
+     "Leeds City Council"
+    ]
+   },
+   {
+    "name": "Delta eSourcing",
+    "tenders": 70,
+    "buyers": 40,
+    "top": [
+     "Bristol City Council"
+    ]
+   },
+   {
+    "name": "ProContract (Proactis)",
+    "tenders": 50,
+    "buyers": 30,
+    "top": [
+     "Essex County Council"
+    ]
+   },
+   {
+    "name": "Jaggaer",
+    "tenders": 30,
+    "buyers": 12,
+    "top": [
+     "Crown Commercial Service"
+    ]
+   },
+   {
+    "name": "Sell2Wales",
+    "tenders": 20,
+    "buyers": 10,
+    "top": [
+     "Cardiff Council"
+    ]
+   },
+   {
+    "name": "The buyer's own website, email or form",
+    "tenders": 40,
+    "buyers": 38,
+    "top": [
+     "Example Parish Council"
+    ]
+   }
+  ]
  }
 }
