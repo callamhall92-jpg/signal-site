@@ -310,10 +310,17 @@ def test_county_and_council_pages(tmp_path):
         ["Kent", "Kent", "Kent", "Kingston upon Hull, City of"] * 3)]
     build.build(stats, CFG, tmp_path / "dist")
     kent = (tmp_path / "dist" / "tenders" / "in" / "kent" / "index.html")
-    assert kent.exists() and "Construction tenders in Kent" in kent.read_text()
+    assert kent.exists() and "Construction tenders and contracts in Kent" in kent.read_text()
+    work = build.category_slug(base["category"])
+    label = build.CATEGORY_LABELS[base["category"]]
+    both = tmp_path / "dist" / "tenders" / "in" / "kent" / work / "index.html"
+    assert both.exists() and f"{label} tenders and contracts in Kent" in both.read_text()
+    assert f'href="/tenders/in/kent/{work}/"' in kent.read_text()                 # linked from the county page
+    assert f'/tenders/in/kent/{work}/' in (tmp_path / "dist" / "sitemap.xml").read_text()
     assert (tmp_path / "dist" / "tenders" / "in" / "kingston-upon-hull" / "index.html").exists()
     index = (tmp_path / "dist" / "tenders" / "index.html").read_text()
     assert "By county and council area" in index and "/tenders/in/kent/" in (tmp_path / "dist" / "sitemap.xml").read_text()
+    assert f'href="/tenders/{work}/"' in index and f'href="/tenders/in/kent/{work}/">{label}' not in index   # trade chips stay UK-wide
     assert build.place_name("Bristol, City of") == "Bristol"
 
 

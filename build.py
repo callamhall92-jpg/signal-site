@@ -410,6 +410,13 @@ def listing_pages(stats: dict) -> list[dict]:
             home = max(REGIONS, key=lambda g: sum(1 for r in hits if r["region"] == g))
             pages.append({"path": f"/tenders/in/{slug(name)}/", "category": None, "region": None, "place": name,
                           "home_region": home, "rows": hits})
+            # Each type of work in that area with enough of its own ("Roofing tenders in Kent"): searchers look for
+            # "<work> contracts <county>" far more than for a county on its own.
+            for cat in WORK_TYPES:
+                both = [r for r in hits if r["category"] == cat or cat in (r.get("also") or [])]
+                if len(both) >= PLACE_MIN:
+                    pages.append({"path": f"/tenders/in/{slug(name)}/{category_slug(cat)}/", "category": cat, "region": None,
+                                  "place": name, "home_region": home, "rows": both})
     return pages
 
 
@@ -428,7 +435,8 @@ def place_phrase(region: str) -> str:
 
 def listing_title(page: dict) -> str:
     if page.get("place"):
-        return f"Construction tenders in {page['place']}"
+        work = CATEGORY_LABELS[page["category"]] if page.get("category") else "Construction"
+        return f"{work} tenders and contracts in {page['place']}"
     if page.get("closing"):
         where = place_phrase(page["closing_region"]) if page.get("closing_region") else "in the UK"
         return f"Construction tenders closing soon {where}"
@@ -571,8 +579,16 @@ def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, 
                                                  if p.get("closing_region") and p is not page])
     elif page.get("place"):
         home = page["home_region"]
-        rel = related(f"Other areas {place_phrase(home)}",
-                      [(p["place"], p) for p in pages if p.get("place") and p.get("home_region") == home and p is not page])
+        rel = related(f"By type of work in {page['place']}",
+                      [(CATEGORY_LABELS[p["category"]], p) for p in pages
+                       if p.get("place") == page["place"] and p["category"] and p is not page])
+        if page["category"]:
+            rel += related(f"{CATEGORY_LABELS[page['category']]} tenders in other areas",
+                           [(p["place"], p) for p in pages if p.get("place") and p["category"] == page["category"]
+                            and p.get("place") != page["place"]])
+        rel += related(f"Other areas {place_phrase(home)}",
+                       [(p["place"], p) for p in pages if p.get("place") and not p["category"]
+                        and p.get("home_region") == home and p.get("place") != page["place"]])
         rel += related("Whole region", [(p["region"], p) for p in pages
                                         if p["region"] == home and not p["category"] and not p.get("place")])
     elif page["category"] and page["region"]:
@@ -585,7 +601,9 @@ def render_listing(page: dict, pages: list[dict], cfg: dict, updated_text: str, 
     else:
         rel = related("By type of work", [(CATEGORY_LABELS[p["category"]], p) for p in pages if p["region"] == page["region"] and p["category"]])
     crumbs = [("Home", "/"), ("Tenders", "/tenders/")]
-    if page["category"] and page["region"]:
+    if page.get("place") and page["category"]:
+        crumbs.append((f"Construction tenders and contracts in {page['place']}", f"/tenders/in/{slug(page['place'])}/"))
+    elif page["category"] and page["region"]:
         crumbs.append((CATEGORY_LABELS[page["category"]], f"/tenders/{category_slug(page['category'])}/"))
     crumbs.append((title, page["path"]))
     ld = {"@context": "https://schema.org", "@graph": [
@@ -882,7 +900,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         closing_14=f'{int(stats["closing_14"]):,}', updated=updated_text,
         sample_rows=sample_rows(stats.get("sample") or []),
         region_chips=chips(stats.get("regions") or [], None, {p["region"]: p["path"] for p in pages if p["region"] and not p["category"]}),
-        category_chips=chips(stats.get("categories") or [], CATEGORY_LABELS, {p["category"]: p["path"] for p in pages if p["category"] and not p["region"]}),
+        category_chips=chips(stats.get("categories") or [], CATEGORY_LABELS, {p["category"]: p["path"] for p in pages if p["category"] and not p["region"] and not p.get("place")}),
         start_block=start_block(cfg, stats.get("rates")),
         bid_box=bid_box(cfg),
         bid_price=int(cfg.get("bid_price") or 0),
@@ -999,7 +1017,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
                   '<h2 class="sub">By type of work</h2>'
                   '<p class="fine">A tender that covers more than one type of work, such as a refurbishment that includes a new roof, '
                   'is listed under each, so these add up to more than the number of tenders.</p><ul class="chips links">'
-                  + "".join(f'<li><a href="{p["path"]}">{html.escape(CATEGORY_LABELS[p["category"]])}<span>{len(p["rows"])}</span></a></li>' for p in pages if p["category"] and not p["region"])
+                  + "".join(f'<li><a href="{p["path"]}">{html.escape(CATEGORY_LABELS[p["category"]])}<span>{len(p["rows"])}</span></a></li>' for p in pages if p["category"] and not p["region"] and not p.get("place"))
                   + '</ul><h2 class="sub">By region</h2><ul class="chips links">'
                   + "".join(f'<li><a href="{p["path"]}">{html.escape(p["region"])}<span>{len(p["rows"])}</span></a></li>' for p in pages if p["region"] and not p["category"])
                   + '</ul><h2 class="sub">Closing in the next 14 days</h2><ul class="chips links">'
@@ -1007,7 +1025,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
                             for p in pages if p.get("closing"))
                   + '</ul><h2 class="sub">By county and council area</h2><ul class="chips links">'
                   + "".join(f'<li><a href="{p["path"]}">{html.escape(p["place"])}<span>{len(p["rows"])}</span></a></li>'
-                            for p in sorted((p for p in pages if p.get("place")), key=lambda p: p["place"]))
+                            for p in sorted((p for p in pages if p.get("place") and not p["category"]), key=lambda p: p["place"]))
                   + '</ul><div class="cta-box"><div><strong>Get your tenders by email every Monday.</strong>'
                   '<span>Up to 10 every Monday free, or every matching tender with a score out of 100 from £29 a month.</span></div>'
                   '<a class="btn" href="/#start">Start free</a></div></main>')
@@ -1301,7 +1319,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         + "".join(f"- [{t}]({cfg['site_url']}/guides/{s_}/): {d}\n" for s_, t, d in GUIDES)
         + "".join(f"- [{x['q']}]({cfg['site_url']}/answers/{x['slug']}/): {x['short'][:200]}\n" for x in ANSWERS)
         + f"- [Construction tenders closing in the next {CLOSING_DAYS} days]({cfg['site_url']}/tenders/closing-soon/)\n"
-        + "".join(f"- [Construction tenders in {p['place']}]({cfg['site_url']}{p['path']})\n" for p in pages if p.get("place"))
+        + "".join(f"- [{listing_title(p)}]({cfg['site_url']}{p['path']})\n" for p in pages if p.get("place"))
         + (f"- [Monthly market reports]({cfg['site_url']}/insights/): construction contracts awarded by UK public bodies each month, nationally and by region: counts, typical values, types of work, busiest buyers and most frequent winners\n" if insight else "")
         + (f"- [Who wins public construction work: the figures]({cfg['site_url']}/reports/who-wins-public-construction-work/): a rolling 12-month count of public construction, maintenance and cleaning contracts, their typical value and how widely the work is spread. Free to quote with a link.\n" if stats.get("report") else "")
         + (f"- Every open tender has its own page under {cfg['site_url']}/tender/ with the buyer, value, closing date, what the buyer says and a link to the official notice ({len(tender_paths)} pages).\n" if tender_paths else "")

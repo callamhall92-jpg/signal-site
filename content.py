@@ -204,7 +204,7 @@ def buyer_page(b, cfg: dict, x: dict, path: str, open_rows: list[dict], region_p
     name = friendly(x["name"])
     n = int(x["awards"])
     cats = sorted((c for c in x.get("categories") or [] if c["name"] in b.CATEGORY_LABELS), key=lambda c: -int(c["n"]))
-    title = f"{name}: construction and maintenance contracts"
+    title = f"{name}: tenders, contracts and who wins them"
     lede = (f"{name} has reported {n} construction and building maintenance contract awards in the last two years"
             + (f", with a typical (median) value of {b.money(x['median'])}." if x.get("median") else "."))
     if cats:

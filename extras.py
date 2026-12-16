@@ -528,7 +528,7 @@ def write_tenders(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[d
     tenders = valid_tenders(b, stats)
     paths: list[str] = []
     today = date.fromisoformat(str(stats["generated_at"])[:10])
-    by_place = {(p["category"], p["region"]): p for p in pages}
+    by_place = {(p["category"], p["region"]): p for p in pages if not p.get("place")}
     for t in tenders:
         path, title, buyer = tender_path(b, t), b.tidy_title(t["title"]), content.friendly(t["buyer"])
         label = b.CATEGORY_LABELS[t["category"]]
@@ -711,7 +711,7 @@ def work_block(b, stats: dict, region: str | None = None, heading: str = "h2") -
 
 def write_work(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[dict], start: str) -> list[str]:
     paths = []
-    by_place = {(p["category"], p["region"]): p for p in pages}
+    by_place = {(p["category"], p["region"]): p for p in pages if not p.get("place")}
     for p in work_posts(stats):
         path, label, where = work_path(p), b.CATEGORY_LABELS.get(p["category"], "Construction"), _work_where(p)
         how = p["how_to_apply"]
