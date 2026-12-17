@@ -432,6 +432,11 @@ def supplier_slug(s: dict) -> str:
     return f"{name}-{s['number'].lower()}"
 
 
+# Google listed few of the supplier pages with only a handful of contracts and judged them too alike (Search Console,
+# Dec 2026: most "crawled, not indexed" pages were these). Firms with fewer contracts keep their page, unindexed.
+SUPPLIER_INDEX_MIN = 8
+
+
 def write_suppliers(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: str, start: str) -> list[str]:
     """One page per limited company with three or more public contracts awarded to it alone in the last three years."""
     firms = valid_suppliers(stats)
@@ -440,14 +445,17 @@ def write_suppliers(b, base: str, cfg: dict, out: Path, stats: dict, updated_tex
     paths: list[str] = []
     label = lambda c: b.CATEGORY_LABELS.get(c, "")
 
-    def put(path: str, title: str, desc: str, body: str, crumbs: list, extra: dict | None = None) -> None:
+    def put(path: str, title: str, desc: str, body: str, crumbs: list, extra: dict | None = None, index: bool = True) -> None:
         d = out / path.strip("/")
         d.mkdir(parents=True, exist_ok=True)
         head = content.ld_script({"@context": "https://schema.org", **content.crumbs_ld(cfg, crumbs)})
         if extra:
             head += content.ld_script(extra)
+        if not index:      # kept for readers and links, but not offered to search engines or the sitemap
+            head += '<meta name="robots" content="noindex, follow">'
         (d / "index.html").write_text(b.page(base, cfg, path, f"{title} | Noticehawk", desc[:300], body, head))
-        paths.append(path)
+        if index:
+            paths.append(path)
 
     home = [("Home", "/"), ("Who wins public work", "/suppliers/")]
     for s in firms:
@@ -488,7 +496,7 @@ def write_suppliers(b, base: str, cfg: dict, out: Path, stats: dict, updated_tex
                   'If anything here is wrong, write to hello@noticehawk.co.uk and we will correct it.</p></main>' + start)
         put(path, f"{name}: public sector contracts won",
             f"{name} has won {s['n']} public-sector contracts in the last three years" + (f", worth {total}" if total else "") + f": {work}. See each contract, the buyer, the value and when it ends.",
-            body, home + [(name, path)])
+            body, home + [(name, path)], index=s["n"] >= SUPPLIER_INDEX_MIN)
 
     by_cat: dict[str, list] = {}
     for s in firms:

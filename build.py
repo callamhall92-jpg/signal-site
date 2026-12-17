@@ -467,6 +467,10 @@ def price_box(what: str = "bid") -> str:
             '<a class="btn outline" href="/tools/bid-pricing-worksheet/">Open the pricing worksheet</a></aside>')
 
 
+# The day the figures were counted. Closing dates are judged against it, so a build matches its own data.
+BUILD_DAY = [date.today()]
+
+
 def bid_box(cfg: dict, tender: dict | None = None, head: str | None = None, price: bool = False) -> str:
     """The bid writing offer, as a box with its own button. With a tender, the order form opens already filled in for it.
     Empty when bid writing is not on sale, or the tender closes too soon for us to take it."""
@@ -475,7 +479,7 @@ def bid_box(cfg: dict, tender: dict | None = None, head: str | None = None, pric
     cost, link, title, button = int(cfg["bid_price"]), "/bid-writing/", head or "No time to write the bid?", "Get a bid written"
     if tender:
         try:
-            left = (date.fromisoformat(str(tender.get("deadline"))[:10]) - date.today()).days
+            left = (date.fromisoformat(str(tender.get("deadline"))[:10]) - BUILD_DAY[0]).days
         except ValueError:
             return ""
         if left < 4:                     # we need 3 clear days before it closes
@@ -909,6 +913,10 @@ def tidy_title(title: str | None) -> str:
 def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -> None:
     stats = {**stats, **{k: [{**r, "title": tidy_title(r.get("title")), **({"buyer": content.friendly(r["buyer"])} if r.get("buyer") else {})}
                              for r in (stats.get(k) or [])] for k in ("sample", "listings", "digest")}}
+    try:
+        BUILD_DAY[0] = date.fromisoformat(str(stats.get("generated_at"))[:10])
+    except ValueError:
+        BUILD_DAY[0] = date.today()
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(ROOT / "static", out)
