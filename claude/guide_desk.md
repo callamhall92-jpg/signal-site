@@ -48,7 +48,12 @@ Owners and estimators of small firms (roughly 2 to 50 people): builders, roofers
 6. Deciding whether to bid: a simple bid or no-bid checklist
 7. Price versus quality: how "most advantageous tender" is decided
 8. Using the assessment summary and feedback to win the next tender
-9. Schedules of rates and term maintenance contracts explained
+H. Grounds maintenance contracts with councils: how they are tendered and how small firms win them
+11. Housing association repairs and maintenance contracts: how to get on their lists
+12. Highways and drainage maintenance contracts for small contractors
+13. Council building maintenance contracts: responsive repairs, planned works and voids
+14. School and academy trust maintenance and cleaning contracts: who buys and how
+15. NHS estates and facilities contracts for small construction and cleaning firms
 10. Bidding together: consortiums and joint bids for small firms
 11. Public-sector construction tenders in Scotland
 12. Public-sector construction tenders in Wales and Northern Ireland
