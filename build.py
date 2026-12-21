@@ -1200,7 +1200,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         '<p><a class="btn" href="/post-work/">Post work free</a></p>'
         '<div class="work-filters"><label>Type of work<select id="work-trade"><option value="">All</option>'
         + work_opts + '</select></label><label>Region<select id="work-region"><option value="">All</option>' + regions_opts + '</select></label></div>'
-        '<div id="work-list" class="mail" aria-live="polite">' + (extras.work_cards(helpers, extras.work_posts(stats), True) or '<p>Loading the board.</p>') + '</div>'
+        '<div id="work-list" class="mail" aria-live="polite">' + (extras.work_cards(helpers, extras.work_posts(stats), True) or '<p>No work is posted right now. The board is new; if you have a package to price, <a href="/post-work/">be the first to post</a>. Free to read and free to post.</p>') + '</div>'
         '<h2>How it works</h2><ul>'
         '<li>A contractor posts the work, where it is, and the date they want prices by.</li>'
         '<li>A post appears once the contractor has confirmed their email address. We review every post and take down anything that is not genuine construction or maintenance work.</li>'
