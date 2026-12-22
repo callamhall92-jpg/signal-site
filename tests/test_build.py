@@ -614,3 +614,16 @@ def test_small_supplier_pages_stay_out_of_search(tmp_path):
     pages = {p.parent.name: p.read_text() for p in (out / "suppliers").glob("*/index.html")}
     small = [h for h in pages.values() if 'content="noindex, follow"' in h]
     assert len(small) == 7 and len(pages) - len(small) == 15
+
+
+def test_search_titles_say_contracts(tmp_path):
+    """Work-type and region pages are titled the way people search ("<work> contracts <region>"); headings are unchanged."""
+    import re
+    build.build(STATS, CFG, tmp_path / "dist")
+    page = (tmp_path / "dist" / "tenders" / "roofing" / "south-east" / "index.html").read_text()
+    assert "<h1>Roofing tenders in the South East</h1>" in page
+    assert "<title>Roofing tenders and contracts in the South East" in page
+    assert "open roofing tenders and contracts in the South East, updated" in page
+    long = build.search_title({"category": "design_professional", "region": "Yorkshire and the Humber", "rows": []})
+    assert long == build.listing_title({"category": "design_professional", "region": "Yorkshire and the Humber", "rows": []})
+    assert build.search_title({"closing": True, "closing_region": "Wales", "rows": []}).startswith("Construction tenders closing soon")

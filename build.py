@@ -445,6 +445,17 @@ def listing_title(page: dict) -> str:
     return f"{work} tenders" + (f" {place_phrase(page['region'])}" if page["region"] else " in the UK")
 
 
+def search_title(page: dict) -> str:
+    """The title shown in search results. Searchers type "<work> contracts <region>" ("maintenance contracts north east"),
+    so work-type and region pages say "tenders and contracts" there; the page heading stays as it is. Kept to what a
+    result shows (60 characters): where that does not fit, the plain title is used."""
+    plain = listing_title(page)
+    if page.get("place") or page.get("closing") or " tenders" not in plain:
+        return plain
+    fuller = plain.replace(" tenders", " tenders and contracts", 1)
+    return fuller if len(fuller) <= 60 else plain
+
+
 def work_note(r: dict, page_category: str | None) -> str | None:
     """On an all-work page, the tender's type of work; on a type-of-work page, only when it is there as an extra."""
     if not page_category:
@@ -1036,7 +1047,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         body, head = render_listing(p, pages, cfg, updated_text, stats.get("rates"))
         target = out / p["path"].strip("/")
         target.mkdir(parents=True, exist_ok=True)
-        title = listing_title(p)
+        title = search_title(p)
         (target / "index.html").write_text(page(
             base, cfg, p["path"], f"{title} | Noticehawk",
             f"{len(p['rows'])} open {title[0].lower() + title[1:]}, updated {updated_text}. Buyer, value and closing date for each, with a link to the official notice.",
