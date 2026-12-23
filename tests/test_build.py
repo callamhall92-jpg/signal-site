@@ -628,5 +628,6 @@ def test_search_titles_say_contracts(tmp_path):
     assert "<title>Roofing tenders and contracts in the South East" in page
     assert "open roofing tenders and contracts in the South East, updated" in page
     long = build.search_title({"category": "design_professional", "region": "Yorkshire and the Humber", "rows": []})
-    assert long == build.listing_title({"category": "design_professional", "region": "Yorkshire and the Humber", "rows": []})
+    assert long == "Design and professional tenders in Yorkshire and the Humber"
+    assert len(long) <= 60
     assert build.search_title({"closing": True, "closing_region": "Wales", "rows": []}).startswith("Construction tenders closing soon")
