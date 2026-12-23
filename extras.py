@@ -372,6 +372,68 @@ def write_bid(b, base: str, cfg: dict, out: Path) -> list[str]:
     return ["/bid-writing/"]
 
 
+def write_check(b, base: str, cfg: dict, out: Path) -> list[str]:
+    """The one-off tender check page with its order form, and the customer's private order page."""
+    price, pay, api = int(cfg.get("check_price") or 0), cfg.get("check_payment_link") or "", cfg.get("bid_url") or ""
+    if not (price and pay and api):
+        return []
+    form = (
+        f'<form id="bid-form" class="doc-form work-form" data-kind="check" data-api="{html.escape(api, quote=True)}" data-pay="{html.escape(pay, quote=True)}" novalidate>'
+        '<label for="b-name">Your business name</label><input id="b-name" name="business_name" type="text" autocomplete="organization" maxlength="160" required>'
+        '<label for="b-email">Your email address</label><input id="b-email" name="email" type="email" autocomplete="email" required>'
+        '<p class="hint">We send your check here.</p>'
+        '<label for="b-title">Which tender is it?</label><input id="b-title" name="tender_title" type="text" maxlength="300" placeholder="Roof repairs, Hill Primary School" required>'
+        '<label for="b-url">Link to the tender notice</label><input id="b-url" name="tender_url" type="url" maxlength="500" placeholder="https://www.find-tender.service.gov.uk/Notice/...">'
+        '<p class="hint">The official notice page. Or upload the tender documents below.</p>'
+        '<label for="b-deadline">When does the tender close?</label><input id="b-deadline" name="deadline" type="date" required>'
+        '<label for="b-files">The tender documents <span class="opt">(optional, but they make the check much better)</span></label><input id="b-files" name="files" type="file" multiple accept=".pdf,.docx,.xlsx,.txt">'
+        '<p class="hint">Instructions to tenderers, the specification, the scoring guide. PDF, Word, Excel or text. Up to 8 files of 5 MB each.</p>'
+        '<label for="b-evidence">About your firm</label><textarea id="b-evidence" name="evidence" rows="6" maxlength="120000" '
+        'placeholder="Turnover, insurance cover (public liability, employer\'s liability, professional indemnity), accreditations, staff numbers, and similar contracts you have done."></textarea>'
+        '<p class="hint">The check measures the tender against only what you tell us here. We never assume you have something you did not say.</p>'
+        '<label for="b-notes">Anything else we should know <span class="opt">(optional)</span></label><textarea id="b-notes" name="notes" rows="3" maxlength="4000"></textarea>'
+        '<input name="website" type="text" tabindex="-1" autocomplete="off" hidden>'
+        '<label class="check"><input id="b-agree" name="agree" type="checkbox" required><span>The documents are mine to share, and I agree to the <a href="/terms/#bid-writing">terms</a> '
+        'and to my documents being read by AI to write the check, as set out in the <a href="/privacy/">privacy notice</a>.</span></label>'
+        f'<button class="btn" type="submit">Continue to payment: £{price}</button>'
+        '</form><p id="bid-msg" role="status" aria-live="polite"></p>')
+    body = (b.HEADER + '<main id="main" class="doc"><h1>Tender check: should you bid?</h1>'
+            f'<p class="lede dark">A written check of one tender, back within 1 working day: what the buyer asks for, how your firm measures up, '
+            f'what to find out first, and whether it is worth bidding. £{price}, once. No subscription.</p>'
+            '<h2>What you get</h2><ul>'
+            '<li><strong>What the buyer asks for.</strong> Turnover, insurance levels, accreditations, TUPE, site visits, form of contract, retentions and how the bid is scored, as far as the documents say.</li>'
+            '<li><strong>How your firm measures up.</strong> Each requirement marked Met, Not shown or Looks short against what you tell us. We never assume you have something you did not say.</li>'
+            '<li><strong>What to find out first.</strong> Up to five questions to put to the buyer before you spend time on the bid.</li>'
+            '<li><strong>Who usually wins.</strong> Where we hold the buyer\'s or area\'s award history: the usual winners and typical contract values.</li>'
+            '<li><strong>Our view.</strong> Worth bidding, worth bidding if you close the gaps, or probably not.</li></ul>'
+            '<h2>How it works</h2><ol>'
+            '<li><strong>Send the tender.</strong> A link to the notice, and the documents if you have them.</li>'
+            f'<li><strong>Pay once.</strong> £{price} by card, with no VAT added and nothing recurring.</li>'
+            '<li><strong>Read your check within 1 working day.</strong> Online, and we email you when it is ready.</li></ol>'
+            '<p class="price-help"><strong>Decided to bid?</strong> We can <a href="/bid-writing/">write the answers for you</a>, included in every paid plan or £'
+            + str(int(cfg.get("bid_price") or 0)) + ' a tender. Pricing it yourself? Use the free <a href="/tools/bid-pricing-worksheet/">bid pricing worksheet</a>.</p>'
+            '<h2>Send your tender</h2>' + form +
+            '<div class="disclosure"><h2>What you should know</h2><ul>'
+            '<li><strong>The check is written by AI</strong> from the documents and what you tell us. It is a view to help you decide, not advice, and the official notice is the authority on every detail.</li>'
+            '<li><strong>If we cannot check it</strong> from what you send, we tell you what is missing or refund you in full.</li></ul></div>'
+            '<p class="fine">Prefer to judge it yourself? Try the free <a href="/tools/bid-or-no-bid/">bid or no bid calculator</a>.</p></main>'
+            '<script src="/bid.js" defer></script>')
+    d = out / "tender-check"
+    d.mkdir(parents=True, exist_ok=True)
+    ld = content.ld_script({"@context": "https://schema.org", "@type": "Service", "name": "Tender check",
+        "serviceType": "Tender review", "provider": {"@type": "Organization", "name": "Noticehawk", "url": cfg["site_url"]},
+        "areaServed": "GB", "url": cfg["site_url"] + "/tender-check/",
+        "description": "A written check of one public tender for a small construction, maintenance or cleaning firm: requirements, fit and whether to bid.",
+        "offers": {"@type": "Offer", "price": str(price), "priceCurrency": "GBP"}})
+    (d / "index.html").write_text(b.page(base, cfg, "/tender-check/", f"Tender check for small firms, £{price} | Noticehawk",
+        f"A written check of one public tender: what the buyer asks for, how your firm measures up and whether to bid. £{price}, back within 1 working day.", body, ld))
+    (d / "order").mkdir(exist_ok=True)
+    (d / "order" / "index.html").write_text(b.page(base, cfg, "/tender-check/order/", "Your tender check | Noticehawk", "Your tender check.",
+        b.HEADER + f'<main id="main" class="doc" data-api="{html.escape(api, quote=True)}"><h1 id="order-h">Your tender check</h1>'
+        '<div id="order" aria-live="polite"><p>Loading.</p></div></main><script src="/bid.js" defer></script>', '<meta name="robots" content="noindex">'))
+    return ["/tender-check/"]
+
+
 # ---------- links between tenders, firms and buyers ----------
 # Filled once at the start of a build so that any page can link a tender, a firm or a buyer to its own page.
 LINKS: dict[str, dict] = {"tender": {}, "supplier": {}, "buyer": {}}

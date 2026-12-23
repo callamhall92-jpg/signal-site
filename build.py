@@ -493,6 +493,7 @@ def bid_box(cfg: dict, tender: dict | None = None, head: str | None = None, pric
     if not (cfg.get("bid_price") and cfg.get("bid_url")):
         return ""
     cost, link, title, button = int(cfg["bid_price"]), "/bid-writing/", head or "No time to write the bid?", "Get a bid written"
+    check_link = ""
     if tender:
         try:
             left = (date.fromisoformat(str(tender.get("deadline"))[:10]) - BUILD_DAY[0]).days
@@ -504,9 +505,13 @@ def bid_box(cfg: dict, tender: dict | None = None, head: str | None = None, pric
         link += "?" + urlencode({"tender": str(tender.get("title") or "")[:200], "notice": tender.get("url") or "",
                                  "closes": str(tender["deadline"])[:10]}) + "#bid-form"
         title, button = "Want this bid written for you?", "Get this bid written"
+        if cfg.get("check_price") and cfg.get("check_payment_link"):
+            check_link = "/tender-check/?" + urlencode({"tender": str(tender.get("title") or "")[:200], "notice": tender.get("url") or "",
+                                                         "closes": str(tender["deadline"])[:10]}) + "#bid-form"
     return (f'<aside class="bid-box"{' id="bid-box"' if tender else ''} aria-label="Bid writing"><div>'
             f'<strong>{title}</strong><p>Send us the buyer\'s questions and what your firm has done. We write the answers, to the word limits '
             f'and scoring, within 2 working days. £{cost} a tender with no subscription, or included in every paid plan.</p>'
+            + (f'<p class="also">Not sure it is worth bidding? <a href="{html.escape(check_link, quote=True)}">Get a £{int(cfg["check_price"])} tender check</a> first.</p>' if check_link else '')
             + ('<p class="also">Pricing it yourself? Use our free <a href="/tools/bid-pricing-worksheet/">pricing worksheet</a>.</p>' if price else '')
             + f'</div><a class="btn dark" href="{html.escape(link, quote=True)}">{button}</a></aside>')
 
@@ -1009,6 +1014,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
     guide_paths += extras.write_renewals(helpers, base, cfg, out, stats, updated_text)
     guide_paths += extras.write_tools(helpers, base, cfg, out, stats, pages, start_block(cfg, stats.get("rates")))
     guide_paths += extras.write_bid(helpers, base, cfg, out)
+    guide_paths += extras.write_check(helpers, base, cfg, out)
     supplier_paths = extras.write_suppliers(helpers, base, cfg, out, stats, updated_text, start_block(cfg, stats.get("rates")))
     guide_paths += supplier_paths
     tender_paths = extras.write_tenders(helpers, base, cfg, out, stats, pages, start_block(cfg, stats.get("rates")))

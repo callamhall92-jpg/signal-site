@@ -24,5 +24,7 @@
   },
   "bid_url": "https://wboavagwignktkodqvwa.supabase.co/functions/v1/bid-order",
   "bid_price": 149,
-  "bid_payment_link": "https://buy.stripe.com/28E3cv4jsgYP27R5QJ8N206"
+  "bid_payment_link": "https://buy.stripe.com/28E3cv4jsgYP27R5QJ8N206",
+  "check_price": 39,
+  "check_payment_link": "https://buy.stripe.com/3cI9ATeY637ZaEn3IB8N207"
 }
