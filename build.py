@@ -450,6 +450,8 @@ def search_title(page: dict) -> str:
     so work-type and region pages say "tenders and contracts" there; the page heading stays as it is. Kept to what a
     result shows (60 characters): where that does not fit, the plain title is used."""
     plain = listing_title(page)
+    if len(plain) > 60:
+        plain = plain.replace("Design and professional services", "Design and professional", 1)
     if page.get("place") or page.get("closing") or " tenders" not in plain:
         return plain
     fuller = plain.replace(" tenders", " tenders and contracts", 1)
