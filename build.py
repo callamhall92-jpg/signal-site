@@ -1015,6 +1015,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
     guide_paths += extras.write_tools(helpers, base, cfg, out, stats, pages, start_block(cfg, stats.get("rates")))
     guide_paths += extras.write_bid(helpers, base, cfg, out)
     guide_paths += extras.write_check(helpers, base, cfg, out)
+    guide_paths += extras.write_ai(helpers, base, cfg, out)
     supplier_paths = extras.write_suppliers(helpers, base, cfg, out, stats, updated_text, start_block(cfg, stats.get("rates")))
     guide_paths += supplier_paths
     tender_paths = extras.write_tenders(helpers, base, cfg, out, stats, pages, start_block(cfg, stats.get("rates")))
@@ -1388,6 +1389,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         "- Free without signing up: tender search (/tools/tender-search/), contracts coming up for renewal with the current holder (/renewals/), "
         "a bid or no bid calculator (/tools/bid-or-no-bid/), a tender readiness check (/tools/tender-readiness-check/), and guides to council contracts for builders and cleaning tenders (/guides/).\n"
         "- Subcontract work board: contractors post work they want priced, free of charge; firms reply directly. No fee or commission.\n"
+        "- Tender check: a written check of one tender for a one-off £39 (/tender-check/). AI assistants can search open tenders through a free connector (/ai-assistants/).\n"
         f"- Contact: {cfg['contact_email']}\n\n"
         "## Pages\n\n"
         f"- [Home]({cfg['site_url']}/): what the service does, live tender counts, plans and common questions\n"

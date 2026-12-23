@@ -95,7 +95,7 @@ def test_listing_pages(tmp_path):
     assert "<h1>Roofing tenders in the South East</h1>" in both and "/tenders/roofing/scotland/" in both
     assert "Roofing tenders in Scotland" in (out / "tenders" / "roofing" / "scotland" / "index.html").read_text()
     site = (out / "sitemap.xml").read_text()
-    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1 + 12 + 16 + 3 + 1 + 1  # the last 1: the portals page; 16: supplier pages with 8+ contracts and the list; the last 1: a subcontract board post; 12: four renewals pages, five tools pages, the website tender list, bid writing and the tender check; 23: the supplier pages; 3: two tender pages and the figures report; fixed pages, plus one for each guide added since the first seven
+    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1 + 13 + 16 + 3 + 1 + 1  # the last 1: the portals page; 16: supplier pages with 8+ contracts and the list; the last 1: a subcontract board post; 13: four renewals pages, five tools pages, the website tender list, bid writing, the tender check and the AI assistants page; 23: the supplier pages; 3: two tender pages and the figures report; fixed pages, plus one for each guide added since the first seven
     assert 'id="work-form"' in (out / "post-work" / "index.html").read_text() and "/subcontract-work/" in site
     assert 'noindex' in (out / "post-work" / "manage" / "index.html").read_text()
     home = (out / "index.html").read_text()

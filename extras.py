@@ -898,3 +898,30 @@ def write_work(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[dict
         (d / "index.html").write_text(b.page(base, cfg, path, f"{p['title'][:80]} | Subcontract work | Noticehawk", desc[:300], body, head))
         paths.append(path)
     return paths
+
+
+def write_ai(b, base: str, cfg: dict, out: Path) -> list[str]:
+    """Explains the free MCP connector that lets an AI assistant search the open tenders."""
+    url = cfg.get("mcp_url") or ""
+    if not url:
+        return []
+    body = (b.HEADER + '<main id="main" class="doc"><h1>Search tenders from your AI assistant</h1>'
+            '<p class="lede dark">Add Noticehawk to Claude, ChatGPT or any assistant that supports connectors, then ask it for open tenders in plain English. Free, no account, no sign-up.</p>'
+            '<h2>Connect it</h2><ol>'
+            '<li>Open your assistant\'s settings and find <strong>Connectors</strong> (or Integrations), then choose to add a custom connector.</li>'
+            f'<li>Paste this address: <code>{html.escape(url)}</code></li>'
+            '<li>Name it Noticehawk and save. No sign-in is asked for.</li></ol>'
+            '<h2>Ask it things like</h2><ul>'
+            '<li>Roofing tenders in Yorkshire closing in the next month under £200,000</li>'
+            '<li>Cleaning contracts from councils in the North West that suit smaller firms</li>'
+            '<li>What is Noticehawk and how do I get these scored by email?</li></ul>'
+            '<h2>What it can and cannot do</h2><ul>'
+            '<li><strong>It searches the open tenders on this site</strong>, from Find a Tender, Contracts Finder and Public Contracts Scotland, and links to the official notice.</li>'
+            '<li><strong>It reads only.</strong> It has no access to accounts, and it cannot send or change anything.</li>'
+            '<li><strong>Scores, personal matching and written help are not in the connector.</strong> For those, <a href="/#start">start free</a>, or try a <a href="/tender-check/">tender check</a>.</li>'
+            '<li>Check the official notice before you bid. The assistant reads our list, and the notice is the authority.</li></ul></main>')
+    d = out / "ai-assistants"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(b.page(base, cfg, "/ai-assistants/", "Search UK tenders from Claude or ChatGPT | Noticehawk",
+        "Add the free Noticehawk connector to your AI assistant and search open UK construction, maintenance and cleaning tenders in plain English.", body))
+    return ["/ai-assistants/"]
