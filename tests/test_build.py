@@ -275,6 +275,9 @@ def test_market_reports_buyers_and_weekly_round_ups(tmp_path):
     assert "October 2026" in (out / "insights" / "index.html").read_text()
     buyer = (out / "buyers" / "kent-county-council" / "index.html").read_text()
     assert "Rocon Contractors Limited" in buyer and "Extra works package 0" in buyer and "3 of these contracts are due to end" in buyer
+    assert "How to win work from Kent County Council" in buyer and '"@type": "FAQPage"' in buyer
+    assert "Kent County Council tenders and contractors: who wins the work" in buyer
+    assert "/guides/getting-paid-on-public-contracts/" in buyer
     week = (out / "this-week" / rslug / "index.html").read_text()
     assert "3 public-sector construction" in week and "Extra works package 2" in week
     assert f"/this-week/{rslug}/" in (out / "this-week" / "index.html").read_text()

@@ -204,7 +204,7 @@ def buyer_page(b, cfg: dict, x: dict, path: str, open_rows: list[dict], region_p
     name = friendly(x["name"])
     n = int(x["awards"])
     cats = sorted((c for c in x.get("categories") or [] if c["name"] in b.CATEGORY_LABELS), key=lambda c: -int(c["n"]))
-    title = f"{name}: tenders, contracts and who wins them"
+    title = f"{name} tenders and contractors: who wins the work"
     lede = (f"{name} has reported {n} construction and building maintenance contract awards in the last two years"
             + (f", with a typical (median) value of {b.money(x['median'])}." if x.get("median") else "."))
     if cats:
@@ -235,14 +235,43 @@ def buyer_page(b, cfg: dict, x: dict, path: str, open_rows: list[dict], region_p
         e = int(x["ending_12m"])
         parts.append(f"<h2>Coming up</h2><p>{e} of these contract{'s are' if e != 1 else ' is'} due to end in the next 12 months, "
                      "so the work may be tendered again. The Professional plan lists contracts coming up for renewal in your region.</p>")
+    # How to win work: built only from figures already on this page
+    win = []
+    ws = x.get("winners") or []
+    if ws and n:
+        top = sum(int(w["n"]) for w in ws[:3])
+        win.append(f"The firms named most often won {top} of the {n} awards, so the work is spread across "
+                   + ("a small group of regulars." if top * 2 >= n else "many firms rather than one or two.")
+                   + " Look at who they are and how big they are before deciding whether to bid on your own or as a subcontractor.")
+    if x.get("median"):
+        win.append(f"A typical award is about {b.money(x['median'])}. If that is larger than a job you could deliver alone, "
+                   'look at <a href="/guides/working-as-a-subcontractor-on-public-projects/">subcontracting</a> or a smaller lot.')
+    if open_rows:
+        win.append(f"{len(open_rows)} tender{'s are' if len(open_rows) != 1 else ' is'} open now, listed above.")
+    parts.append(f"<h2>How to win work from {html.escape(name)}</h2><p>" + " ".join(win) + "</p>" if win else "")
+    parts.append("<ul><li><a href=\"/guides/tender-paperwork-checklist/\">The paperwork buyers ask for</a></li>"
+                 "<li><a href=\"/guides/health-and-safety-accreditations-for-tenders/\">Health and safety accreditations buyers accept</a></li>"
+                 "<li><a href=\"/guides/writing-a-tender-response-that-scores-well/\">Writing a tender response that scores well</a></li>"
+                 "<li><a href=\"/guides/getting-paid-on-public-contracts/\">Getting paid on public contracts</a></li></ul>")
+    faq = [(f"What does {name} buy?",
+            f"{name} has reported {n} construction and building maintenance awards in the last two years"
+            + (f", mostly {b.CATEGORY_LABELS[cats[0]['name']].lower()}" if cats else "") + "."),
+           (f"How do I find tenders from {name}?",
+            "Tenders are published on Find a Tender and Contracts Finder. Noticehawk lists the open ones on this page "
+            "and sends new ones for your region and type of work every Monday."),
+           (f"Who wins contracts from {name}?",
+            ("The firms named most often are " + ", ".join(friendly(w["name"]) for w in ws[:3]) + ". See the table above.") if ws
+            else "The notices do not always name the winning firm.")]
     region = x.get("region")
     if region and region in region_paths:
         parts.append(f'<p class="more"><a href="{region_paths[region]}">All open construction tenders {in_region(region)}</a> · '
                      '<a href="/buyers/">All buyers</a></p>')
     crumbs = [("Home", "/"), ("Buyers", "/buyers/"), (name, path)]
-    ld = {"@context": "https://schema.org", "@graph": [crumbs_ld(cfg, crumbs)]}
+    ld = {"@context": "https://schema.org", "@graph": [crumbs_ld(cfg, crumbs), {
+        "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]}
+    faq_html = "<h2>Common questions</h2>" + "".join(f"<h3>{html.escape(q)}</h3><p>{html.escape(a)}</p>" for q, a in faq)
     body = (b.HEADER + '<main id="main" class="doc wide">' + trail(crumbs) + f"<h1>{html.escape(title)}</h1>"
-            f'<p class="lede dark">{html.escape(lede)}</p>' + "".join(parts)
+            f'<p class="lede dark">{html.escape(lede)}</p>' + "".join(parts) + faq_html
             + '<h2>About these figures</h2><p>Counted from contract award notices this buyer published on Find a Tender and Contracts Finder '
             'in the last two years that we classify as construction or building maintenance. Values are as stated in the notices. '
             'Firms are named only where the notice identifies a company. Contains public sector information licensed under the Open Government Licence v3.0.</p>'
