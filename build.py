@@ -32,7 +32,7 @@ FAQ = [
     ("What is Noticehawk?",
      "Email alerts of UK public-sector tenders built for small construction, building maintenance and cleaning firms, sorted by trade, "
      "filtered to your regions and type of work and scored out of 100 for how well each suits a smaller firm. "
-     "The free plan sends up to 10 every Monday; paid plans send every match, with new ones each weekday."),
+     "The free plan sends up to 10 scored tenders every Monday and a Thursday top-up; paid plans send every match, with new ones each weekday."),
     ("Where do the tenders come from?",
      "From the official notice services: Find a Tender, Contracts Finder and Public Contracts Scotland. "
      "We check them every day and link each alert to the official notice."),
@@ -82,8 +82,10 @@ PLAN_MATRIX = [
     ("Regions", ["1", "1", "3", "All"]),
     ("Types of work", ["1", "1", "3", "All"]),
     ("Matching tenders in the Monday alert", ["Up to 10", "All", "All", "All"]),
+    ("A Thursday email with new matches (up to 5 on Free)", [Y, Y, Y, Y]),
     ("New matches by email each weekday", [N, Y, Y, Y]),
-    ("Score out of 100, the reasons, and our short read", [N, Y, Y, Y]),
+    ("Score out of 100 and the reason for it", [Y, Y, Y, Y]),
+    ("Our short read and what to check first", [N, Y, Y, Y]),
     ("Your tenders online, filtered by county, council or distance", [N, Y, Y, Y]),
     ("Scores tuned to your business: contract size, travel distance, specialisms and work to leave out", [N, Y, Y, Y]),
     ("A second email address, so a colleague gets the alerts too", [N, Y, Y, Y]),
@@ -696,7 +698,7 @@ def example_alert(stats: dict, updated_text: str) -> str:
             '<li><strong>The points line</strong> shows where the score came from, so you can see at a glance why a tender ranks where it does.</li>'
             '<li><strong>Check first</strong> flags anything the notice leaves out and anything that should give you pause, such as a short deadline.</li>'
             '<li><strong>Remind me</strong> adds the tender to your shortlist. You get a reminder seven days and two days before it closes.</li>'
-            '</ul><p>Free accounts get up to 10 tenders every Monday without the scores. Paid alerts also list contracts coming up for renewal, '
+            '</ul><p>Free accounts get up to 10 scored tenders every Monday, plus a Thursday top-up when new ones match. Paid alerts also list contracts coming up for renewal, '
             'and Professional and Premium add newly awarded contracts near you.</p>'
             '<div class="cta-box"><div><strong>Get this for your region.</strong><span>Up to 10 tenders every Monday free, no card needed.</span></div>'
             '<a class="btn" href="/#start">Start free</a></div></main>')
