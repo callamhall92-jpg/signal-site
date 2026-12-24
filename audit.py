@@ -91,6 +91,8 @@ def kind(path: str) -> str:
         return parts[0] + ("-item" if len(parts) > 1 else "")
     if parts[0] == "guides" and len(parts) == 2:
         return "guide"
+    if parts[0] == "templates" and len(parts) == 2:
+        return "template"
     if parts[0] == "tools" and len(parts) == 2:
         return "tool"
     return parts[0]
@@ -116,6 +118,7 @@ NEEDS = {
     "reports-item": [SIGNUP],
     "guide": [SIGNUP, BID],
     "tool": [SIGNUP, BID],
+    "template": [SIGNUP, BID, PRICE],
     "subcontract-work": [SIGNUP],
     "example-alert": [SIGNUP, BID],
 }

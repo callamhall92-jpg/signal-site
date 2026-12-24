@@ -16,6 +16,7 @@ from string import Template
 import content
 import extras
 import specialisms
+import tender_templates
 
 ROOT = Path(__file__).parent
 CATEGORY_LABELS = {
@@ -777,6 +778,8 @@ def write_guides(base: str, cfg: dict, out: Path, insight: bool) -> list[str]:
         (out / "guides" / slug_ / "index.html").write_text(page(base, cfg, f"/guides/{slug_}/", f"{title} | Noticehawk", desc, body, head))
         paths.append(f"/guides/{slug_}/")
     items = "".join(f'<li><a href="/guides/{s_}/">{html.escape(t)}</a><br><span class="muted">{html.escape(d)}</span></li>' for s_, t, d in GUIDES)
+    items = ('<li><a href="/templates/">Free tender templates</a><br>'
+             '<span class="muted">Cover letter, method statement, RAMS, social value statement, capability statement and more, to copy or download.</span></li>') + items
     if insight:
         items = ('<li><a href="/insights/">Monthly market reports</a><br>'
                  '<span class="muted">Construction contracts awarded by public bodies each month: values, types of work, buyers and winners.</span></li>'
@@ -1023,6 +1026,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
     guide_paths += extras.write_work(helpers, base, cfg, out, stats, pages, start_block(cfg, stats.get("rates")))
     guide_paths += tender_paths + extras.write_report(helpers, base, cfg, out, stats, updated_text, start_block(cfg, stats.get("rates")))
     guide_paths += specialisms.write(helpers, base, cfg, out, stats, updated_text)
+    guide_paths += tender_templates.write(helpers, base, cfg, out)
     guide_paths += extras.write_portals(helpers, base, cfg, out, stats, updated_text, start_block(cfg, stats.get("rates")))
     simple = ('<div class="night"><header><div class="wrap"><a class="brand" href="/"><i aria-hidden="true"></i>Noticehawk</a>'
               '</div></header></div><main id="main" class="doc"><h1>{h}</h1><p>{p}</p><p><a class="btn dark" href="/">Back to the homepage</a></p></main>')
@@ -1392,6 +1396,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         "a bid or no bid calculator (/tools/bid-or-no-bid/), a tender readiness check (/tools/tender-readiness-check/), and guides to council contracts for builders and cleaning tenders (/guides/).\n"
         "- Subcontract work board: contractors post work they want priced, free of charge; firms reply directly. No fee or commission.\n"
         "- Contracts by specialism (/contracts/): for painting, asbestos, fire safety, lifts, schools and 30 other kinds of work, the tenders open now, three years of awards, the biggest buyers, the firms that win most and the typical contract value, nationally and by region.\n"
+        "- Free templates (/templates/): tender cover letter, method statement, RAMS, social value statement, capability statement, contract case study, clarification question and feedback request, to copy or download.\n"
         "- Tender check: a written check of one tender for a one-off £39 (/tender-check/). AI assistants can search open tenders through a free connector (/ai-assistants/).\n"
         f"- Contact: {cfg['contact_email']}\n\n"
         "## Pages\n\n"
