@@ -87,7 +87,7 @@ def kind(path: str) -> str:
         return "board-post"
     if parts[0] == "tenders":
         return "tender-list"
-    if parts[0] in ("renewals", "frameworks", "this-week", "buyers", "suppliers", "insights", "reports", "example-alert"):
+    if parts[0] in ("contracts", "renewals", "frameworks", "this-week", "buyers", "suppliers", "insights", "reports", "example-alert"):
         return parts[0] + ("-item" if len(parts) > 1 else "")
     if parts[0] == "guides" and len(parts) == 2:
         return "guide"
@@ -106,6 +106,7 @@ NEEDS = {
     "tender": [SIGNUP, PRICE],           # bid writing is checked separately: it is left off when the tender closes within 4 days
     "board-post": [SIGNUP, BID, PRICE],
     "tender-list": [SIGNUP, BID, PRICE],
+    "contracts": [SIGNUP], "contracts-item": [SIGNUP, BID, PRICE],
     "renewals": [SIGNUP], "renewals-item": [SIGNUP, BID],
     "frameworks": [SIGNUP], "frameworks-item": [SIGNUP],
     "this-week": [SIGNUP, BID],

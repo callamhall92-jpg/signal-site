@@ -15,6 +15,7 @@ from string import Template
 
 import content
 import extras
+import specialisms
 
 ROOT = Path(__file__).parent
 CATEGORY_LABELS = {
@@ -990,7 +991,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         example_alert(stats, updated_text)))
     helpers = SimpleNamespace(bid_box=bid_box, price_box=price_box, HEADER=HEADER, CATEGORY_LABELS=CATEGORY_LABELS, NOTICE_PREFIXES=NOTICE_PREFIXES, money=money,
                               slug=slug, tidy_title=tidy_title, page=page, category_slug=category_slug, place_phrase=place_phrase,
-                              quick_signup=quick_signup, firm_cell=extras.firm_cell)
+                              quick_signup=quick_signup, firm_cell=extras.firm_cell, REGIONS=REGIONS)
     extras.setup_links(helpers, stats)
     extras.LISTS.clear()
     extras.LISTS.update(p["path"] for p in pages)
@@ -1021,6 +1022,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
     tender_paths = extras.write_tenders(helpers, base, cfg, out, stats, pages, start_block(cfg, stats.get("rates")))
     guide_paths += extras.write_work(helpers, base, cfg, out, stats, pages, start_block(cfg, stats.get("rates")))
     guide_paths += tender_paths + extras.write_report(helpers, base, cfg, out, stats, updated_text, start_block(cfg, stats.get("rates")))
+    guide_paths += specialisms.write(helpers, base, cfg, out, stats, updated_text)
     guide_paths += extras.write_portals(helpers, base, cfg, out, stats, updated_text, start_block(cfg, stats.get("rates")))
     simple = ('<div class="night"><header><div class="wrap"><a class="brand" href="/"><i aria-hidden="true"></i>Noticehawk</a>'
               '</div></header></div><main id="main" class="doc"><h1>{h}</h1><p>{p}</p><p><a class="btn dark" href="/">Back to the homepage</a></p></main>')
@@ -1108,7 +1110,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
                   + '</ul><h2 class="sub">By county and council area</h2><ul class="chips links">'
                   + "".join(f'<li><a href="{p["path"]}">{html.escape(p["place"])}<span>{len(p["rows"])}</span></a></li>'
                             for p in sorted((p for p in pages if p.get("place") and not p["category"]), key=lambda p: p["place"]))
-                  + '</ul>' + newest_html + faq_html + '<div class="cta-box"><div><strong>Get your tenders by email every Monday.</strong>'
+                  + '</ul>' + specialisms.hub_links(stats) + newest_html + faq_html + '<div class="cta-box"><div><strong>Get your tenders by email every Monday.</strong>'
                   '<span>Up to 10 every Monday free, or every matching tender with a score out of 100 from £29 a month.</span></div>'
                   '<a class="btn" href="/#start">Start free</a></div></main>')
     (out / "tenders").mkdir(exist_ok=True)
@@ -1389,6 +1391,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         "- Free without signing up: tender search (/tools/tender-search/), contracts coming up for renewal with the current holder (/renewals/), "
         "a bid or no bid calculator (/tools/bid-or-no-bid/), a tender readiness check (/tools/tender-readiness-check/), and guides to council contracts for builders and cleaning tenders (/guides/).\n"
         "- Subcontract work board: contractors post work they want priced, free of charge; firms reply directly. No fee or commission.\n"
+        "- Contracts by specialism (/contracts/): for painting, asbestos, fire safety, lifts, schools and 30 other kinds of work, the tenders open now, three years of awards, the biggest buyers, the firms that win most and the typical contract value, nationally and by region.\n"
         "- Tender check: a written check of one tender for a one-off £39 (/tender-check/). AI assistants can search open tenders through a free connector (/ai-assistants/).\n"
         f"- Contact: {cfg['contact_email']}\n\n"
         "## Pages\n\n"

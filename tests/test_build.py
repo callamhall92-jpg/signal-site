@@ -95,7 +95,7 @@ def test_listing_pages(tmp_path):
     assert "<h1>Roofing tenders in the South East</h1>" in both and "/tenders/roofing/scotland/" in both
     assert "Roofing tenders in Scotland" in (out / "tenders" / "roofing" / "scotland" / "index.html").read_text()
     site = (out / "sitemap.xml").read_text()
-    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1 + 13 + 16 + 3 + 1 + 1  # the last 1: the portals page; 16: supplier pages with 8+ contracts and the list; the last 1: a subcontract board post; 13: four renewals pages, five tools pages, the website tender list, bid writing, the tender check and the AI assistants page; 23: the supplier pages; 3: two tender pages and the figures report; fixed pages, plus one for each guide added since the first seven
+    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1 + 13 + 16 + 3 + 1 + 1 + 7  # 7: the specialisms hub, five specialisms and one region of one of them; the 1 before it: the portals page; 16: supplier pages with 8+ contracts and the list; the last 1: a subcontract board post; 13: four renewals pages, five tools pages, the website tender list, bid writing, the tender check and the AI assistants page; 23: the supplier pages; 3: two tender pages and the figures report; fixed pages, plus one for each guide added since the first seven
     assert 'id="work-form"' in (out / "post-work" / "index.html").read_text() and "/subcontract-work/" in site
     assert 'noindex' in (out / "post-work" / "manage" / "index.html").read_text()
     home = (out / "index.html").read_text()
@@ -631,3 +631,28 @@ def test_search_titles_say_contracts(tmp_path):
     assert long == "Design and professional tenders in Yorkshire and the Humber"
     assert len(long) <= 60
     assert build.search_title({"closing": True, "closing_region": "Wales", "rows": []}).startswith("Construction tenders closing soon")
+
+
+def test_specialism_pages(tmp_path):
+    stats = json.loads((ROOT / "tests" / "sample_stats.json").read_text())
+    out = tmp_path / "dist"
+    build.build(stats, CFG, out)
+    page = (out / "contracts" / "painting-and-decorating" / "index.html").read_text()
+    assert "<title>Painting and decorating tenders and contracts in the UK</title>" in page
+    assert "awarded 455 painting and decorating contracts" in page and "FAQPage" in page
+    assert "/tender/flat-roof-replacement-sports-hall-" in page                 # the open tender its pattern picks out
+    assert 'href="/contracts/painting-and-decorating/south-east/"' in page      # a region with enough awards
+    assert not (out / "contracts" / "painting-and-decorating" / "wales").exists()   # four awards: too few for a page
+    region = (out / "contracts" / "painting-and-decorating" / "south-east" / "index.html").read_text()
+    assert "<h1>Painting and decorating contracts in the South East</h1>" in region and "awarded 40 painting" in region
+    main = page[page.find("<main"):page.find("<footer")]
+    assert 'class="bid-box"' in main and "/tools/bid-pricing-worksheet/" in main and ('id="signup"' in main or 'id="quick-signup"' in main)
+    hub = (out / "contracts" / "index.html").read_text()
+    assert hub.count('href="/contracts/') >= 5 and 'href="/contracts/"' in (out / "tenders" / "index.html").read_text()
+    tender = next((out / "tender").glob("flat-roof-replacement-sports-hall-*/index.html")).read_text()
+    assert "Painting and decorating contracts: who buys and who wins" in tender
+    # too few specialisms in the data (an outage, an old database): no pages rather than a thin section
+    stats["specialisms"] = stats["specialisms"][:2]
+    out2 = tmp_path / "dist2"
+    build.build(stats, CFG, out2)
+    assert not (out2 / "contracts").exists()

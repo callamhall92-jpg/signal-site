@@ -636,6 +636,8 @@ def write_tenders(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[d
             more.append((f"All open tenders in {t['region']}", region_page["path"]))
         if LINKS["buyer"].get(content.buyer_key(t["buyer"])):
             more.append((f"What {buyer} buys and who wins", LINKS["buyer"][content.buyer_key(t["buyer"])]))
+        import specialisms                      # here, not at the top: that module imports this one
+        more += [(f"{lab} contracts: who buys and who wins", p) for lab, p in specialisms.for_title(stats, t["title"])]
         renewals = f"/renewals/{b.category_slug(t['category'])}/"
         more += ([(f"{label} contracts coming up for renewal", renewals)] if (out / renewals.strip("/") / "index.html").exists() else []) + [
                  ("Is it worth bidding? Two-minute calculator", "/tools/bid-or-no-bid/")]

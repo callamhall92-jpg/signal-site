@@ -41,7 +41,7 @@
    "value": 180000,
    "days": 19,
    "url": "https://www.find-tender.service.gov.uk/Notice/100001-2026",
-   "reason": "Code and title match; value £180,000; 19 days to bid; buyer says it suits smaller firms",
+   "reason": "Code and title match; value \u00a3180,000; 19 days to bid; buyer says it suits smaller firms",
    "parts": {
     "fit": [
      30,
@@ -1886,5 +1886,477 @@
     ]
    }
   ]
- }
+ },
+ "specialisms": [
+  {
+   "slug": "painting-and-decorating",
+   "label": "Painting and decorating",
+   "rx": "\\y(flat|painting)",
+   "not_rx": "portrait",
+   "uk": {
+    "n": 455,
+    "total": 40950000,
+    "median": 85000,
+    "under_100k": 227,
+    "valued": 453,
+    "last_year": 151,
+    "ending": 4,
+    "buyer_count": 6,
+    "buyers": [
+     {
+      "name": "LEEDS CITY COUNCIL",
+      "n": 5
+     },
+     {
+      "name": "KENT COUNTY COUNCIL",
+      "n": 3
+     },
+     {
+      "name": "HOME GROUP LIMITED",
+      "n": 2
+     }
+    ],
+    "winners": [
+     {
+      "name": "ALPHA ROOFING LIMITED",
+      "number": "01000000",
+      "n": 4,
+      "total": 300000
+     },
+     {
+      "name": "BRUSH & SONS LTD",
+      "number": "01234567",
+      "n": 2,
+      "total": 90000
+     }
+    ],
+    "recent": [
+     {
+      "title": "External painting programme 2026",
+      "buyer": "LEEDS CITY COUNCIL",
+      "region": "London",
+      "value": 120000,
+      "awarded": "2026-10-02",
+      "ends": "2028-10-01",
+      "supplier": "ALPHA ROOFING LIMITED",
+      "number": "01000000",
+      "url": "https://www.find-tender.service.gov.uk/Notice/000001-2026"
+     },
+     {
+      "title": "Redecoration of communal areas",
+      "buyer": "HOME GROUP LIMITED",
+      "region": "Wales",
+      "value": null,
+      "awarded": "2026-09-12",
+      "ends": null,
+      "supplier": null,
+      "number": null,
+      "url": "https://www.contractsfinder.service.gov.uk/notice/abc"
+     }
+    ]
+   },
+   "regions": {
+    "South East": {
+     "n": 40,
+     "total": 3600000,
+     "median": 85000,
+     "under_100k": 20,
+     "valued": 38,
+     "last_year": 13,
+     "ending": 4,
+     "buyer_count": 6,
+     "buyers": [
+      {
+       "name": "LEEDS CITY COUNCIL",
+       "n": 5
+      },
+      {
+       "name": "KENT COUNTY COUNCIL",
+       "n": 3
+      },
+      {
+       "name": "HOME GROUP LIMITED",
+       "n": 2
+      }
+     ],
+     "winners": [
+      {
+       "name": "ALPHA ROOFING LIMITED",
+       "number": "01000000",
+       "n": 4,
+       "total": 300000
+      },
+      {
+       "name": "BRUSH & SONS LTD",
+       "number": "01234567",
+       "n": 2,
+       "total": 90000
+      }
+     ],
+     "recent": [
+      {
+       "title": "External painting programme 2026",
+       "buyer": "LEEDS CITY COUNCIL",
+       "region": "South East",
+       "value": 120000,
+       "awarded": "2026-10-02",
+       "ends": "2028-10-01",
+       "supplier": "ALPHA ROOFING LIMITED",
+       "number": "01000000",
+       "url": "https://www.find-tender.service.gov.uk/Notice/000001-2026"
+      },
+      {
+       "title": "Redecoration of communal areas",
+       "buyer": "HOME GROUP LIMITED",
+       "region": "South East",
+       "value": null,
+       "awarded": "2026-09-12",
+       "ends": null,
+       "supplier": null,
+       "number": null,
+       "url": "https://www.contractsfinder.service.gov.uk/notice/abc"
+      }
+     ]
+    },
+    "Wales": {
+     "n": 4,
+     "total": 360000,
+     "median": 85000,
+     "under_100k": 2,
+     "valued": 2,
+     "last_year": 1,
+     "ending": 4,
+     "buyer_count": 6,
+     "buyers": [
+      {
+       "name": "LEEDS CITY COUNCIL",
+       "n": 5
+      },
+      {
+       "name": "KENT COUNTY COUNCIL",
+       "n": 3
+      },
+      {
+       "name": "HOME GROUP LIMITED",
+       "n": 2
+      }
+     ],
+     "winners": [
+      {
+       "name": "ALPHA ROOFING LIMITED",
+       "number": "01000000",
+       "n": 4,
+       "total": 300000
+      },
+      {
+       "name": "BRUSH & SONS LTD",
+       "number": "01234567",
+       "n": 2,
+       "total": 90000
+      }
+     ],
+     "recent": [
+      {
+       "title": "External painting programme 2026",
+       "buyer": "LEEDS CITY COUNCIL",
+       "region": "Wales",
+       "value": 120000,
+       "awarded": "2026-10-02",
+       "ends": "2028-10-01",
+       "supplier": "ALPHA ROOFING LIMITED",
+       "number": "01000000",
+       "url": "https://www.find-tender.service.gov.uk/Notice/000001-2026"
+      },
+      {
+       "title": "Redecoration of communal areas",
+       "buyer": "HOME GROUP LIMITED",
+       "region": "Wales",
+       "value": null,
+       "awarded": "2026-09-12",
+       "ends": null,
+       "supplier": null,
+       "number": null,
+       "url": "https://www.contractsfinder.service.gov.uk/notice/abc"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "slug": "spec-0",
+   "label": "Spec 0",
+   "rx": "zzzz",
+   "not_rx": null,
+   "uk": {
+    "n": 20,
+    "total": 1800000,
+    "median": 85000,
+    "under_100k": 10,
+    "valued": 18,
+    "last_year": 6,
+    "ending": 4,
+    "buyer_count": 6,
+    "buyers": [
+     {
+      "name": "LEEDS CITY COUNCIL",
+      "n": 5
+     },
+     {
+      "name": "KENT COUNTY COUNCIL",
+      "n": 3
+     },
+     {
+      "name": "HOME GROUP LIMITED",
+      "n": 2
+     }
+    ],
+    "winners": [
+     {
+      "name": "ALPHA ROOFING LIMITED",
+      "number": "01000000",
+      "n": 4,
+      "total": 300000
+     },
+     {
+      "name": "BRUSH & SONS LTD",
+      "number": "01234567",
+      "n": 2,
+      "total": 90000
+     }
+    ],
+    "recent": [
+     {
+      "title": "External painting programme 2026",
+      "buyer": "LEEDS CITY COUNCIL",
+      "region": "London",
+      "value": 120000,
+      "awarded": "2026-10-02",
+      "ends": "2028-10-01",
+      "supplier": "ALPHA ROOFING LIMITED",
+      "number": "01000000",
+      "url": "https://www.find-tender.service.gov.uk/Notice/000001-2026"
+     },
+     {
+      "title": "Redecoration of communal areas",
+      "buyer": "HOME GROUP LIMITED",
+      "region": "Wales",
+      "value": null,
+      "awarded": "2026-09-12",
+      "ends": null,
+      "supplier": null,
+      "number": null,
+      "url": "https://www.contractsfinder.service.gov.uk/notice/abc"
+     }
+    ]
+   },
+   "regions": {}
+  },
+  {
+   "slug": "spec-1",
+   "label": "Spec 1",
+   "rx": "zzzz",
+   "not_rx": null,
+   "uk": {
+    "n": 20,
+    "total": 1800000,
+    "median": 85000,
+    "under_100k": 10,
+    "valued": 18,
+    "last_year": 6,
+    "ending": 4,
+    "buyer_count": 6,
+    "buyers": [
+     {
+      "name": "LEEDS CITY COUNCIL",
+      "n": 5
+     },
+     {
+      "name": "KENT COUNTY COUNCIL",
+      "n": 3
+     },
+     {
+      "name": "HOME GROUP LIMITED",
+      "n": 2
+     }
+    ],
+    "winners": [
+     {
+      "name": "ALPHA ROOFING LIMITED",
+      "number": "01000000",
+      "n": 4,
+      "total": 300000
+     },
+     {
+      "name": "BRUSH & SONS LTD",
+      "number": "01234567",
+      "n": 2,
+      "total": 90000
+     }
+    ],
+    "recent": [
+     {
+      "title": "External painting programme 2026",
+      "buyer": "LEEDS CITY COUNCIL",
+      "region": "London",
+      "value": 120000,
+      "awarded": "2026-10-02",
+      "ends": "2028-10-01",
+      "supplier": "ALPHA ROOFING LIMITED",
+      "number": "01000000",
+      "url": "https://www.find-tender.service.gov.uk/Notice/000001-2026"
+     },
+     {
+      "title": "Redecoration of communal areas",
+      "buyer": "HOME GROUP LIMITED",
+      "region": "Wales",
+      "value": null,
+      "awarded": "2026-09-12",
+      "ends": null,
+      "supplier": null,
+      "number": null,
+      "url": "https://www.contractsfinder.service.gov.uk/notice/abc"
+     }
+    ]
+   },
+   "regions": {}
+  },
+  {
+   "slug": "spec-2",
+   "label": "Spec 2",
+   "rx": "zzzz",
+   "not_rx": null,
+   "uk": {
+    "n": 20,
+    "total": 1800000,
+    "median": 85000,
+    "under_100k": 10,
+    "valued": 18,
+    "last_year": 6,
+    "ending": 4,
+    "buyer_count": 6,
+    "buyers": [
+     {
+      "name": "LEEDS CITY COUNCIL",
+      "n": 5
+     },
+     {
+      "name": "KENT COUNTY COUNCIL",
+      "n": 3
+     },
+     {
+      "name": "HOME GROUP LIMITED",
+      "n": 2
+     }
+    ],
+    "winners": [
+     {
+      "name": "ALPHA ROOFING LIMITED",
+      "number": "01000000",
+      "n": 4,
+      "total": 300000
+     },
+     {
+      "name": "BRUSH & SONS LTD",
+      "number": "01234567",
+      "n": 2,
+      "total": 90000
+     }
+    ],
+    "recent": [
+     {
+      "title": "External painting programme 2026",
+      "buyer": "LEEDS CITY COUNCIL",
+      "region": "London",
+      "value": 120000,
+      "awarded": "2026-10-02",
+      "ends": "2028-10-01",
+      "supplier": "ALPHA ROOFING LIMITED",
+      "number": "01000000",
+      "url": "https://www.find-tender.service.gov.uk/Notice/000001-2026"
+     },
+     {
+      "title": "Redecoration of communal areas",
+      "buyer": "HOME GROUP LIMITED",
+      "region": "Wales",
+      "value": null,
+      "awarded": "2026-09-12",
+      "ends": null,
+      "supplier": null,
+      "number": null,
+      "url": "https://www.contractsfinder.service.gov.uk/notice/abc"
+     }
+    ]
+   },
+   "regions": {}
+  },
+  {
+   "slug": "spec-3",
+   "label": "Spec 3",
+   "rx": "zzzz",
+   "not_rx": null,
+   "uk": {
+    "n": 20,
+    "total": 1800000,
+    "median": 85000,
+    "under_100k": 10,
+    "valued": 18,
+    "last_year": 6,
+    "ending": 4,
+    "buyer_count": 6,
+    "buyers": [
+     {
+      "name": "LEEDS CITY COUNCIL",
+      "n": 5
+     },
+     {
+      "name": "KENT COUNTY COUNCIL",
+      "n": 3
+     },
+     {
+      "name": "HOME GROUP LIMITED",
+      "n": 2
+     }
+    ],
+    "winners": [
+     {
+      "name": "ALPHA ROOFING LIMITED",
+      "number": "01000000",
+      "n": 4,
+      "total": 300000
+     },
+     {
+      "name": "BRUSH & SONS LTD",
+      "number": "01234567",
+      "n": 2,
+      "total": 90000
+     }
+    ],
+    "recent": [
+     {
+      "title": "External painting programme 2026",
+      "buyer": "LEEDS CITY COUNCIL",
+      "region": "London",
+      "value": 120000,
+      "awarded": "2026-10-02",
+      "ends": "2028-10-01",
+      "supplier": "ALPHA ROOFING LIMITED",
+      "number": "01000000",
+      "url": "https://www.find-tender.service.gov.uk/Notice/000001-2026"
+     },
+     {
+      "title": "Redecoration of communal areas",
+      "buyer": "HOME GROUP LIMITED",
+      "region": "Wales",
+      "value": null,
+      "awarded": "2026-09-12",
+      "ends": null,
+      "supplier": null,
+      "number": null,
+      "url": "https://www.contractsfinder.service.gov.uk/notice/abc"
+     }
+    ]
+   },
+   "regions": {}
+  }
+ ]
 }
