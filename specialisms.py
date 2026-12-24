@@ -96,7 +96,7 @@ def write(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: str) ->
         head = ["Contract", "Buyer", "Won by"] + (["Region"] if show_region else []) + ["Value", "Awarded"]
         return content.table(head, [
             [f'<a href="{html.escape(r["url"], quote=True)}" rel="noopener">{html.escape(b.tidy_title(r["title"]))}</a>',
-             extras.buyer_cell(r["buyer"]), extras.firm_cell(r["supplier"]) if r.get("supplier") else "More than one firm"]
+             extras.buyer_cell(r["buyer"]), extras.firm_cell(r["supplier"]) if r.get("supplier") else (f'{int(r["firms"])} firms' if int(r.get("firms") or 0) > 1 else "Not named")]
             + ([html.escape(r.get("region") or "")] if show_region else [])
             + [b.money(r.get("value")) if r.get("value") else "", extras._ends(r["awarded"])]
             for r in rows], nums=(4 if show_region else 3,))
@@ -116,7 +116,7 @@ def write(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: str) ->
                     f'<li>{extras.buyer_cell(x["name"])}: {x["n"]} {"contract" if x["n"] == 1 else "contracts"}</li>' for x in buyers) + '</ul>') if buyers else '')
                 + (('<h2 class="sub">Who wins most</h2><ul>' + "".join(
                     f'<li>{extras.firm_cell(x["name"])}: {x["n"]} contracts' + (f', {b.money(x["total"])}' if (x.get("total") or 0) >= 1000 else '') + '</li>'
-                    for x in winners) + '</ul><p class="fine">Contracts awarded to one firm alone. Places on frameworks and shared awards are left out.</p>') if winners else ''))
+                    for x in winners) + '</ul><p class="fine">Counts the notices that name each firm as a winner. Frameworks that give one ceiling value for several firms are left out.</p>') if winners else ''))
 
     hub = [("Home", "/"), ("Contracts by specialism", "/contracts/")]
     counts: dict[str, int] = {}
@@ -155,7 +155,7 @@ def write(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: str) ->
                 + f'<p class="lede dark">UK public bodies awarded {int(uk["n"]):,} {html.escape(ph)} contracts in the last three years'
                 + (f', worth {b.money(uk["total"])} in total' if (uk.get("total") or 0) >= 1000 else '') + '. '
                 + (f'The typical contract was {median}. ' if median else '')
-                + (f'{len(live)} {"is" if len(live) == 1 else "are"} open to bid for today. ' if live else '')
+                + (f'{len(live)} {"is" if len(live) == 1 else "are"} open for bids today. ' if live else '')
                 + f'Counted on {html.escape(updated_text)} from published award notices.</p>'
                 + facts(uk, "")
                 + f'<h2 class="sub" id="open">Open {html.escape(ph)} tenders</h2>'
@@ -190,7 +190,7 @@ def write(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: str) ->
                      + f'<p class="lede dark">Public bodies {html.escape(where)} awarded {int(a["n"]):,} {html.escape(ph)} contracts in the last three years'
                      + (f', worth {b.money(a["total"])} in total' if (a.get("total") or 0) >= 1000 else '') + '. '
                      + (f'The typical contract was {rmedian}. ' if rmedian else '')
-                     + (f'{len(rlive)} {"is" if len(rlive) == 1 else "are"} open to bid for today. ' if rlive else '')
+                     + (f'{len(rlive)} {"is" if len(rlive) == 1 else "are"} open for bids today. ' if rlive else '')
                      + f'Counted on {html.escape(updated_text)} from published award notices.</p>'
                      + facts(a, "here ")
                      + f'<h2 class="sub" id="open">Open {html.escape(ph)} tenders {html.escape(where)}</h2>'
