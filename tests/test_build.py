@@ -95,7 +95,7 @@ def test_listing_pages(tmp_path):
     assert "<h1>Roofing tenders in the South East</h1>" in both and "/tenders/roofing/scotland/" in both
     assert "Roofing tenders in Scotland" in (out / "tenders" / "roofing" / "scotland" / "index.html").read_text()
     site = (out / "sitemap.xml").read_text()
-    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1 + 13 + 16 + 3 + 1 + 1 + 7 + 9 + 1  # the last 1: the annual review; 9: the templates hub and eight templates; 7: the specialisms hub, five specialisms and one region of one of them; the 1 before it: the portals page; 16: supplier pages with 8+ contracts and the list; the last 1: a subcontract board post; 13: four renewals pages, five tools pages, the website tender list, bid writing, the tender check and the AI assistants page; 23: the supplier pages; 3: two tender pages and the figures report; fixed pages, plus one for each guide added since the first seven
+    assert "/tenders/roofing/south-east/" in site and site.count("<url>") == 7 + 8 + 5 + 3 + 3 + (len(build.GUIDES) - 7) + len(build.ANSWERS) + 1 + 13 + 16 + 3 + 1 + 1 + 7 + 9 + 1 + 15  # 15: the glossary hub and 14 terms; the 1 before it: the annual review; 9: the templates hub and eight templates; 7: the specialisms hub, five specialisms and one region of one of them; the 1 before it: the portals page; 16: supplier pages with 8+ contracts and the list; the last 1: a subcontract board post; 13: four renewals pages, five tools pages, the website tender list, bid writing, the tender check and the AI assistants page; 23: the supplier pages; 3: two tender pages and the figures report; fixed pages, plus one for each guide added since the first seven
     assert 'id="work-form"' in (out / "post-work" / "index.html").read_text() and "/subcontract-work/" in site
     assert 'noindex' in (out / "post-work" / "manage" / "index.html").read_text()
     home = (out / "index.html").read_text()
@@ -705,3 +705,19 @@ def test_annual_review(tmp_path):
     build.build(stats, CFG, out2)
     assert not (out2 / "reports" / "public-construction-contracts-2026").exists()
     assert "public-construction-contracts-2026" not in (out2 / "reports" / "who-wins-public-construction-work" / "index.html").read_text()
+
+
+def test_glossary_pages(tmp_path):
+    import glossary
+    out = tmp_path / "dist"
+    build.build(json.loads((ROOT / "tests" / "sample_stats.json").read_text()), CFG, out)
+    assert len(glossary.T) == 14 and len({t["slug"] for t in glossary.T}) == 14
+    for t in glossary.T:
+        page = (out / "glossary" / t["slug"] / "index.html").read_text()
+        main = page[page.find("<main"):page.find("<footer")]
+        assert len(t["short"]) >= 150 and len(t["meet"]) >= 200 and len(t["do"]) == 3, t["slug"]
+        assert t["source"][1].startswith(("https://www.gov.uk/", "https://www.legislation.gov.uk/")) and t["source"][1] in main
+        assert "DefinedTerm" in page and "not legal advice" in main
+        assert 'class="bid-box"' in main and "/tools/bid-pricing-worksheet/" in main and ('id="signup"' in main or 'id="quick-signup"' in main)
+    assert "at least eight working days" in (out / "glossary" / "standstill-period" / "index.html").read_text()
+    assert (out / "glossary" / "index.html").read_text().count('href="/glossary/') >= 14
