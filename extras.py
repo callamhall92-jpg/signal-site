@@ -640,6 +640,8 @@ def write_tenders(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[d
     paths: list[str] = []
     today = date.fromisoformat(str(stats["generated_at"])[:10])
     by_place = {(p["category"], p["region"]): p for p in pages if not p.get("place")}
+    # County and council pages that exist in this build: (slug, work type or None) -> page. Only these are linked.
+    areas = {(b.slug(p["place"]), p["category"]): p for p in pages if p.get("place")}
     # The same tender is sometimes published more than once (a new notice, a correction). Each copy keeps its page so
     # links work, but points search engines at one: the copy with the latest closing date, newest first.
     same: dict[tuple, str] = {}
@@ -670,6 +672,15 @@ def write_tenders(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[d
         region_page = by_place.get((None, t.get("region")))
         if region_page:
             more.append((f"All open tenders in {t['region']}", region_page["path"]))
+        # Link to the county or council page this tender sits in (people search "<work> contracts <county>").
+        for raw in (t.get("county"), t.get("council")):
+            area = (raw or "").split(",")[0].strip()
+            if area and (b.slug(area), None) in areas:
+                more.append((f"All open construction tenders and contracts in {area}", areas[(b.slug(area), None)]["path"]))
+                work_area = areas.get((b.slug(area), t["category"]))
+                if work_area:
+                    more.append((f"{label} tenders and contracts in {area}", work_area["path"]))
+                break
         if LINKS["buyer"].get(content.buyer_key(t["buyer"])):
             more.append((f"What {buyer} buys and who wins", LINKS["buyer"][content.buyer_key(t["buyer"])]))
         import specialisms                      # here, not at the top: that module imports this one

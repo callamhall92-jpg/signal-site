@@ -723,3 +723,20 @@ def test_glossary_pages(tmp_path):
         assert 'class="bid-box"' in main and "/tools/bid-pricing-worksheet/" in main and ('id="signup"' in main or 'id="quick-signup"' in main)
     assert "at least eight working days" in (out / "glossary" / "standstill-period" / "index.html").read_text()
     assert (out / "glossary" / "index.html").read_text().count('href="/glossary/') >= 14
+
+
+def test_tender_pages_link_to_their_county_pages(tmp_path):
+    import copy
+    stats = copy.deepcopy(STATS)
+    base = stats["listings"][0]
+    stats["listings"] = stats["listings"] + [dict(base, title=f"Job {i}", place="Kent") for i in range(3)]
+    build.build(stats, CFG, tmp_path / "dist")
+    out = tmp_path / "dist"
+    work = build.category_slug(base["category"])
+    assert (out / "tenders" / "in" / "kent" / work / "index.html").exists()
+    page = next((p / "index.html").read_text() for p in (out / "tender").iterdir() if p.name.endswith("-ab12cd34"))
+    assert 'href="/tenders/in/kent/"' in page and f'href="/tenders/in/kent/{work}/"' in page
+    # no county page in this build: no link
+    build.build(STATS, CFG, tmp_path / "dist2")
+    page = next((p / "index.html").read_text() for p in (tmp_path / "dist2" / "tender").iterdir() if p.name.endswith("-ab12cd34"))
+    assert "/tenders/in/" not in page
