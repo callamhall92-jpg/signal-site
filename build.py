@@ -1529,7 +1529,7 @@ def main() -> int:
         stats = json.loads(Path(sys.argv[1]).read_text())
     else:
         req = urllib.request.Request(cfg["stats_url"], headers={"User-Agent": "noticehawk-site-build"})
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        with urllib.request.urlopen(req, timeout=150) as resp:
             stats = json.loads(resp.read())
     if int(stats["open_count"]) < 20:
         print(f"Refusing to publish: only {stats['open_count']} open tenders, which suggests a data fault.")

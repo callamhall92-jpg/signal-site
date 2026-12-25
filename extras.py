@@ -460,6 +460,9 @@ def tender_path(b, t: dict) -> str:
     return f"/tender/{name}-{t['id']}/"
 
 
+SPECIALISM_PAGES: set[str] = set()   # the specialisms with a page in this build, so firm pages only link to those
+
+
 def setup_links(b, stats: dict) -> None:
     for d in LINKS.values():
         d.clear()
@@ -469,6 +472,9 @@ def setup_links(b, stats: dict) -> None:
         LINKS["supplier"].setdefault(firm_key(s["name"]), f"/suppliers/{supplier_slug(s)}/")
     buyers = [x for x in stats.get("buyers") or [] if x.get("name") and int(x.get("awards") or 0) >= 8]
     LINKS["buyer"].update(content.buyer_slugs(b, buyers))
+    import specialisms                      # here, not at the top: that module imports this one
+    SPECIALISM_PAGES.clear()
+    SPECIALISM_PAGES.update(s["slug"] for s in specialisms.valid(stats))
 
 
 def firm_cell(name: str) -> str:
@@ -533,6 +539,29 @@ def write_suppliers(b, base: str, cfg: dict, out: Path, stats: dict, updated_tex
             [[f'<a href="{html.escape(r["url"], quote=True)}" rel="noopener">{html.escape(b.tidy_title(r["title"]))}</a>',
               buyer_cell(r["buyer"]), b.money(r.get("value")), _ends(r["awarded"]), _ends(r["ends"]) if r.get("ends") else ""]
              for r in rows], nums=(2,))
+        ending_rows = [r for r in s.get("ending_rows") or [] if str(r.get("url", "")).startswith("https://")]
+        ending_html = ""
+        if ending_rows:
+            ending_html = ('<h2 class="sub">Contracts ending soon</h2>'
+                           '<p>Held by this firm and due to end in the next 18 months. Most public contracts are put out to tender again, often several months before the end date.</p>'
+                           + content.table(["Contract", "Buyer", "Value", "Ends"],
+                                           [[f'<a href="{html.escape(r["url"], quote=True)}" rel="noopener">{html.escape(b.tidy_title(r["title"]))}</a>',
+                                             buyer_cell(r["buyer"]), b.money(r.get("value")), _ends(r["ends"])] for r in ending_rows], nums=(2,)))
+        years = sorted((int(y), int(n)) for y, n in (s.get("years") or {}).items() if str(y).isdigit())
+        size_html = ""
+        if s.get("median") and len(years) >= 1:
+            size_html = ('<h2 class="sub">Size and pace</h2><p>'
+                         + f'The typical contract was worth {b.money(s["median"])}'
+                         + (f', and the largest {b.money(s["largest"])}' if (s.get("largest") or 0) > (s.get("median") or 0) else '') + '. '
+                         + 'By year of award: ' + ", ".join(f'{n} in {y}' for y, n in years) + '.</p>')
+        specs = [x for x in s.get("specialisms") or [] if x.get("slug") and x.get("label")]
+        spec_html = ('<h2 class="sub">Specialist work</h2><ul class="chips links">' + "".join(
+            f'<li><a href="/contracts/{html.escape(x["slug"])}/">{html.escape(x["label"])}<span>{int(x["n"])}</span></a></li>'
+            for x in specs if x["slug"] in SPECIALISM_PAGES) + '</ul>') if any(x["slug"] in SPECIALISM_PAGES for x in specs) else ''
+        rivals = [x for x in s.get("rivals") or [] if firm_key(x.get("name") or "") in LINKS["supplier"]]
+        rival_html = ('<h2 class="sub">Firms that win similar work from the same buyers</h2><ul>' + "".join(
+            f'<li>{firm_cell(x["name"])}: {int(x["n"])} {"contract" if int(x["n"]) == 1 else "contracts"} from '
+            f'{int(x["buyers"])} of the same {"buyer" if int(x["buyers"]) == 1 else "buyers"}</li>' for x in rivals) + '</ul>') if rivals else ''
         top = cats[0]["name"] if cats else None
         same = (f'<a href="{list_path(b, top)}">open {html.escape(label(top).lower())} tenders</a>' if top and list_path(b, top) != "/tenders/" else '<a href="/tenders/">open tenders</a>')
         lede = (f'{html.escape(name)} has been awarded {s["n"]} public-sector contracts on its own in the last three years'
@@ -547,10 +576,12 @@ def write_suppliers(b, base: str, cfg: dict, out: Path, stats: dict, updated_tex
                 + f'<div><b>{len(buyers)}{"+" if len(buyers) >= 6 else ""}</b><span>public buyers</span></div>'
                 + (f'<div><b>{s["ending"]}</b><span>ending in the next 18 months</span></div>' if s.get("ending") else '') + '</div>'
                 + '<h2 class="sub">Most recent contracts</h2>' + table
+                + ending_html + size_html
                 + (('<h2 class="sub">Who it works for</h2><ul>' + "".join(
                     f'<li>{buyer_cell(x["name"])}: {x["n"]} {"contract" if x["n"] == 1 else "contracts"}</li>' for x in buyers) + '</ul>') if buyers else '')
                 + (('<h2 class="sub">Type of work</h2><ul class="chips links">' + "".join(
                     f'<li><a href="{list_path(b, c["name"])}">{html.escape(label(c["name"]))}<span>{c["n"]}</span></a></li>' for c in cats) + '</ul>') if cats else '')
+                + spec_html + rival_html
                 + f'<h2 class="sub">Bidding for the same work</h2><p>These contracts were all advertised publicly, and most will be put out to tender again when they end. '
                   f'See {same}, or the <a href="/renewals/">contracts coming up for renewal</a>.</p>'
                 + f'<p class="fine">Company number {html.escape(s["number"])}, as given in the award notices. Only contracts awarded to this company alone are counted: places on frameworks and shared awards are left out, '

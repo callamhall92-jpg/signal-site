@@ -423,6 +423,48 @@
      "ends": "2027-03-31",
      "url": "https://www.find-tender.service.gov.uk/Notice/0002-2026"
     }
+   ],
+   "ending_rows": [
+    {
+     "title": "Responsive roofing repairs term contract",
+     "buyer": "LEEDS CITY COUNCIL",
+     "value": 240000,
+     "ends": "2027-09-30",
+     "url": "https://www.find-tender.service.gov.uk/Notice/000777-2025"
+    }
+   ],
+   "median": 85000,
+   "largest": 410000,
+   "years": {
+    "2024": 3,
+    "2025": 4,
+    "2026": 5
+   },
+   "specialisms": [
+    {
+     "slug": "painting-and-decorating",
+     "label": "Painting and decorating",
+     "n": 3
+    },
+    {
+     "slug": "not-a-page",
+     "label": "Nope",
+     "n": 2
+    }
+   ],
+   "rivals": [
+    {
+     "number": "01000001",
+     "name": "Firm 1 Building Ltd",
+     "buyers": 2,
+     "n": 5
+    },
+    {
+     "number": "09999999",
+     "name": "NOT LISTED LTD",
+     "buyers": 1,
+     "n": 1
+    }
    ]
   },
   {

@@ -671,3 +671,19 @@ def test_template_pages(tmp_path):
         assert (out / "templates" / t["slug"] / f"{t['slug']}-template.doc").read_text().startswith("<html>")
         assert 'class="bid-box"' in main and "/tools/bid-pricing-worksheet/" in main and ('id="signup"' in main or 'id="quick-signup"' in main)
     assert (out / "templates" / "index.html").read_text().count('href="/templates/') >= 8
+
+
+def test_supplier_pages_show_what_ends_who_competes_and_specialisms(tmp_path):
+    stats = json.loads((ROOT / "tests" / "sample_stats.json").read_text())
+    out = tmp_path / "dist"
+    build.build(stats, CFG, out)
+    import extras
+    first, other = stats["suppliers"][0], stats["suppliers"][1]
+    page = (out / "suppliers" / extras.supplier_slug(first) / "index.html").read_text()
+    assert "Contracts ending soon" in page and "Responsive roofing repairs term contract" in page and "September 2027" in page
+    assert "typical contract was worth £85k" in page and "3 in 2024, 4 in 2025, 5 in 2026" in page
+    assert 'href="/contracts/painting-and-decorating/"' in page and "not-a-page" not in page      # only specialisms with a page
+    assert f'href="/suppliers/{extras.supplier_slug(other)}/"' in page and "5 contracts from 2 of the same buyers" in page
+    assert "NOT LISTED" not in page                                                               # a rival without a page is left out
+    plain = (out / "suppliers" / extras.supplier_slug(other) / "index.html").read_text()         # older data without the new fields
+    assert "Contracts ending soon" not in plain and "Size and pace" not in plain
