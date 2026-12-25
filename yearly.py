@@ -97,7 +97,7 @@ def write(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: str, st
             + '<h2>Month by month</h2>' + content.table(["Month", "Notices", ""], month_rows, nums=(1,))
             + '<h2>How these figures are worked out</h2><ul>'
               '<li>The source is award notices published on Find a Tender, Contracts Finder and Public Contracts Scotland, for work we classify as construction, building maintenance or cleaning.</li>'
-              '<li>A notice is counted once, however many lots or firms it names, in the month the contract was awarded.</li>'
+              '<li>A notice is counted once in the total, however many lots or firms it names. One whose lots fall under two types of work, or were awarded in two months, appears under each, so those tables add up to slightly more than the total.</li>'
               '<li>Values use awards between £1,000 and £50 million and leave out framework ceilings. "Typical" means the median: half were worth more, half less.</li>'
               '<li>Public bodies do not have to publish every small contract, so the smallest work is under-counted.</li></ul>'
             + f'<h2>Using these figures</h2><p>You are welcome to quote them. Please credit Noticehawk and link to this page: {html.escape(cfg["site_url"])}{path}. '
