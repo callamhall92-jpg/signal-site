@@ -2400,5 +2400,173 @@
    },
    "regions": {}
   }
- ]
+ ],
+ "year": {
+  "year": 2026,
+  "to": "2026-12-25",
+  "notices": 12660,
+  "buyers": 1650,
+  "valued": 11572,
+  "value": 15328273900,
+  "median": 145000,
+  "under_100k": 41,
+  "under_250k": 62,
+  "over_1m": 18,
+  "firms": 6291,
+  "one_win_firms": 68,
+  "firms_5plus": 437,
+  "by_month": [
+   {
+    "month": 1,
+    "n": 1070
+   },
+   {
+    "month": 2,
+    "n": 1030
+   },
+   {
+    "month": 3,
+    "n": 1448
+   },
+   {
+    "month": 4,
+    "n": 1014
+   },
+   {
+    "month": 5,
+    "n": 915
+   },
+   {
+    "month": 6,
+    "n": 1259
+   },
+   {
+    "month": 7,
+    "n": 1359
+   },
+   {
+    "month": 8,
+    "n": 1029
+   },
+   {
+    "month": 9,
+    "n": 1133
+   },
+   {
+    "month": 10,
+    "n": 1006
+   },
+   {
+    "month": 11,
+    "n": 875
+   },
+   {
+    "month": 12,
+    "n": 568
+   }
+  ],
+  "by_category": [
+   {
+    "category": "groundworks_civils",
+    "n": 2582,
+    "median": 130556
+   },
+   {
+    "category": "refurbishment",
+    "n": 2480,
+    "median": 136610
+   },
+   {
+    "category": "roofing",
+    "n": 937,
+    "median": 178990
+   },
+   {
+    "category": "new_build",
+    "n": 490,
+    "median": 708577
+   }
+  ],
+  "by_region": [
+   {
+    "region": "London",
+    "n": 1934,
+    "median": 191667
+   },
+   {
+    "region": "South East",
+    "n": 1809,
+    "median": 106550
+   },
+   {
+    "region": "North West",
+    "n": 1456,
+    "median": 149135
+   },
+   {
+    "region": "South West",
+    "n": 1291,
+    "median": 98165
+   },
+   {
+    "region": "Wales",
+    "n": 622,
+    "median": 130228
+   },
+   {
+    "region": "Scotland",
+    "n": 339,
+    "median": 553241
+   }
+  ],
+  "top_buyers": [
+   {
+    "name": "LEEDS CITY COUNCIL",
+    "n": 79
+   },
+   {
+    "name": "KENT COUNTY COUNCIL",
+    "n": 83
+   }
+  ],
+  "top_winners": [
+   {
+    "name": "ALPHA ROOFING LIMITED",
+    "n": 41,
+    "total": 4100000
+   },
+   {
+    "name": "SOMEONE ELSE LTD",
+    "n": 30,
+    "total": 0
+   }
+  ],
+  "specialisms": [
+   {
+    "slug": "painting-and-decorating",
+    "label": "Painting and decorating",
+    "n": 100
+   },
+   {
+    "slug": "spec-0",
+    "label": "Spec 0",
+    "n": 99
+   },
+   {
+    "slug": "spec-1",
+    "label": "Spec 1",
+    "n": 98
+   },
+   {
+    "slug": "spec-2",
+    "label": "Spec 2",
+    "n": 97
+   },
+   {
+    "slug": "spec-3",
+    "label": "Spec 3",
+    "n": 96
+   }
+  ]
+ }
 }

@@ -17,6 +17,7 @@ import content
 import extras
 import specialisms
 import tender_templates
+import yearly
 
 ROOT = Path(__file__).parent
 CATEGORY_LABELS = {
@@ -1027,6 +1028,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
     guide_paths += tender_paths + extras.write_report(helpers, base, cfg, out, stats, updated_text, start_block(cfg, stats.get("rates")))
     guide_paths += specialisms.write(helpers, base, cfg, out, stats, updated_text)
     guide_paths += tender_templates.write(helpers, base, cfg, out)
+    guide_paths += yearly.write(helpers, base, cfg, out, stats, updated_text, start_block(cfg, stats.get("rates")))
     guide_paths += extras.write_portals(helpers, base, cfg, out, stats, updated_text, start_block(cfg, stats.get("rates")))
     simple = ('<div class="night"><header><div class="wrap"><a class="brand" href="/"><i aria-hidden="true"></i>Noticehawk</a>'
               '</div></header></div><main id="main" class="doc"><h1>{h}</h1><p>{p}</p><p><a class="btn dark" href="/">Back to the homepage</a></p></main>')
@@ -1414,6 +1416,7 @@ def build(stats: dict, cfg: dict, out: Path, previous: set[str] | None = None) -
         + "".join(f"- [{listing_title(p)}]({cfg['site_url']}{p['path']})\n" for p in pages if p.get("place"))
         + (f"- [Monthly market reports]({cfg['site_url']}/insights/): construction contracts awarded by UK public bodies each month, nationally and by region: counts, typical values, types of work, busiest buyers and most frequent winners\n" if insight else "")
         + (f"- [Who wins public construction work: the figures]({cfg['site_url']}/reports/who-wins-public-construction-work/): a rolling 12-month count of public construction, maintenance and cleaning contracts, their typical value and how widely the work is spread. Free to quote with a link.\n" if stats.get("report") else "")
+        + (f"- [UK public construction contracts in {int(stats['year']['year'])}: the year in figures]({cfg['site_url']}{yearly.path_for(int(stats['year']['year']))}): one calendar year of award notices by trade, specialism, region, buyer, winner and month. Free to quote with a link.\n" if yearly.valid(stats) else "")
         + (f"- Every open tender has its own page under {cfg['site_url']}/tender/ with the buyer, value, closing date, what the buyer says and a link to the official notice ({len(tender_paths)} pages).\n" if tender_paths else "")
         + (f"- [Who wins public work]({cfg['site_url']}/suppliers/): {len(supplier_paths) - 1} pages, one per firm with three or more public contracts in three years: what it won, from whom and for how much\n" if supplier_paths else "")
         + (f"- [Public buyers]({cfg['site_url']}/buyers/): {made['buyers']} pages, one per public body, with what it awards, who wins and open tenders\n" if made["buyers"] else "")

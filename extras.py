@@ -706,6 +706,13 @@ def write_tenders(b, base: str, cfg: dict, out: Path, stats: dict, pages: list[d
 
 # ---------- the figures: who wins public construction work ----------
 
+def _year_link(stats: dict) -> str:
+    import yearly                           # here, not at the top: that module imports this one
+    y = yearly.valid(stats)
+    return (f'<p>For one calendar year at a fixed address, see <a href="{yearly.path_for(int(y["year"]))}">UK public construction contracts in {int(y["year"])}: the year in figures</a>.</p>'
+            if y else '')
+
+
 def write_report(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: str, start: str) -> list[str]:
     r = stats.get("report") or {}
     if int(r.get("contracts") or 0) < 500:
@@ -754,7 +761,7 @@ def write_report(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: 
             '<li>"Typical" means the median: half of contracts were worth more and half less.</li>'
             '<li>Firms are counted where a contract was awarded to one named supplier. Public bodies do not have to publish every small contract, so the smallest work is under-counted.</li></ul>'
             f'<h2>Using these figures</h2><p>You are welcome to quote them. Please credit Noticehawk and link to this page: {html.escape(cfg["site_url"])}{path}. '
-            'For a breakdown by region or trade, write to hello@noticehawk.co.uk.</p></main>' + start)
+            'For a breakdown by region or trade, write to hello@noticehawk.co.uk.</p>' + _year_link(stats) + '</main>' + start)
     d = out / path.strip("/")
     d.mkdir(parents=True, exist_ok=True)
     head = content.ld_script({"@context": "https://schema.org", **content.crumbs_ld(cfg, crumbs)})
