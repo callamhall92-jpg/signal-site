@@ -13,6 +13,7 @@ from pathlib import Path
 
 import content
 import extras
+import yearly
 
 # How each specialism reads in the middle of a sentence ("1,240 lift contracts"). Others use the label in lower case.
 PHRASE = {
@@ -226,6 +227,7 @@ def write(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: str) ->
           'The number beside each is contracts awarded in three years.</p>'
         + group("By trade", trades) + (group("By type of building", buildings) if buildings else '')
         + '<p>Looking for broader lists? <a href="/tenders/">Browse every open tender</a> by type of work, region and county.</p>'
+        + (f'<p>For the whole market in one place, see <a href="{yearly.path_for(int(stats["year"]["year"]))}">UK public construction contracts in {int(stats["year"]["year"])}: the year in figures</a>.</p>' if yearly.valid(stats) else '')
         + '<p class="fine">Contains public sector information licensed under the Open Government Licence v3.0.</p></main>', hub)
     return paths
 
