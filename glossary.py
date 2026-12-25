@@ -134,6 +134,17 @@ T = [
 ]
 
 
+def _desc(text: str) -> str:
+    """The first sentence or two that fit a search result, never cut mid-word."""
+    out = ""
+    for sentence in text.split(". "):
+        nxt = (out + " " + sentence.rstrip(".") + ".").strip()
+        if len(nxt) > 160:
+            break
+        out = nxt
+    return out or text[:157].rsplit(" ", 1)[0] + "…"
+
+
 def write(b, base: str, cfg: dict, out: Path) -> list[str]:
     hub = [("Home", "/"), ("Procurement glossary", "/glossary/")]
     paths = []
@@ -159,7 +170,7 @@ def write(b, base: str, cfg: dict, out: Path) -> list[str]:
         d.mkdir(parents=True, exist_ok=True)
         plain = t["term"].split(" (")[0]
         (d / "index.html").write_text(b.page(base, cfg, path, f"{plain}: what it means in a public tender | Noticehawk"
-                                              if len(plain) <= 26 else f"{plain}: what it means | Noticehawk", t["short"][:158], body, ld))
+                                              if len(plain) <= 26 else f"{plain}: what it means | Noticehawk", _desc(t["short"]), body, ld))
         paths.append(path)
     items = "".join(f'<li><a href="/glossary/{t["slug"]}/">{html.escape(t["term"])}</a><br><span class="muted">{html.escape(t["short"])}</span></li>' for t in T)
     (out / "glossary" / "index.html").write_text(b.page(
