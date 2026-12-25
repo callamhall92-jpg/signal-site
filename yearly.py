@@ -93,10 +93,10 @@ def write(b, base: str, cfg: dict, out: Path, stats: dict, updated_text: str, st
             + '<h2>By region</h2>'
             + content.table(["Region", "Notices", "Typical value"],
                             [[html.escape(r["region"]), f'{int(r["n"]):,}', b.money(r["median"]) if r.get("median") else ""] for r in y["by_region"]], nums=(1, 2))
-            + '<p class="fine">Typical values for Scotland and Northern Ireland run high because their smaller contracts are mostly published on their own national portals, which these figures do not fully cover.</p>'
+            + '<p class="fine">Typical values for Scotland and Northern Ireland run high because most of what we hold for them is the larger contracts. Their smaller contracts are published on their own national portals, and our history of awards from those portals is far less complete than for England and Wales.</p>'
             + '<h2>Month by month</h2>' + content.table(["Month", "Notices", ""], month_rows, nums=(1,))
             + '<h2>How these figures are worked out</h2><ul>'
-              '<li>The source is award notices published on Find a Tender, Contracts Finder and Public Contracts Scotland, for work we classify as construction, building maintenance or cleaning.</li>'
+              '<li>The source is award notices published on Find a Tender and Contracts Finder, with a small number from Public Contracts Scotland, for work we classify as construction, building maintenance or cleaning.</li>'
               '<li>A notice is counted once in the total, however many lots or firms it names. One whose lots fall under two types of work, or were awarded in two months, appears under each, so those tables add up to slightly more than the total.</li>'
               '<li>Values use awards between £1,000 and £50 million and leave out framework ceilings. "Typical" means the median: half were worth more, half less.</li>'
               '<li>Public bodies do not have to publish every small contract, so the smallest work is under-counted.</li></ul>'

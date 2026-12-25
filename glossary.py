@@ -1,7 +1,8 @@
 """A glossary of the procurement terms a small firm meets when bidding for public work: /glossary/ and a page per term.
 
-Each page gives the meaning first, then where a small firm meets the term and what to do about it, and names the
-official page the rules were checked against (all read on 25 December 2026). Terms the /answers/ pages already cover
+Each page gives the meaning first, then where a small firm meets the term and what to do about it, and, where it states a
+rule, names the official page it was checked against (all read on 25 December 2026). Two general definitions
+(invitation to tender, CPV code) link to related official reading instead. Terms the /answers/ pages already cover
 (dynamic markets, TUPE) are linked to, not repeated.
 """
 from __future__ import annotations
@@ -21,7 +22,7 @@ PIPE = ("Government guidance: pipeline notice", G + "plan-phase/guidance-pipelin
 CDP = ("Government short guide: how to use the central digital platform",
        "https://www.gov.uk/government/publications/procurement-act-2023-short-guides/buyers-and-suppliers-how-to-use-the-central-digital-platform-the-enhanced-find-a-tender-service-html")
 S19 = ("Procurement Act 2023, section 19", "https://www.legislation.gov.uk/ukpga/2023/54/section/19")
-S20 = ("Procurement Act 2023, section 20", "https://www.legislation.gov.uk/ukpga/2023/54/section/20")
+LOTS = ("Government guidance: lots", G + "define-phase/guidance-lots-html")
 
 SCORED = ("How public sector tenders are scored", "/guides/how-tenders-are-scored/")
 ACT = ("The Procurement Act 2023: what changed for construction firms", "/guides/procurement-act-2023-construction/")
@@ -38,7 +39,7 @@ T = [
   "do": ["Read the instructions and the scoring section before anything else, and note the clarification deadline and the closing time.",
          "Check the pass or fail requirements (insurance, accreditation, turnover) on day one, before you spend time on answers.",
          "Answer every question in the format asked. A missing form or an answer over the word limit can lose marks or the whole bid."],
-  "source": CTP, "links": [SCORED, CLARIFY, COVER]},
+  "source": CTP, "related": True, "links": [SCORED, CLARIFY, COVER]},
  {"slug": "tender-notice", "term": "Tender notice",
   "short": "A tender notice is the public advert that starts a competition for a contract. Under the Procurement Act 2023 it is published on the central digital platform, the Find a Tender service, and is the notice that invites firms to bid.",
   "meet": "It is the first thing you see when a contract comes up: who the buyer is, what is being bought, the estimated value, the closing date and where to get the documents. Government guidance refers to it as notice UK4. Smaller contracts get a shorter version called a below-threshold tender notice.",
@@ -119,18 +120,18 @@ T = [
   "source": FW, "links": [FWG, ("What is a dynamic market in public procurement?", "/answers/what-is-a-dynamic-market/"), ("Frameworks open to bids", "/frameworks/")]},
  {"slug": "lots", "term": "Lots",
   "short": "Lots are the separate parts a buyer divides a contract into so that firms can bid for one part, several or all of them. Each lot is assessed and awarded on its own.",
-  "meet": "Contracts are split by trade (roofing, electrical, painting), by area (north, south) or by value band. Lots are the main way large contracts and frameworks are opened to smaller firms. A buyer may limit how many lots one firm can bid for.",
+  "meet": "Contracts are split by trade (roofing, electrical, painting), by area (north, south) or by value band. Before advertising a public contract a buyer must consider whether it could be split into lots, and either do so or give its reasons, which is one of the main ways larger contracts are opened to smaller firms. A buyer may limit how many lots one firm can bid for, and how many it can be awarded; the limit on bidding must be stated in the tender notice.",
   "do": ["Bid for the lots that match your trade, area and capacity. A strong bid for one lot beats thin bids for five.",
          "Check the rules on how many lots you may bid for or win.",
          "Check whether turnover or insurance requirements are set per lot. They are often lower for the smaller lots."],
-  "source": S20, "links": [("Contracts by specialism", "/contracts/"), FWG]},
+  "source": LOTS, "links": [("Contracts by specialism", "/contracts/"), FWG]},
  {"slug": "cpv-code", "term": "CPV code",
   "short": "A CPV code is an eight-digit number from the Common Procurement Vocabulary that classifies what a public contract is for. Buyers put one or more on every notice, and tender searches and alerts use them to match contracts to firms.",
   "meet": "You see them on tender and award notices. Codes beginning 45 are construction work, with longer codes for narrower kinds of work. Buyers do not always choose precise codes, so a roofing job can be filed under a general building code, and searching by code alone misses contracts.",
   "do": ["Learn the handful of codes that cover your trade and use them in searches.",
          "Search by keywords as well, because miscoded notices are common.",
          "Or let an alert service match on the title and description as well as the code."],
-  "source": CDP, "links": [("Browse open tenders by type of work", "/tenders/"), ("Contracts by specialism", "/contracts/"), FIND]},
+  "source": CDP, "related": True, "links": [("Browse open tenders by type of work", "/tenders/"), ("Contracts by specialism", "/contracts/"), FIND]},
 ]
 
 
@@ -159,8 +160,10 @@ def write(b, base: str, cfg: dict, out: Path) -> list[str]:
                 + f'<h2>Where a small firm meets it</h2><p>{html.escape(t["meet"])}</p>'
                 + '<h2>What to do</h2><ul>' + "".join(f"<li>{html.escape(x)}</li>" for x in t["do"]) + '</ul>'
                 + '<h2>Read next</h2><ul>' + "".join(f'<li><a href="{p}">{html.escape(x)}</a></li>' for x, p in t["links"]) + '</ul>'
-                + f'<p class="fine">Checked on 25 December 2026 against: <a href="{html.escape(url, quote=True)}" rel="noopener">{html.escape(name)}</a>. '
-                  'This is a plain-English summary for firms in England, Wales and Northern Ireland, not legal advice. Scotland has its own procurement rules.</p>'
+                + (f'<p class="fine">A general definition. Related official reading: <a href="{html.escape(url, quote=True)}" rel="noopener">{html.escape(name)}</a>. '
+                   if t.get("related") else
+                   f'<p class="fine">Checked on 25 December 2026 against: <a href="{html.escape(url, quote=True)}" rel="noopener">{html.escape(name)}</a>. ')
+                + 'This is a plain-English summary for firms in England, Wales and Northern Ireland, not legal advice. Scotland has its own procurement rules.</p>'
                 + '<h2>Other terms</h2><ul class="chips links">' + "".join(
                     f'<li><a href="/glossary/{o["slug"]}/">{html.escape(o["term"])}</a></li>' for o in others) + '</ul></main>')
         ld = content.ld_script({"@context": "https://schema.org", **content.crumbs_ld(cfg, crumbs)}) + content.ld_script({
@@ -178,7 +181,7 @@ def write(b, base: str, cfg: dict, out: Path) -> list[str]:
         "Plain-English meanings of the public procurement terms small construction, maintenance and cleaning firms meet when they bid, checked against official guidance.",
         b.HEADER + '<main id="main" class="doc">' + content.trail(hub) + '<h1>Procurement glossary</h1>'
         '<p class="lede dark">The terms a small firm meets when bidding for public work, in plain English: what each means, where you will meet it and what to do. '
-        'Each page names the official guidance it was checked against.</p>'
+        'Each page that states a rule names the official guidance it was checked against.</p>'
         f'<ul class="guides">{items}</ul>'
         '<p>See also <a href="/answers/what-is-a-dynamic-market/">what a dynamic market is</a> and <a href="/answers/what-is-tupe-in-a-tender/">what TUPE means in a tender</a>, '
         'the <a href="/guides/">guides</a> and the free <a href="/templates/">tender templates</a>.</p></main>',

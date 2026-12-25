@@ -502,6 +502,9 @@ def supplier_slug(s: dict) -> str:
 
 # Google listed few of the supplier pages with only a handful of contracts and judged them too alike (Search Console,
 # Dec 2026: most "crawled, not indexed" pages were these). Firms with fewer contracts keep their page, unindexed.
+# TO REVIEW (asked for by the owner on 25 Dec 2026): the pages gained contracts ending, size and pace, specialist work
+# and rival firms on 25 Dec 2026. Once Search Console shows how Google treats the richer pages (mid-January 2027 at the
+# earliest), decide whether to lower this to 5: about 400 more firms have 5 to 7 contracts. See docs/to-review.md.
 SUPPLIER_INDEX_MIN = 8
 
 
@@ -578,7 +581,9 @@ def write_suppliers(b, base: str, cfg: dict, out: Path, stats: dict, updated_tex
                 + '<h2 class="sub">Most recent contracts</h2>' + table
                 + ending_html + size_html
                 + (('<h2 class="sub">Who it works for</h2><ul>' + "".join(
-                    f'<li>{buyer_cell(x["name"])}: {x["n"]} {"contract" if x["n"] == 1 else "contracts"}</li>' for x in buyers) + '</ul>') if buyers else '')
+                    f'<li>{buyer_cell(x["name"])}: {x["n"]} {"contract" if x["n"] == 1 else "contracts"}</li>' for x in buyers) + '</ul>'
+                    + (f'<p class="fine">And {int(s["buyer_count"]) - len(buyers)} more {"buyer" if int(s["buyer_count"]) - len(buyers) == 1 else "buyers"} with fewer contracts.</p>'
+                       if int(s.get("buyer_count") or 0) > len(buyers) else '')) if buyers else '')
                 + (('<h2 class="sub">Type of work</h2><ul class="chips links">' + "".join(
                     f'<li><a href="{list_path(b, c["name"])}">{html.escape(label(c["name"]))}<span>{c["n"]}</span></a></li>' for c in cats) + '</ul>') if cats else '')
                 + spec_html + rival_html

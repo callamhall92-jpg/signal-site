@@ -684,6 +684,7 @@ def test_supplier_pages_show_what_ends_who_competes_and_specialisms(tmp_path):
     assert "typical contract was worth £85k" in page and "3 in 2024, 4 in 2025, 5 in 2026" in page
     assert 'href="/contracts/painting-and-decorating/"' in page and "not-a-page" not in page      # only specialisms with a page
     assert f'href="/suppliers/{extras.supplier_slug(other)}/"' in page and "5 contracts from 2 of the same buyers" in page
+    assert "more buyers with fewer contracts" in page
     assert "NOT LISTED" not in page                                                               # a rival without a page is left out
     plain = (out / "suppliers" / extras.supplier_slug(other) / "index.html").read_text()         # older data without the new fields
     assert "Contracts ending soon" not in plain and "Size and pace" not in plain
@@ -718,6 +719,7 @@ def test_glossary_pages(tmp_path):
         assert len(t["short"]) >= 150 and len(t["meet"]) >= 200 and len(t["do"]) == 3, t["slug"]
         assert t["source"][1].startswith(("https://www.gov.uk/", "https://www.legislation.gov.uk/")) and t["source"][1] in main
         assert "DefinedTerm" in page and "not legal advice" in main
+        assert ("Related official reading" in main) == bool(t.get("related")) and ("Checked on 25 December 2026" in main) != bool(t.get("related"))
         assert 'class="bid-box"' in main and "/tools/bid-pricing-worksheet/" in main and ('id="signup"' in main or 'id="quick-signup"' in main)
     assert "at least eight working days" in (out / "glossary" / "standstill-period" / "index.html").read_text()
     assert (out / "glossary" / "index.html").read_text().count('href="/glossary/') >= 14
